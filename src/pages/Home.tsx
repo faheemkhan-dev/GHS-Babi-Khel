@@ -5,7 +5,7 @@ import {
   ArrowRight, Bell, Users, GraduationCap,
   Trophy, ChevronRight,
   BookOpen, Sparkles, BarChart3, Calendar, Image,
-  Star, Award, Heart, MapPin, Phone, Mail,
+  Star, Award, MapPin, Phone, Mail,
   Shield, Zap, Globe, Lightbulb, RefreshCw,
   Volume2, BookMarked, X as XIcon, Clock, ExternalLink,
   Send, Search
@@ -1377,6 +1377,7 @@ const Home = () => {
           Light & fast: no infinite animations, no huge blurred layers, no
           scroll-triggered motion wrapper, and a fixed-height placeholder while
           the settings load so the card never flips from "closed" to "open". */}
+      {(admLoading || isAdmissionEffectivelyOpen) && (
       <section className="py-10 md:py-16 relative">
         <div className="container mx-auto px-4">
           {admLoading ? (
@@ -1438,57 +1439,13 @@ const Home = () => {
                       </Link>
                     </div>
                   </div>
-                ) : (
-                  <div className="relative grid items-center gap-8 sm:grid-cols-[1fr_auto]">
-                    <div>
-                      <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-gold backdrop-blur-sm">
-                        <Heart className="w-3 h-3" /> Join Our Community
-                      </span>
-                      <h2 className="mt-4 font-heading text-[1.75rem] sm:text-[2.6rem] font-bold leading-[1.15] text-on-hero">
-                        Ready to Begin Your <span className="bg-gradient-to-r from-gold to-[hsl(42_90%_72%)] bg-clip-text text-transparent">Educational Journey?</span>
-                      </h2>
-                      <div className="mt-3 h-[3px] w-16 rounded-full bg-gradient-to-r from-gold to-transparent" aria-hidden="true" />
-                      <p className="mt-4 text-sm sm:text-base text-on-hero-soft max-w-xl leading-relaxed">
-                        Access your student portal to view results, attendance, timetables, and stay connected with your academic progress.
-                      </p>
-
-                      <div className="mt-5 flex flex-wrap items-center gap-2">
-                        {[
-                          { icon: Trophy, label: "Results" },
-                          { icon: BarChart3, label: "Attendance" },
-                          { icon: Clock, label: "Timetables" },
-                        ].map(({ icon: Icon, label }) => (
-                          <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white/90 backdrop-blur-sm">
-                            <Icon className="w-3.5 h-3.5 text-gold" /> {label}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-6">
-                        <Link
-                          to="/auth/signin"
-                          className="group inline-flex items-center gap-2 h-11 px-7 rounded-full bg-gradient-to-r from-gold to-[hsl(42_90%_68%)] text-[#0B2E19] text-sm font-bold shadow-[0_10px_26px_-10px_hsl(var(--gold)/0.8)] ring-1 ring-white/30 transition-all hover:shadow-[0_14px_32px_-10px_hsl(var(--gold)/0.95)] active:scale-[0.98]"
-                        >
-                          Sign In to Portal <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                        </Link>
-                      </div>
-                    </div>
-
-                    {/* decorative emblem — desktop / tablet only */}
-                    <div className="relative hidden sm:flex h-44 w-44 items-center justify-center" aria-hidden="true">
-                      <span className="absolute inset-0 rounded-full border border-gold/30" />
-                      <span className="absolute inset-4 rounded-full border border-white/15" />
-                      <span className="flex h-24 w-24 items-center justify-center rounded-3xl border border-gold/40 bg-white/10 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.6)] backdrop-blur-md">
-                        <GraduationCap className="h-11 w-11 text-gold" />
-                      </span>
-                    </div>
-                  </div>
-                )}
+                ) : null}
               </div>
             </div>
           )}
         </div>
       </section>
+      )}
 
       {/* ══ 16. ABOUT PREVIEW ══ */}
       <m.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={sectionFadeUp} className="section-y cv-auto relative overflow-hidden bg-background">
