@@ -1395,11 +1395,12 @@ const Navbar = () => {
               aria-label="Home"
               data-active={location.pathname === "/" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center py-3 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
                 location.pathname === "/" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <Home className="w-[22px] h-[22px]" fill={location.pathname === "/" ? "currentColor" : "none"} />
+              <Home className="w-[18px] h-[18px]" fill={location.pathname === "/" ? "currentColor" : "none"} />
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Home</span>
             </Link>
 
             {/* Search — opens the ⌘K command palette (the working mobile
@@ -1409,9 +1410,10 @@ const Navbar = () => {
               type="button"
               aria-label="Search"
               onClick={() => { closeAllMenus(); openCommandPalette(); }}
-              className="dock-item flex-1 flex flex-col items-center justify-center py-3 text-muted-foreground"
+              className="dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-muted-foreground"
             >
-              <Search className="w-[22px] h-[22px]" />
+              <Search className="w-[18px] h-[18px]" />
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Search</span>
             </button>
 
             {/* Results */}
@@ -1420,11 +1422,12 @@ const Navbar = () => {
               aria-label="Results"
               data-active={location.pathname === "/results" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center py-3 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
                 location.pathname === "/results" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <Trophy className="w-[22px] h-[22px]" fill={location.pathname === "/results" ? "currentColor" : "none"} />
+              <Trophy className="w-[18px] h-[18px]" fill={location.pathname === "/results" ? "currentColor" : "none"} />
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Result</span>
             </Link>
 
             {/* Admission */}
@@ -1433,11 +1436,12 @@ const Navbar = () => {
               aria-label="Admission"
               data-active={location.pathname === "/admission" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center py-3 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
                 location.pathname === "/admission" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <FileSignature className="w-[22px] h-[22px]" fill={location.pathname === "/admission" ? "currentColor" : "none"} />
+              <FileSignature className="w-[18px] h-[18px]" fill={location.pathname === "/admission" ? "currentColor" : "none"} />
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Admit</span>
             </Link>
 
             {/* Menu — 5th slot. Opens / closes the full navigation drawer
@@ -1449,11 +1453,12 @@ const Navbar = () => {
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => { setSearchOpen(false); setOpen((v) => !v); }}
-              className={`dock-item flex-1 flex flex-col items-center justify-center py-3 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
                 open ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              {open ? <X className="w-[22px] h-[22px]" /> : <MenuLinesIcon className="w-[22px] h-[22px]" />}
+              {open ? <X className="w-[18px] h-[18px]" /> : <MenuLinesIcon className="w-[18px] h-[18px]" />}
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Menu</span>
             </button>
           </div>
       </div>
