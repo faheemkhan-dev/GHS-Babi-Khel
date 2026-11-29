@@ -662,7 +662,7 @@ const Admission = () => {
           return;
         }
       }
-      const { data: inserted, error: insErr } = await supabasePublic.from("admissions").insert({
+      const { id: appId, reference_no: refNo } = await submitAdmission({
         full_name: form.full_name.trim(),
         father_name: form.father_name.trim(),
         date_of_birth: form.date_of_birth || null,
@@ -688,23 +688,7 @@ const Admission = () => {
         slc_date: form.slc_date || null,
         migration_cert_no: form.migration_cert_no.trim() || null,
         previously_enrolled: form.previously_enrolled === "yes",
-      }).select("id, reference_no").single();
-
-      if (insErr) {
-        // Duplicate B-Form within this session (unique index, migration 22) —
-        // explain it in plain words instead of a raw SQL error.
-        const msg = String(insErr.message || "");
-        if (msg.includes("admissions_bform_session_unique") || msg.includes("duplicate key")) {
-          throw new Error(
-            "An application with this B-Form number already exists for this session. " +
-            "Use Track Application with your B-Form or reference number to find it — " +
-            "one application per student per session.",
-          );
-        }
-        throw new Error(`Submission failed: ${msg}`);
-      }
-      const refNo = inserted?.reference_no ?? "";
-      const appId = inserted?.id ?? "";
+      });
 
       setReferenceNo(refNo);
       setView("success");

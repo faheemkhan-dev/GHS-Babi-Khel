@@ -80,6 +80,16 @@ export interface AdmissionPayload {
   previous_class: string | null;
   previous_marks: string | null;
   year_of_passing: string | null;
+  father_cnic?: string | null;
+  occupation?: string | null;
+  previous_board?: string | null;
+  board_enrollment_no?: string | null;
+  board_roll_no?: string | null;
+  previous_result?: string | null;
+  slc_no?: string | null;
+  slc_date?: string | null;
+  migration_cert_no?: string | null;
+  previously_enrolled?: boolean | null;
 }
 
 export interface AdmissionDocumentPayload {
@@ -754,7 +764,6 @@ export function useImportAdmissionWalkins() {
 // Submits the admission form and its already-uploaded Cloudinary document URLs.
 export async function submitAdmission(
   payload: AdmissionPayload,
-  documents: AdmissionDocumentPayload[] = []
 ): Promise<{ id: string; reference_no: string }> {
   // Normalize phone numbers before submit so the applicant can later log
   // in to the portal with ANY formatting (with/without dashes, spaces, +92
@@ -771,15 +780,24 @@ export async function submitAdmission(
     p_applying_class:  payload.applying_class,
     p_admission_type:  payload.admission_type,
     p_previous_school: payload.previous_school ?? null,
-    p_previous_class:  payload.previous_class ?? null,
-    p_previous_marks:  payload.previous_marks ?? null,
+    p_previous_class: payload.previous_class ?? null,
+    p_previous_marks: payload.previous_marks ?? null,
     p_year_of_passing: payload.year_of_passing ?? null,
-    p_documents:       documents,
+    p_father_cnic:     payload.father_cnic ?? null,
+    p_occupation:      payload.occupation ?? null,
+    p_previous_board:  payload.previous_board ?? null,
+    p_board_enrollment_no: payload.board_enrollment_no ?? null,
+    p_board_roll_no:   payload.board_roll_no ?? null,
+    p_previous_result:  payload.previous_result ?? null,
+    p_slc_no:          payload.slc_no ?? null,
+    p_slc_date:        payload.slc_date ?? null,
+    p_migration_cert_no: payload.migration_cert_no ?? null,
+    p_previously_enrolled: payload.previously_enrolled ?? false,
   };
 
   try {
     const { data, error } = await withTimeout(
-      supabase.rpc("submit_admission_public", rpcParams),
+      supabase.rpc("submit_admission_public_v2", rpcParams),
       25000,
       "Admission submission"
     );
