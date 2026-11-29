@@ -317,15 +317,38 @@ const DEFAULT_GRADING = {
   ],
   source: "app-default",
 };
+// grading_schemes is an OPTIONAL table. When it does not exist, PostgREST answers
+// 404 (PGRST205) on EVERY uncached render — the audit counted 42 of them a day.
+// Remember "table missing" for 6 hours per serverless instance and use the app
+// default instead of asking again. (Also: the client type calls the column
+// `scheme_name`; select("*") works with either spelling.)
+const GRADING_MISSING_TTL_MS = 6 * 60 * 60 * 1000;
+let gradingSkipUntil = 0;
 async function fetchGrading() {
-  const rows = await safeQuery("grading_schemes", (sb) =>
-    sb
-      .from("grading_schemes")
-      .select("name, ranges, pass_threshold, is_default, is_active")
-      .eq("is_active", true)
-      .order("is_default", { ascending: false })
-      .limit(1)
-  );
+  if (Date.now() < gradingSkipUntil) return DEFAULT_GRADING;
+  let rows = [];
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { data, error } = await Promise.race([
+        sb.from("grading_schemes").select("*").eq("is_active", true).limit(5),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("grading_schemes timeout")), 4500)),
+      ]);
+      if (error) {
+        const msg = String(error.message || "");
+        if (error.code === "PGRST205" || error.code === "42P01" || /could not find the table|does not exist/i.test(msg)) {
+          gradingSkipUntil = Date.now() + GRADING_MISSING_TTL_MS;
+        } else {
+          console.warn("[site-data] grading_schemes failed:", msg);
+        }
+      } else if (Array.isArray(data)) {
+        // default scheme first, same ordering the old query asked for
+        rows = [...data].sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default));
+      }
+    } catch (err) {
+      console.warn("[site-data] grading_schemes failed:", err?.message || err);
+    }
+  }
   const g = rows[0];
   if (g && Array.isArray(g.ranges) && g.ranges.length) {
     const ranges = g.ranges
@@ -338,7 +361,7 @@ async function fetchGrading() {
       .sort((x, y) => y.min_percentage - x.min_percentage);
     if (ranges.length) {
       return {
-        name: g.name || null,
+        name: g.scheme_name || g.name || null,
         pass_threshold: Number.isFinite(Number(g.pass_threshold)) ? Number(g.pass_threshold) : 33,
         ranges,
         source: "grading_schemes",
