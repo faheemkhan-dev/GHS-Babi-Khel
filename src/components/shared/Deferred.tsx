@@ -27,6 +27,12 @@ export default function Deferred({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // PERF (TBT fix): default timeout was 2000ms — on a throttled mobile CPU
+    // requestIdleCallback fires near that deadline, so the app-shell deferred widgets
+    // (app shell) mounted in the SAME idle window, producing one burst of
+    // mid-trace long tasks. App.tsx now passes explicit staggered timeouts at
+    // each call site (2s/4s/6s/10s buckets); call sites that need something
+    // sooner/later still pass their own timeout.
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
     };

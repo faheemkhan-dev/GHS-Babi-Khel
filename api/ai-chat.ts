@@ -520,6 +520,15 @@ function rateLimitHit(req: NodeIncomingMessage): boolean {
   const entry = rateLimitStore.get(ip);
   if (!entry || now > entry.resetAt) {
     rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    // PERF/LEAK FIX: expired entries were never removed — on a warm instance
+    // every unique IP that ever visited stayed in the Map forever (slow
+    // unbounded memory growth). Prune stale entries while we're here; the
+    // periodic sweep below bounds it even when traffic is all-new IPs.
+    if (rateLimitStore.size > 1000) {
+      for (const [k, v] of rateLimitStore) {
+        if (now > v.resetAt) rateLimitStore.delete(k);
+      }
+    }
     return false;
   }
   entry.count += 1;

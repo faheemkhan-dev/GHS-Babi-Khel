@@ -892,9 +892,32 @@ function useHeroTypewriter() {
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
+  // PERF (TBT fix): the hero is a single viewport tall — once the visitor
+  // scrolls past it, an invisible decorative animation is pure wasted
+  // main-thread work (a setState + React re-render ~20×/s for the life of
+  // the tab). An IntersectionObserver now watches the hero section and
+  // stops the loop the moment it leaves the viewport, freezing the heading
+  // at its FULL text (so scrolling back shows the complete LCP heading
+  // again, not a half-typed one).
+  const [heroVisible, setHeroVisible] = useState(true);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver !== "function") return;
+    const el = document.getElementById("hero-section");
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setHeroVisible(entries.some((en) => en.isIntersecting)),
+      { rootMargin: "80px 0px 120px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Loop runs only while: no reduced motion, hero on-screen, tab visible.
+  const active = tabActive && heroVisible;
+
   useEffect(() => {
     if (reduced) return; // static full heading, no animation loop
-    if (!tabActive) return; // paused while the tab is in the background
+    if (!active) return; // paused: hero off-screen or tab in background
     const TYPE_MS = 62;
     const DELETE_MS = 34;
     const HOLD_MS = 2200;
@@ -915,12 +938,15 @@ function useHeroTypewriter() {
     }
 
     return () => clearTimeout(timer);
-  }, [count, deleting, tabActive]);
+  }, [count, deleting, active]);
+
+  // When paused, snap straight to the full heading text.
+  const effectiveCount = active ? count : HERO_FULL_LENGTH;
 
   // Slice the segment list down to `count` visible characters, preserving
   // each segment's gold/breakAfter flags for however much of it is shown.
   const visible: HeroSegment[] = [];
-  let remaining = count;
+  let remaining = effectiveCount;
   for (const seg of HERO_SEGMENTS) {
     if (remaining <= 0) break;
     const take = Math.min(remaining, seg.text.length);

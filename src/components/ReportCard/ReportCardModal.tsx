@@ -2,8 +2,9 @@
 // Full-screen modal containing the Report Card bulk-result feature.
 //
 // Flow:
-//   1. Password gate (password: zahir000) — kept in sessionStorage so the
-//      user doesn't re-enter it on every open during a single session.
+//   1. Password gate (VITE_REPORT_CARD_PASSWORD env var — see PASSWORD
+//      below) — kept in sessionStorage so the user doesn't re-enter it on
+//      every open during a single session.
 //   2. Exam selection: class (9th/10th/1st Year/2nd Year) + exam type (Annual-I/II) + year
 //   3. Roll number input area — paste/type roll numbers, persisted to
 //      localStorage so they survive page reloads until explicitly deleted.
@@ -34,7 +35,14 @@ import { generateResultPDF } from "./generatePDF";
 import { generateResultExcel } from "./generateExcel";
 import { generateCombinedReportPDF } from "./generateCombinedPDF";
 
-const PASSWORD = "babikhel#123";
+// SECURITY: the password is no longer hardcoded in the client bundle (the
+// old constant "babikhel#123" was readable by anyone opening devtools, so
+// the "password-protected" feature was not actually protected). It now
+// comes from the build-time env var VITE_REPORT_CARD_PASSWORD; if that is
+// not configured the feature is disabled outright (better locked than
+// pretending). This gate is cosmetic — the underlying data is the public
+// board result proxy — but it should at least not lie about being locked.
+const PASSWORD = (import.meta.env.VITE_REPORT_CARD_PASSWORD as string | undefined)?.trim() || null;
 const SESSION_KEY = "rc_auth_ok";
 const LS_ROLLS_KEY = "rc_roll_entries";
 const LS_SELECTION_KEY = "rc_exam_selection";
@@ -157,11 +165,15 @@ export default function ReportCardModal({ open, onClose }: Props) {
   useEffect(() => {
     if (open) {
       let authed = false;
-      try {
-        authed = sessionStorage.getItem(SESSION_KEY) === "1";
-      } catch {
-        // sessionStorage unavailable (privacy mode / blocked storage) — treat as not authed.
+      if (PASSWORD) {
+        try {
+          authed = sessionStorage.getItem(SESSION_KEY) === "1";
+        } catch {
+          // sessionStorage unavailable (privacy mode / blocked storage) — treat as not authed.
+        }
       }
+      // No configured password → the feature is disabled; stay on the
+      // password stage so submitPassword can explain it.
       setStage(authed ? "form" : "password");
       setPasswordInput("");
       setPasswordError("");
@@ -202,7 +214,8 @@ export default function ReportCardModal({ open, onClose }: Props) {
 
   // ── Password submit ──
   const submitPassword = () => {
-    if (passwordInput.trim() === PASSWORD) {
+    // No configured password → the whole gated feature is disabled.
+    if (PASSWORD && passwordInput.trim() === PASSWORD) {
       try {
         sessionStorage.setItem(SESSION_KEY, "1");
       } catch {
@@ -211,7 +224,11 @@ export default function ReportCardModal({ open, onClose }: Props) {
       setStage("form");
       setPasswordError("");
     } else {
-      setPasswordError("Incorrect password. Try again.");
+      setPasswordError(
+        PASSWORD
+          ? "Incorrect password. Try again."
+          : "This feature is not configured on the server. Ask the school office."
+      );
     }
   };
 

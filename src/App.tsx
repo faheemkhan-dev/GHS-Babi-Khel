@@ -179,26 +179,31 @@ const App = () => (
         side-effect-only component that watches localStorage and fires the
         siren + red flash overlay when the MCQ timer hits zero, regardless
         of which page the user is currently on. */}
-    <Deferred><McqSirenGlobalController /></Deferred>
+    {/* PERF (TBT): staggered timeouts — previously every Deferred here used
+        the 2 s default, so on a throttled mobile CPU all the shell widgets
+        mounted in ONE idle window right after paint (one burst of long tasks
+        that dominated Lighthouse TBT). Buckets: 2 s (visible/interactive
+        soon), 4 s, 6 s, 10 s (rarely used). */}
+    <Deferred timeout={2000}><McqSirenGlobalController /></Deferred>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
         <OfflineCacheBootstrap queryClient={queryClient} />
         <OfflineRoutePrefetch />
         <LazyMotion features={domAnimation} strict>
-          <Deferred><SiteSchema /></Deferred>
-          <Deferred>
+          <Deferred timeout={2000}><SiteSchema /></Deferred>
+          <Deferred timeout={2000}>
           <Toaster
             position="top-right"
             toastOptions={{ duration: 3000 }}
             containerStyle={{ top: 16 }}
           />
           </Deferred>
-          <Deferred><OfflineBanner /></Deferred>
+          <Deferred timeout={4000}><OfflineBanner /></Deferred>
           {/* Slim top progress bar for in-app route transitions (chunk events).
               Mounted ABOVE the router so it can never be unmounted by the
               Suspense fallback or a route swap. */}
-          <Deferred><RouteProgressBar /></Deferred>
+          <Deferred timeout={4000}><RouteProgressBar /></Deferred>
           <BrowserRouter
             future={{
               // ✅ THE CORE FIX for "whole page reloads on slow internet":
@@ -217,14 +222,14 @@ const App = () => (
           >
             <ScrollToTopOnNavigate />
             <PageTracker />
-            <Deferred><RouteSEOInjector /></Deferred>
+            <Deferred timeout={4000}><RouteSEOInjector /></Deferred>
             {/* ⌘K / Ctrl+K command palette — global, works from any route.
                 Mounted once here (not per-page) so its open state and
                 localStorage-backed recent searches persist across
                 navigation. */}
-            <Deferred><CommandPalette /></Deferred>
+            <Deferred timeout={10000}><CommandPalette /></Deferred>
             {/* Web Push: gentle opt-in prompt + daily subscription refresh. */}
-            <Deferred><PushPrompt /></Deferred>
+            <Deferred timeout={10000}><PushPrompt /></Deferred>
             {/* (Lantern Mode · Hujra ambience layer removed along with the
                 lantern theme — the site ships System/Bright + Dark only.) */}
             {/* Academic Universe (3D WebGL background) removed — it was

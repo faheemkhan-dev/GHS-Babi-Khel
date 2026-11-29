@@ -411,7 +411,13 @@ function h2Fetch(url, timeoutMs, hops, extraHeaders) {
         ) {
           try {
             const next = new URL(headers.location, u).toString();
-            h2Fetch(next, timeoutMs, maxHops - 1, extraHeaders).then(finish);
+            // SECURITY (symmetry with h1Fetch): never forward the board's
+            // session cookie to a redirect target outside the origin the
+            // cookie belongs to — h2Fetch previously passed extraHeaders
+            // (incl. cookie) to ANY redirect host.
+            const fwd = { ...(extraHeaders || {}) };
+            if (!next.startsWith(u.origin)) delete fwd.cookie;
+            h2Fetch(next, timeoutMs, maxHops - 1, fwd).then(finish);
             return;
           } catch {}
         }

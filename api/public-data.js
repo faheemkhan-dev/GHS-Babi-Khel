@@ -206,8 +206,14 @@ const FETCHERS = {
   async "merit-entries"(q) {
     const id = q.get("id") || "";
     if (!UUID_RE.test(id)) return null;
-    const rows = await sb(`merit_lists?select=entries&id=eq.${id}&limit=1`);
-    return rows?.[0] ?? null;
+    // SECURITY FIX: is_published filter added — previously a held-back
+    // (scheduled/unpublished) merit list's full ranking blob was retrievable
+    // by anyone who knew its UUID (leaked share link / referrer). Every
+    // other kind already hard-codes the public filter; this one missed it.
+    const rows = await sb(`merit_lists?select=entries,is_published&id=eq.${id}&limit=1`);
+    const row = rows?.[0];
+    if (!row || row.is_published !== true) return null;
+    return { entries: row.entries };
   },
 
   // Roll slip sessions (published or scheduled) — the countdown source.

@@ -15,6 +15,41 @@ const bad = (res, code, msg) => res.status(code).json({ ok: false, error: msg })
 const cleanTopics = (t) => (Array.isArray(t) ? [...new Set(t.filter((x) => TOPICS.includes(x)))] : null);
 const REF_RE = /^[A-Za-z0-9][A-Za-z0-9\-_/]{2,39}$/;
 
+// ── SECURITY FIX: per-IP rate limiter for the contact form ──────────────────
+// handleContact previously had NO rate limit — anyone could loop
+// POST /api/push?action=contact and burn the school's Resend free quota in
+// minutes and flood the inbox with spam. This is the same sliding-window Map
+// limiter used by api/ai-chat.ts, with a 5/hour per-IP cap (Resend's free
+// tier is ~100 mails/day — 5/hour/IP is far below anything a real user
+// needs while making scripted abuse pointless). Warm-instance in-memory
+// only, exactly like the ai-chat limiter.
+const CONTACT_LIMIT = 5;
+const CONTACT_WINDOW_MS = 60 * 60 * 1000;
+const contactHits = new Map(); // ip → timestamps[]
+function contactRateLimited(ip) {
+  const key = String(ip || "unknown");
+  const now = Date.now();
+  const hits = (contactHits.get(key) || []).filter((t) => now - t < CONTACT_WINDOW_MS);
+  if (hits.length >= CONTACT_LIMIT) {
+    contactHits.set(key, hits);
+    return true;
+  }
+  hits.push(now);
+  contactHits.set(key, hits);
+  if (contactHits.size > 5000) {
+    // prune stale IPs so the Map can never grow unbounded on a warm instance
+    for (const [k, v] of contactHits) if (!v.some((t) => now - t < CONTACT_WINDOW_MS)) contactHits.delete(k);
+  }
+  return false;
+}
+function clientIp(req) {
+  return (
+    req.headers?.["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.headers?.["x-real-ip"] ||
+    "unknown"
+  );
+}
+
 // ── Contact form → email (lives here so no extra Vercel function is used) ──
 // Sends to school_settings.email (Admin → Settings) via Resend, Reply-To = visitor.
 // Env (server-side): RESEND_API_KEY (required) · CONTACT_FROM / CONTACT_TO (optional).
@@ -25,7 +60,12 @@ const cleanTxt = (t, max) => String(t ?? "").replace(/[\u0000-\u0008\u000B\u000C
 
 async function schoolInbox() {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // SECURITY FIX: the anon key only — previously this ALSO fell back to
+  // SUPABASE_SERVICE_ROLE_KEY, putting the RLS-bypass key in an
+  // unauthenticated code path whose blast radius would be total if reused.
+  // If no anon key is configured the contact form simply falls back to the
+  // default inbox (hard fail, not privilege escalation).
+  const key = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   try {
     const r = await fetch(`${url}/rest/v1/school_settings?select=email&order=id.asc&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
@@ -37,6 +77,10 @@ async function schoolInbox() {
 
 async function handleContact(req, res) {
   if (req.method !== "POST") return bad(res, 405, "POST required");
+  // SECURITY FIX: rate-limit before anything else — see limiter above.
+  if (contactRateLimited(clientIp(req))) {
+    return res.status(429).json({ ok: false, error: "Too many messages sent. Please try again later." });
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return bad(res, 503, "Email service not configured");
   let b = req.body;

@@ -901,10 +901,18 @@ function admissionFilesHtml(admissionFiles) {
   return `<h2>Downloadable admission forms and documents (live)</h2>
 <p class="meta">These are the actual files the school office maintains — direct download links, no sign-in required.</p>
 <ul>${admissionFiles
-    .map(
-      (f) =>
-        `<li><a href="${esc(f.download_url)}" rel="noopener">${esc(f.title)}</a>${f.file_type ? ` — ${esc(f.file_type)}` : ""}${f.description ? `<br><span class="meta">${esc(f.description.slice(0, 200))}</span>` : ""}</li>`
-    )
+    .map((f) => {
+      // SECURITY: scheme-validate the URL before emitting an href — esc()
+      // alone does not stop a `javascript:` URL (from tampered admin data)
+      // from becoming a clickable script link. Non-http(s) values render as
+      // plain text, not a link.
+      const safe = typeof f.download_url === "string" && /^https?:\/\//i.test(f.download_url.trim());
+      const label = esc(f.title);
+      const link = safe
+        ? `<a href="${esc(f.download_url)}" rel="noopener">${label}</a>`
+        : label;
+      return `<li>${link}${f.file_type ? ` — ${esc(f.file_type)}` : ""}${f.description ? `<br><span class="meta">${esc(f.description.slice(0, 200))}</span>` : ""}</li>`;
+    })
     .join("")}</ul>`;
 }
 

@@ -150,8 +150,12 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      res.status(502).json({ error: "Supabase update failed", detail: text });
+      // SECURITY FIX: log the raw upstream body server-side only — the
+      // previous `detail: text` handed internal Supabase error bodies
+      // (schema hints, project refs) to anonymous callers.
+      const text = await response.text().catch(() => "");
+      console.error("[auto-publish] Supabase update failed:", response.status, text);
+      res.status(502).json({ error: "Supabase update failed" });
       return;
     }
 
@@ -182,7 +186,10 @@ export default async function handler(req, res) {
       checked_at: nowIso,
     });
   } catch (err) {
-    res.status(500).json({ error: "Auto-publish failed", detail: String(err) });
+    // SECURITY FIX: same treatment for the catch path — internal error text
+    // (may contain stack detail/env fragments) is logged, not returned.
+    console.error("[auto-publish] failed:", err);
+    res.status(500).json({ error: "Auto-publish failed" });
   }
 }
 

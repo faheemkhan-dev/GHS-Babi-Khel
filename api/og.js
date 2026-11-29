@@ -469,10 +469,42 @@ function escapeHtml(s) {
     .replace(/'/g, "&#039;");
 }
 
+// SECURITY FIX (XSS): JSON.stringify() alone does NOT escape "</script>" —
+// that literal inside any string value terminates the <script> element
+// early and injects arbitrary inline JavaScript into the HTML we return on
+// our own origin (confirmed exploitable live: /api/og?path=/x</script><script>…).
+// Every JSON-LD block we emit must pass through this. It escapes "<" (which
+// also covers the "<!--" sequence that can break out of a script element)
+// and ">", plus U+2028/U+2029 (valid JSON, but invalid inside JS string
+// literals for older JS parsers). Same pattern api/render.js already uses
+// in its escJson().
+function escapeJsonForScript(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 export default async function handler(req, res) {
   const rawPath = (req.query && req.query.path) || "/";
-  // Normalize: strip query/hash if somehow present, collapse trailing slash.
-  const path = ("/" + String(rawPath).replace(/^\/+/, "")).replace(/\/$/, "") || "/";
+  // SECURITY FIX: strict allow-list validation of ?path= before it is ever
+  // used. Previously ANY string flowed through into the canonical URL, meta
+  // refresh and JSON-LD. Even with escaping in place, unknown paths must
+  // never be reflected — they get the NOT_FOUND branch. Allowed shapes:
+  //   • a static route from the ROUTES table (exact string match), or
+  //   • /notices/<uuid> (the only dynamic public pattern, uuid-checked).
+  // Hard cap 128 chars, single leading "/", no query/hash/backslashes.
+  let rawPathClean = String(rawPath).split("?")[0].split("#")[0].slice(0, 128);
+  let path = ("/" + rawPathClean.replace(/^\/+/, "")).replace(/\/$/, "") || "/";
+  path = path.replace(/\\/g, "/");
+
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const noticeMatch = path.match(/^\/notices\/([^/]+)$/);
+  const knownStatic =
+    ROUTES.some((r) => r.pattern === path) ||
+    (noticeMatch && UUID_RE.test(noticeMatch[1]));
+  if (!knownStatic) path = "/not-found-probe";
 
   const matched = matchRoute(path) || NOT_FOUND;
   const isNotFound = matched === NOT_FOUND;
@@ -492,6 +524,9 @@ export default async function handler(req, res) {
   }
 
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  // SECURITY: `path` is validated above (static ROUTES member or
+  // /notices/<uuid>); the canonical URL is therefore always one of the
+  // known public URLs — never attacker-controlled text.
   const url = `${SITE_URL}${path === "/" ? "" : path}`;
   const type = matched.type || "website";
 
@@ -514,8 +549,11 @@ export default async function handler(req, res) {
     : [];
 
   const allSchemas = [baseSchema, ...extraSchemas];
+  // SECURITY FIX: serialized through escapeJsonForScript (see its comment) —
+  // previously raw JSON.stringify, which left "</script>" intact and allowed
+  // script-element breakout via ?path= (live-confirmed XSS).
   const jsonLdScripts = allSchemas
-    .map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .map((s) => `<script type="application/ld+json">${escapeJsonForScript(s)}</script>`)
     .join("\n");
 
   // /results gets a comprehensive keywords meta tag (Bing / Yandex still use

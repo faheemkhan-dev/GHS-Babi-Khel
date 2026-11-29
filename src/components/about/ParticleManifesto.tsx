@@ -319,6 +319,18 @@ const ParticleManifesto = () => {
     const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
     const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
+    // PERF (GC fix): the vignette gradient was rebuilt with
+    // createRadialGradient on EVERY frame (~60 allocations/s — it only
+    // depends on w/h). It is now cached and rebuilt on resize only.
+    let vignette: CanvasGradient | null = null;
+    const rebuildVignette = () => {
+      const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.15, w / 2, h / 2, Math.max(w, h) * 0.7);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(0,0,0,0.55)");
+      vignette = vg;
+    };
+    rebuildVignette();
+
     const advancePhase = (now: number) => {
       const elapsed = now - phaseStart;
       if (phase === "gathering" && elapsed > T_GATHER) {
@@ -344,6 +356,14 @@ const ParticleManifesto = () => {
       phase = "gathering"; phaseStart = performance.now();
     }, 450);
 
+    // PERF (CPU fix): 4,200–5,200 canvas arcs/frame is 8–16 ms of work on a
+    // low-end phone. Once the visitor scrolls this banner out of view, the
+    // animation is invisible — yet it kept running forever. This observer
+    // pauses the rAF loop off-screen and resumes it on return, so the
+    // section costs zero CPU while it is not visible. (rAF already self-
+    // pauses in a hidden tab; this closes the scrolled-away case.)
+    let onScreen = true;
+
     const tick = (now: number) => {
       advancePhase(now);
       const elapsed = now - phaseStart;
@@ -359,9 +379,8 @@ const ParticleManifesto = () => {
       ctx.fillRect(0, 0, w, h);
 
       // Soft vignette so edges recede into black — keeps focus centred.
-      const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.15, w / 2, h / 2, Math.max(w, h) * 0.7);
-      vg.addColorStop(0, "rgba(0,0,0,0)");
-      vg.addColorStop(1, "rgba(0,0,0,0.55)");
+      // PERF: cached gradient (see rebuildVignette) — not rebuilt per frame.
+      if (!vignette) rebuildVignette();
 
       const pointer = pointerRef.current;
       const REPEL_R = isMobile() ? 55 : 80;
@@ -408,19 +427,45 @@ const ParticleManifesto = () => {
         ctx.fill();
       }
 
-      ctx.fillStyle = vg;
+      ctx.fillStyle = vignette ?? "rgba(0,0,0,0)";
       ctx.fillRect(0, 0, w, h);
 
-      raf = requestAnimationFrame(tick);
+      // Re-arm only while the banner is on screen (the IntersectionObserver
+      // below flips onScreen=false off-view and cancels the pending rAF).
+      if (onScreen) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
     };
     raf = requestAnimationFrame(tick);
 
-    const ro = new ResizeObserver(() => setup());
+    const ensureTick = () => { if (onScreen && !raf) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visibleNow = entries.some((en) => en.isIntersecting);
+        if (visibleNow && !onScreen) {
+          onScreen = true;
+          ensureTick();
+        } else if (!visibleNow && onScreen) {
+          onScreen = false;
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        }
+      },
+      { rootMargin: "60px 0px 60px 0px" }
+    );
+    io.observe(wrap);
+
+    const ro = new ResizeObserver(() => {
+      setup();
+      vignette = null; // size changed → rebuild the cached gradient
+    });
     ro.observe(wrap);
 
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(kickoff);
+      io.disconnect();
       ro.disconnect();
       wrap.removeEventListener("mousemove", handleMouseMove);
       wrap.removeEventListener("mouseleave", onPointerLeave);

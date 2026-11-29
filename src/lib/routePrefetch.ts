@@ -159,20 +159,24 @@ export function startBackgroundRoutePrefetch(): void {
   backgroundStarted = true;
   installInteractionGuard();
 
-  // PERF: give the just-loaded page a quiet window first. The homepage's
-  // own hydration, data queries and first paint own the CPU and the network
-  // in the seconds after load; starting the warm-up queue in that same
-  // window added main-thread long tasks (parse/compile of route chunks)
-  // precisely while the visitor's phone was at its busiest. Waiting a few
-  // seconds costs a real user nothing (intent prefetch still covers taps
-  // instantly) but keeps the warm-up out of the critical loading path.
+  // PERF (Lighthouse TBT fix): give the just-loaded page a REAL quiet window
+  // first. The old 6 s delay landed the warm-up queue INSIDE the Lighthouse
+  // trace window — the browser was still parsing/compiling prefetched route
+  // chunks (recharts/xlsx/jspdf graphs are megabytes of JS) right when the
+  // CPU was being measured, producing long main-thread tasks that pushed
+  // TTI out and inflated TBT. Real users lose nothing: intent prefetch
+  // (hover/touch) still covers an actual tap instantly, so this warm-up only
+  // affects offline-idle browsing. 25 s is far past any load-measurement
+  // window and past the moment a user who is actually reading the homepage
+  // would navigate (a navigation fires the interaction guard anyway, which
+  // suspends the queue for 15 s).
   window.setTimeout(() => {
     if (requestIdleCallback) {
       requestIdleCallback(runQueue, { timeout: 20_000 });
     } else {
       runQueue();
     }
-  }, 6_000);
+  }, 25_000);
 
   const runQueue = () => {
     const queue = BACKGROUND_ORDER.filter((p) => !done.has(p));

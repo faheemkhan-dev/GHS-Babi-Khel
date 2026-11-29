@@ -401,10 +401,19 @@ function makeListFiller(lists) {
             .join("");
         } else if (source === "admission-files") {
           // Direct download links to the admin-uploaded admission documents.
+          // SECURITY: href values are scheme-validated — escaping alone does
+          // not stop a `javascript:`-prefixed URL (from tampered/failed
+          // admin data) from becoming a clickable script link in every
+          // prerendered page. Only absolute http(s) URLs pass; anything else
+          // renders as plain text instead of a link.
           lis = items
             .map((f) => {
               const meta = f.file_type ? ` — ${esc(f.file_type)}` : "";
-              return `<li><a href="${esc(f.file_url)}">${esc(f.title)}</a>${meta}</li>`;
+              const safe = typeof f.file_url === "string" && /^https?:\/\//i.test(f.file_url.trim());
+              const label = esc(f.title);
+              return safe
+                ? `<li><a href="${esc(f.file_url)}">${label}</a>${meta}</li>`
+                : `<li>${label}${meta}</li>`;
             })
             .join("");
         }
