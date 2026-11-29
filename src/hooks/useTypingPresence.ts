@@ -15,6 +15,17 @@ import { supabase } from "@/lib/supabase";
  *    result card, until they leave the page / close the tab. If the tab is
  *    hidden the connection is dropped, and restored when they come back.
  *  • Fails silently: on any Realtime error the line just hides.
+ *  • PEAK-DAY GUARD (result announcement day). Supabase Free allows only
+ *    200 concurrent Realtime connections, 100 messages/s and 20 PRESENCE
+ *    messages/s for the whole project — and every join/leave is fanned out
+ *    to everyone in the room (n joiners → n² messages). Unbounded, a few
+ *    hundred students typing roll numbers would throttle Realtime and drop
+ *    the exam-attendance / profile channels too. So:
+ *      – only a random 25 % of visitors ever join (decided once per load),
+ *      – a visitor who finds the room already holding ROOM_CAP people leaves
+ *        again at once (the room can never grow past ~ROOM_CAP),
+ *      – 2G / data-saver connections never open a socket at all.
+ *    The counter therefore shows a small sample, never a made-up number.
  */
 const CHANNEL = "results-typing-presence";
 const MAX_SHOWN = 99;
@@ -34,13 +45,31 @@ let syncTimer: number | undefined;
 // boolean ("this visitor is typing"), so per-keystroke updates carry zero
 // information; one refresh every 2 s keeps the presence entry alive with
 // ~30× less traffic while typing a 6-digit roll number.
-const TRACK_THROTTLE_MS = 2000;
+// Supabase also allows only 5 presence calls per client per 30 s, so the
+// refresh interval is 10 s (3 calls / 30 s) — the old 2 s (15 calls) was over.
+const TRACK_THROTTLE_MS = 10_000;
 let lastTrackAt = 0;
+
+// ── Peak-day guard ─────────────────────────────────────────────────────────
+const SAMPLE_RATE = 0.25;   // share of visitors allowed to join the room
+const ROOM_CAP = 25;        // a newcomer seeing this many people already leaves
+const sampledIn = Math.random() < SAMPLE_RATE;
+let blocked = false;        // room was full for this tab → never reconnect
+let firstSync = true;       // cap is judged once per connection (newcomers only)
+
+function networkTooSlow(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!c) return false;
+  return !!c.saveData || c.effectiveType === "slow-2g" || c.effectiveType === "2g";
+}
+const usable = () => sampledIn && !blocked && !networkTooSlow();
 
 const emit = () => listeners.forEach(l => l());
 
 function open() {
-  if (channel || document.hidden) return;
+  if (channel || document.hidden || !usable()) return;
+  firstSync = true;
   try {
     const ch = supabase.channel(CHANNEL, { config: { presence: { key: PEER_KEY } } });
     channel = ch;
@@ -48,6 +77,18 @@ function open() {
       window.clearTimeout(syncTimer);
       syncTimer = window.setTimeout(() => {
         const state = ch.presenceState() as Record<string, { typing?: boolean }[]>;
+        // Room already full when this tab arrived → leave instead of adding
+        // to the fan-out (only the first sync of a connection is judged, so
+        // people who were there first are never kicked out).
+        if (firstSync) {
+          firstSync = false;
+          if (Object.keys(state).length >= ROOM_CAP) {
+            blocked = true;
+            try { void ch.untrack(); } catch { /* ignore */ }
+            close();
+            return;
+          }
+        }
         remote = Math.min(Object.values(state).filter(l => l.some(p => p.typing)).length, MAX_SHOWN);
         emit();
       }, 80);
@@ -86,8 +127,16 @@ export function useTypingPresence() {
     () => 0,
   );
 
+  // Re-render when this tab is turned away (room full).
+  const isBlocked = useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => { listeners.delete(cb); }; },
+    () => blocked,
+    () => true,
+  );
+
   /** Call when the roll number field is focused / used. */
   const engage = useCallback(() => {
+    if (!usable()) return; // sampled out / room full / slow network: stay silent
     if (!visBound) { document.addEventListener("visibilitychange", onVisibility); visBound = true; }
     if (!engaged.has(id)) { engaged.add(id); emit(); }
     open();
@@ -122,6 +171,6 @@ export function useTypingPresence() {
   const isEngaged = engaged.has(id);
   // Optimistic: the visitor sees themselves counted instantly on focus,
   // before the first Presence sync arrives.
-  const shown = isEngaged ? Math.max(count, 1) : count;
+  const shown = isBlocked || !sampledIn || networkTooSlow() ? 0 : (isEngaged ? Math.max(count, 1) : count);
   return { count: shown, engaged: isEngaged, engage, release };
 }
