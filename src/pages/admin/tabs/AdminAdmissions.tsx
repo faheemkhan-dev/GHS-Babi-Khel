@@ -671,7 +671,7 @@ const AdminAdmissions = () => {
 
   const qc = useQueryClient();
   const { data: admSettings } = useAdmissionSettings();
-  const { data: all = [], isLoading, isError, refetch } = useAdminAdmissionsAll();
+  const { data: all = [], isLoading, isError, error: loadError, refetch } = useAdminAdmissionsAll();
   const deleteMut = useDeleteAdmission();
 
   const stats = useMemo(() => ({
@@ -839,6 +839,11 @@ const AdminAdmissions = () => {
           <div className="py-14 text-center">
             <AlertTriangle className="mx-auto mb-2 h-8 w-8 text-red-400" />
             <p className="text-sm font-semibold">Couldn’t load the applications</p>
+            {(loadError as { message?: string } | null)?.message && (
+              <p className="mx-auto mt-1 max-w-md px-4 text-xs text-muted-foreground">
+                {(loadError as { message?: string }).message}
+              </p>
+            )}
             <Button size="sm" variant="outline" onClick={() => refetch()} className="mt-3 h-8 gap-1.5 rounded-md px-4 text-xs font-bold">
               <RefreshCw className="h-3.5 w-3.5" /> Try again
             </Button>
