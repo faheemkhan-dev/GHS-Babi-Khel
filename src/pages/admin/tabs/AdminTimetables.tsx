@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, Trash2, Copy, AlertTriangle, Plus, Pencil, Download,
-  MapPin, DoorOpen, Check, X as XIcon, UserX, UserCheck, Image as ImageIcon, CalendarDays,
+  MapPin, DoorOpen, Check, X as XIcon, UserX, UserCheck, Image as ImageIcon, Save, CalendarDays,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import jsPDF from "jspdf";
@@ -279,22 +279,17 @@ function ConflictDialog({
 }
 
 // ─── PDF Export ─────────────────────────────────────────────────────────────
+// Premium, restrained look: white page, ONE deep green + a thin gold hairline,
+// everything else neutral greys. No pastel subject colours, no timestamps.
 
-const PDF_GREEN: [number, number, number] = [20, 83, 45];
-const PDF_GREEN_DARK: [number, number, number] = [12, 52, 28];
-const PDF_GOLD: [number, number, number] = [191, 152, 54];
-
-// Soft pastel tints so every subject is recognisable at a glance.
-const PDF_TINTS: [number, number, number][] = [
-  [232, 244, 236], [254, 246, 225], [230, 240, 252], [251, 233, 238],
-  [240, 235, 252], [226, 245, 245], [253, 238, 226], [237, 244, 222],
-];
-const subjectTint = (subject: string): [number, number, number] => {
-  let hash = 0;
-  const s = subject.trim().toLowerCase();
-  for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
-  return PDF_TINTS[hash % PDF_TINTS.length];
-};
+type RGB = [number, number, number];
+const PDF_GREEN: RGB = [16, 64, 40];        // deep forest green (header row, key text)
+const PDF_GOLD: RGB = [176, 141, 62];       // muted antique gold (hairlines only)
+const PDF_INK: RGB = [28, 32, 30];          // near-black text
+const PDF_MUTED: RGB = [112, 118, 114];     // secondary text
+const PDF_LINE: RGB = [214, 217, 212];      // table hairlines
+const PDF_STRIPE: RGB = [248, 248, 245];    // alternate row wash
+const PDF_LABEL: RGB = [241, 242, 238];     // period column wash
 const hhmm = (t: string) => (t || "").slice(0, 5);
 
 function exportTimetablePDF(
@@ -305,7 +300,15 @@ function exportTimetablePDF(
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const w = doc.internal.pageSize.getWidth();
   const h = doc.internal.pageSize.getHeight();
-  const ML = 10, MR = 10;
+  const ML = 14, MR = 14;
+  // jsPDF ignores charSpace when aligning, so letter-spaced text drifts off
+  // centre / past the margin. Measure it ourselves and left-align at the
+  // computed x so centred / right-aligned tracking is exact.
+  const spaced = (txt: string, x: number, y: number, cs: number, align: "left" | "center" | "right" = "left") => {
+    const tw = doc.getTextWidth(txt) + cs * Math.max(0, txt.length - 1);
+    const x0 = align === "center" ? x - tw / 2 : align === "right" ? x - tw : x;
+    doc.text(txt, x0, y, { charSpace: cs } as never);
+  };
 
   // Only print what is actually used: drop empty periods and empty days.
   const usedPeriods = periods.filter((p) => days.some((d) => grid[`${p}-${d}`]?.subject));
@@ -313,62 +316,65 @@ function exportTimetablePDF(
   const usedDays = days.filter((d) => periods.some((p) => grid[`${p}-${d}`]?.subject));
   const printDays = usedDays.length ? usedDays : days.slice(0, 5);
 
-  // ── Header band ──
-  doc.setFillColor(...PDF_GREEN_DARK);
-  doc.rect(0, 0, w, 30, "F");
-  doc.setFillColor(...PDF_GOLD);
-  doc.rect(0, 30, w, 1.6, "F");
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.setTextColor(255, 255, 255);
-  doc.text("GOVERNMENT HIGH SCHOOL BABI KHEL", w / 2, 12, { align: "center" });
+  // ── Masthead ──
+  doc.setFont("times", "bold");
+  doc.setFontSize(21);
+  doc.setTextColor(...PDF_GREEN);
+  spaced("GOVERNMENT HIGH SCHOOL BABI KHEL", w / 2, 15, 0.9, "center");
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(214, 226, 218);
-  doc.text("DISTRICT MOHMAND  ·  KHYBER PAKHTUNKHWA", w / 2, 18, { align: "center" });
+  doc.setFontSize(7.5);
+  doc.setTextColor(...PDF_MUTED);
+  spaced("DISTRICT MOHMAND   ·   KHYBER PAKHTUNKHWA", w / 2, 20.5, 1.4, "center");
 
-  // Title pill
-  const title = `CLASS ${classLevel}  ·  WEEKLY TIMETABLE`;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
-  const tw = doc.getTextWidth(title) + 16;
-  doc.setFillColor(...PDF_GOLD);
-  doc.roundedRect((w - tw) / 2, 21.2, tw, 6.6, 3.3, 3.3, "F");
-  doc.setTextColor(30, 24, 8);
-  doc.text(title, w / 2, 25.8, { align: "center" });
+  // Double rule: heavy green over fine gold
+  doc.setDrawColor(...PDF_GREEN);
+  doc.setLineWidth(0.7);
+  doc.line(ML, 24.5, w - MR, 24.5);
+  doc.setDrawColor(...PDF_GOLD);
+  doc.setLineWidth(0.25);
+  doc.line(ML, 25.9, w - MR, 25.9);
+
+  // Title row
+  doc.setFont("times", "bold");
+  doc.setFontSize(15);
+  doc.setTextColor(...PDF_INK);
+  doc.text(`Class ${classLevel}`, ML, 34);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_MUTED);
+  spaced("WEEKLY TIMETABLE", w - MR, 34, 1.6, "right");
 
   // ── Table ──
   const head = [["PERIOD", ...printDays.map((d) => d.toUpperCase())]];
   const body = printPeriods.map((p) => [String(p), ...printDays.map(() => "")]);
 
-  const startY = 37;
-  const footerH = 12;
-  const headRowH = 10;
-  const rowH = Math.min(24, Math.max(13, (h - startY - footerH - headRowH - 6) / printPeriods.length));
+  const startY = 39;
+  const footerH = 14;
+  const headRowH = 9;
+  const rowH = Math.min(24, Math.max(13, (h - startY - footerH - headRowH - 4) / printPeriods.length));
 
   autoTable(doc, {
     startY,
     head,
     body,
-    theme: "grid",
+    theme: "plain",
     rowPageBreak: "avoid",
     margin: { left: ML, right: MR, bottom: footerH },
     styles: {
-      lineColor: [205, 214, 208], lineWidth: 0.25, halign: "center", valign: "middle",
-      minCellHeight: rowH, textColor: [20, 20, 20],
+      lineColor: PDF_LINE, lineWidth: 0.2, halign: "center", valign: "middle",
+      minCellHeight: rowH, textColor: PDF_INK, fillColor: [255, 255, 255],
     },
     headStyles: {
-      fillColor: PDF_GREEN, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 9,
-      halign: "center", valign: "middle", minCellHeight: headRowH, lineColor: PDF_GREEN,
-    },
-    columnStyles: { 0: { cellWidth: 30, fillColor: [244, 247, 245], textColor: [255, 255, 255] } },
+      fillColor: PDF_GREEN, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7.5,
+      halign: "center", valign: "middle", minCellHeight: headRowH, lineColor: PDF_GREEN, lineWidth: 0.2,
+      charSpace: 1.2,
+    } as never,
+    columnStyles: { 0: { cellWidth: 30, textColor: PDF_LABEL } },
     didParseCell: (data) => {
-      if (data.section !== "body" || data.column.index === 0) return;
-      const p = printPeriods[data.row.index];
-      if (p === undefined) return;
-      const cell = grid[`${p}-${printDays[data.column.index - 1]}`];
-      data.cell.styles.fillColor = cell?.subject ? subjectTint(cell.subject) : [252, 252, 252];
+      if (data.section !== "body") return;
+      data.cell.styles.fillColor = data.column.index === 0
+        ? PDF_LABEL
+        : (data.row.index % 2 === 1 ? PDF_STRIPE : [255, 255, 255]);
     },
     didDrawCell: (data) => {
       if (data.section !== "body") return;
@@ -377,44 +383,41 @@ function exportTimetablePDF(
       const p = printPeriods[data.row.index];
       if (p === undefined) return;
 
-      // Period label column
+      // Period label column — numeral in serif, small caps label, time below
       if (data.column.index === 0) {
-        const pName = (periodNames[p] || `Period ${p}`).toUpperCase();
+        const pName = (periodNames[p] || "").trim().toUpperCase();
         const sample = printDays.map((d) => grid[`${p}-${d}`]).find((c) => c?.start_time && c?.end_time);
-        doc.setFillColor(...PDF_GREEN);
-        doc.rect(x, y, width, height, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(15);
-        doc.setTextColor(255, 255, 255);
-        doc.text(String(p), cx, y + height / 2 + (sample ? -1 : 1.8), { align: "center" });
-        doc.setFontSize(6.5);
-        doc.setTextColor(...PDF_GOLD);
-        doc.text(pName === `PERIOD ${p}` ? "PERIOD" : pName, cx, y + height / 2 + (sample ? 3 : 6.2), { align: "center", maxWidth: width - 3 });
+        const mid = y + height / 2;
+        doc.setFont("times", "bold");
+        doc.setFontSize(17);
+        doc.setTextColor(...PDF_GREEN);
+        doc.text(String(p), cx, mid + (sample ? -0.4 : 1.6), { align: "center" });
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.8);
+        doc.setTextColor(...PDF_MUTED);
+        spaced(pName && pName !== `PERIOD ${p}` ? pName : "PERIOD", cx, mid + (sample ? 3.6 : 5.6), 0.8, "center");
         if (sample) {
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(6.5);
-          doc.setTextColor(214, 226, 218);
-          doc.text(`${hhmm(sample.start_time)} - ${hhmm(sample.end_time)}`, cx, y + height / 2 + 7, { align: "center" });
+          doc.setFontSize(6.2);
+          doc.text(`${hhmm(sample.start_time)} – ${hhmm(sample.end_time)}`, cx, mid + 7.2, { align: "center" });
         }
         return;
       }
 
       const cell = grid[`${p}-${printDays[data.column.index - 1]}`];
       if (!cell?.subject) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(10);
-        doc.setTextColor(185, 190, 187);
-        doc.text("-", cx, y + height / 2 + 1.2, { align: "center" });
+        doc.setDrawColor(...PDF_LINE);
+        doc.setLineWidth(0.3);
+        doc.line(cx - 2.5, y + height / 2, cx + 2.5, y + height / 2);
         return;
       }
 
-      // Build centred lines, then centre the whole block vertically.
-      const lines: { t: string; font: "bold" | "normal" | "italic"; size: number; color: [number, number, number] }[] = [
-        { t: cell.subject, font: "bold", size: 9.5, color: PDF_GREEN_DARK },
+      // Centred block: subject, teacher, time, room.
+      const lines: { t: string; font: "bold" | "normal" | "italic"; size: number; color: RGB }[] = [
+        { t: cell.subject, font: "bold", size: 9.5, color: PDF_GREEN },
       ];
-      if (cell.teacher) lines.push({ t: cell.teacher, font: "normal", size: 7.8, color: [60, 66, 62] });
-      if (cell.start_time && cell.end_time) lines.push({ t: `${hhmm(cell.start_time)} - ${hhmm(cell.end_time)}`, font: "normal", size: 6.8, color: [110, 116, 112] });
-      if (cell.room) lines.push({ t: `Room ${cell.room}`, font: "italic", size: 6.8, color: [140, 105, 30] });
+      if (cell.teacher) lines.push({ t: cell.teacher, font: "normal", size: 7.6, color: PDF_INK });
+      if (cell.start_time && cell.end_time) lines.push({ t: `${hhmm(cell.start_time)} – ${hhmm(cell.end_time)}`, font: "normal", size: 6.5, color: PDF_MUTED });
+      if (cell.room) lines.push({ t: `Room ${cell.room}`, font: "italic", size: 6.5, color: PDF_GOLD });
 
       const gap = 3.6;
       const blockH = (lines.length - 1) * gap;
@@ -429,12 +432,12 @@ function exportTimetablePDF(
     },
     didDrawPage: () => {
       doc.setDrawColor(...PDF_GOLD);
-      doc.setLineWidth(0.5);
-      doc.line(ML, h - 9, w - MR, h - 9);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...PDF_GREEN);
-      doc.text("GHS BABI KHEL", w / 2, h - 4.5, { align: "center" });
+      doc.setLineWidth(0.25);
+      doc.line(ML, h - 10, w - MR, h - 10);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(6.5);
+      doc.setTextColor(...PDF_MUTED);
+      spaced("GHS BABI KHEL", w / 2, h - 5.5, 1.6, "center");
     },
   });
 
@@ -1367,10 +1370,10 @@ const AdminTimetables = () => {
 
   if (isLoading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>;
 
-  const filledCount = periods.reduce((acc, p) => acc + days.filter((d) => grid[`${p}-${d}`]?.subject).length, 0);
-  const totalSlots = periods.length * days.length;
   const totalConflicts = Object.keys(teacherConflicts).length + Object.keys(roomConflicts).length;
 
+  // Toolbar buttons: thin (h-8), small text, square-ish corners, never wrap.
+  const toolBtn = "h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
   const btn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none";
   const pillBtn = (active = false) =>
     `h-8 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
@@ -1432,65 +1435,59 @@ const AdminTimetables = () => {
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-[hsl(43_89%_58%)]/10 blur-2xl" />
 
-        <div className="relative flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
-            <CalendarDays className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-heading font-bold leading-tight tracking-tight text-foreground sm:text-xl">Timetables</h2>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-snug text-muted-foreground sm:text-sm">
-              <span>Class {cls} · tap a period to edit</span>
-              <span className="hidden sm:inline text-border">•</span>
-              <span className="font-semibold text-foreground">{filledCount}/{totalSlots}</span> slots filled
-            </p>
-          </div>
-          {totalConflicts > 0 && (
-            <Badge variant="destructive" className="h-6 shrink-0 gap-1.5 rounded-full px-2.5 text-[11px] font-semibold">
+        {totalConflicts > 0 && (
+          <div className="relative mb-3 flex justify-end">
+            <Badge variant="destructive" className="h-6 shrink-0 gap-1.5 rounded-[3px] px-2.5 text-[11px] font-semibold">
               <AlertTriangle className="w-3 h-3" /> {totalConflicts} Conflict{totalConflicts > 1 ? "s" : ""}
             </Badge>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* Action toolbar — thin pills (grid on phones, row on desktop) */}
-        <div className="relative mt-3 grid grid-cols-2 gap-2 border-t border-border/60 pt-3 sm:flex sm:flex-wrap">
-          <Button
-            onClick={handleSave}
-            disabled={saving}
-            className={`${btn} flex items-center justify-center border-0 bg-primary px-4 text-primary-foreground hover:bg-primary/90`}
-            title={Object.keys(teacherConflicts).length > 0 ? "Resolve all teacher conflicts before saving" : undefined}
-          >
-            {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save Timetable
-          </Button>
-          <Button variant="outline" onClick={() => exportTimetablePDF(cls, periodNames, grid)} className={`${btn} flex items-center justify-center`}>
-            <Download className="w-3.5 h-3.5 shrink-0" /> PDF
-          </Button>
-          <Button variant="outline" onClick={() => setShowRoomManager(true)} className={`${btn} flex items-center justify-center`}>
-            <MapPin className="w-3.5 h-3.5 shrink-0" /> Rooms
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setShowSubstituteDialog(true)}
-            className={`${btn} flex items-center justify-center border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50`}
-          >
-            <UserX className="w-3.5 h-3.5 shrink-0" /> Substitute
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" className={`${btn} flex items-center justify-center border-destructive/40 text-destructive hover:bg-destructive/10 sm:ml-auto`}>
-                <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-2xl">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Clear timetable?</AlertDialogTitle>
-                <AlertDialogDescription>All periods for Class {cls} will be removed.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel className="h-9 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleClear} className="h-9 rounded-full px-4 text-xs font-semibold shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90">Clear</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+        {/* Action toolbar — thin, small, square-cornered buttons.
+            Row 1: PDF · Substitute.   Row 2: Save · Rooms · Clear. */}
+        <div className="relative space-y-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <Button variant="outline" onClick={() => exportTimetablePDF(cls, periodNames, grid)} className={`${toolBtn} sm:min-w-[120px]`}>
+              <Download className="w-3.5 h-3.5 shrink-0" /> PDF
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setShowSubstituteDialog(true)}
+              className={`${toolBtn} sm:min-w-[120px] border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50`}
+            >
+              <UserX className="w-3.5 h-3.5 shrink-0" /> Substitute
+            </Button>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <Button
+              onClick={handleSave}
+              disabled={saving}
+              className={`${toolBtn} sm:min-w-[100px] border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
+              title={Object.keys(teacherConflicts).length > 0 ? "Resolve all teacher conflicts before saving" : undefined}
+            >
+              {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
+            </Button>
+            <Button variant="outline" onClick={() => setShowRoomManager(true)} className={`${toolBtn} sm:min-w-[100px]`}>
+              <MapPin className="w-3.5 h-3.5 shrink-0" /> Rooms
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className={`${toolBtn} sm:min-w-[100px] border-destructive/40 text-destructive hover:bg-destructive/10`}>
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="rounded-2xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Clear timetable?</AlertDialogTitle>
+                  <AlertDialogDescription>All periods for Class {cls} will be removed.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="h-9 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleClear} className="h-9 rounded-full px-4 text-xs font-semibold shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90">Clear</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </div>
       </div>
 
