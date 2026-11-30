@@ -285,7 +285,7 @@ function CountdownPanel({ list }: { list: PublishedMeritList }) {
       <div className="mt-2 flex justify-center gap-2">
         {units.map(([v, l]) => (
           <div key={l} className="min-w-[52px] rounded-xl border border-border bg-card px-2 py-1.5 shadow-sm">
-            <p className="text-2xl font-black tabular-nums leading-none text-foreground">{String(v).padStart(2, "0")}</p>
+            <p className="text-2xl font-black tabular-nums leading-none text-red-600 dark:text-red-400">{String(v).padStart(2, "0")}</p>
             <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-1">{l}</p>
           </div>
         ))}
@@ -565,17 +565,22 @@ const MeritListPage = () => {
         <section className="relative overflow-hidden gradient-hero">
           <div className="absolute inset-0 dot-grid opacity-[0.1]" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-          <div className="container mx-auto px-4 relative z-10 py-6 md:py-9 flex items-center gap-3.5 max-w-5xl">
-            <span className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center shrink-0">
-              <Trophy className="w-6 h-6 md:w-7 md:h-7" />
-            </span>
+          <div className="container mx-auto px-4 relative z-10 py-9 md:py-14 flex items-center gap-3.5 max-w-5xl">
             <div className="min-w-0 flex-1">
-              <h1 className="text-[1.7rem] md:text-4xl font-display font-semibold leading-tight text-on-hero">
+              <h1 className="text-[2.6rem] md:text-6xl font-display font-semibold leading-[1.05] tracking-tight text-on-hero">
                 The <span className="italic text-gold">Merit List</span>
               </h1>
-              <p className="text-xs md:text-sm text-on-hero-soft leading-snug mt-1">Official examination rankings from the school office</p>
+              {/* gold rule + diamond, same ornament as the site's section headers */}
+              <div className="mt-3.5 flex items-center gap-2" aria-hidden="true">
+                <span className="h-px w-14 bg-gradient-to-r from-gold/80 to-gold/10" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                <span className="h-px w-8 bg-gradient-to-r from-gold/40 to-transparent" />
+              </div>
+              <p className="mt-3.5 max-w-xl text-[15px] md:text-xl font-light leading-snug tracking-wide text-on-hero-soft">
+                Official examination rankings from the school office
+              </p>
             </div>
-            <span className="hidden xs:inline-flex sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero shrink-0 self-start">
               <ShieldCheck className="w-3 h-3 text-gold" /> Verified
             </span>
           </div>
