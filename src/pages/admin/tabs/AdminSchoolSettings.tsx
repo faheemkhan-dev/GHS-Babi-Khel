@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from "react";
-import { useSchoolSettings } from "@/hooks/useSchoolSettings";
+import { useSchoolSettings, applySavedSettings, type SchoolSettings } from "@/hooks/useSchoolSettings";
 import { supabase } from "@/lib/supabase";
 import { uploadToCloudinary, type UploadProgress } from "@/lib/cloudinary";
 import { useQueryClient } from "@tanstack/react-query";
@@ -565,7 +565,52 @@ const AdminSchoolSettings = () => {
     }
   }, [settings]);
 
+  // Always-latest copy of the form, so the auto-save after an image upload sends
+  // what is on screen NOW — not the stale snapshot from when the upload began.
+  const formRef = useRef(form);
+  useEffect(() => { formRef.current = form; }, [form]);
+
   const set = (k: string, v: string | number | null) => setForm(p => ({ ...p, [k]: v }));
+
+  const formatDbError = (error: { message: string; code?: string; details?: string; hint?: string }) =>
+    [
+      `Message: ${error.message}`,
+      error.code    ? `Code: ${error.code}`       : null,
+      error.details ? `Details: ${error.details}` : null,
+      error.hint    ? `Hint: ${error.hint}`        : null,
+    ].filter(Boolean).join("\n");
+
+  /** Writes the row, then READS BACK what the database really stored.
+   *  Throws if nothing was stored — so "Saved" can never be shown for a write
+   *  that silently didn't happen. Returns the stored row. */
+  const persist = async (payload: Record<string, unknown>): Promise<SchoolSettings> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      const { error: refreshErr } = await supabase.auth.refreshSession();
+      if (refreshErr) throw new Error("Session expired. Please Sign Out and Sign In again, then retry.");
+    }
+
+    const { data, error } = await Promise.race([
+      supabase
+        .from("school_settings")
+        .upsert({ ...payload, id: 1 }, { onConflict: "id" })
+        .select()
+        .maybeSingle(),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Timed out after 15s. Check internet.")), 15000)
+      ),
+    ]);
+
+    if (error) throw new Error(formatDbError(error));
+    if (!data) {
+      throw new Error(
+        "The database accepted the request but stored nothing (0 rows returned). " +
+        "This means the school_settings row is blocked by a Row Level Security policy for your account — " +
+        "your login is not recognised as admin by the database."
+      );
+    }
+    return data as SchoolSettings;
+  };
 
   const handleSave = async () => {
     if (uploadsInFlight > 0) {
@@ -580,47 +625,17 @@ const AdminSchoolSettings = () => {
     setSaveError(null);
 
     try {
-      // Check session first — refresh if expired
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        const { error: refreshErr } = await supabase.auth.refreshSession();
-        if (refreshErr) {
-          const msg = "Session expired. Please Sign Out and Sign In again, then retry.";
-          setSaveError(msg);
-          toast.error(msg, { duration: 8000 });
-          setSaving(false);
-          return;
-        }
-      }
-
-      const { error } = await Promise.race([
-        supabase.from("school_settings").upsert({ ...form, id: 1 }, { onConflict: "id" }),
-        new Promise<{ error: Error }>((_, reject) =>
-          setTimeout(() => reject(new Error("Timed out after 15s. Check internet.")), 15000)
-        ),
-      ]) as { error: any };
-
-      if (error) {
-        // Show the FULL error — code, message, hint — so we know exactly what Supabase says
-        const full = [
-          `Message: ${error.message}`,
-          error.code    ? `Code: ${error.code}`       : null,
-          error.details ? `Details: ${error.details}` : null,
-          error.hint    ? `Hint: ${error.hint}`        : null,
-        ].filter(Boolean).join("\n");
-        setSaveError(full);
-        toast.error(`Save failed: ${error.message}`, { duration: 8000 });
-      } else {
-        setSaved(true);
-        setSaveError(null);
-        setBaseline(JSON.stringify(form));
-        toast.success("Settings saved!");
-        await queryClient.invalidateQueries({ queryKey: ["school-settings"] });
-        setTimeout(() => setSaved(false), 3000);
-      }
+      const row = await persist(form);
+      applySavedSettings(queryClient, row);
+      setSaved(true);
+      setSaveError(null);
+      setBaseline(JSON.stringify(form));
+      toast.success("Settings saved!");
+      setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setSaveError(err?.message || "Unknown error.");
-      toast.error(err?.message || "Save failed.", { duration: 8000 });
+      const msg = err?.message || "Save failed.";
+      setSaveError(msg);
+      toast.error(`Save failed: ${msg.split("\n")[0]}`, { duration: 8000 });
     }
 
     setSaving(false);
@@ -633,45 +648,26 @@ const AdminSchoolSettings = () => {
   // because previously the user had to click Save separately after the
   // upload toast, which was confusing.
   const autoSaveAfterUpload = useCallback(async (field: string, url: string) => {
-    // Build the form with the new URL already applied
-    const formToSave = { ...form, [field]: url, id: 1 };
-
+    // Latest on-screen form + the freshly uploaded URL.
+    const formToSave = { ...formRef.current, [field]: url };
     try {
-      // Ensure session is valid
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        const { error: refreshErr } = await supabase.auth.refreshSession();
-        if (refreshErr) {
-          toast.error("Session expired — please sign in again, then re-upload.", { duration: 8000 });
-          return;
-        }
-      }
-
-      const { error } = await supabase
-        .from("school_settings")
-        .upsert(formToSave, { onConflict: "id" });
-
-      if (error) {
-        const full = [
-          `Message: ${error.message}`,
-          error.code    ? `Code: ${error.code}`       : null,
-          error.details ? `Details: ${error.details}` : null,
-          error.hint    ? `Hint: ${error.hint}`        : null,
-        ].filter(Boolean).join("\n");
-        console.error("[AutoSave] Supabase upsert failed:", full);
-        toast.error(`Save failed: ${error.message}`, { duration: 8000 });
-        setSaveError(full);
-      } else {
-        toast.success("Saved to database!");
-        setSaveError(null);
-        setBaseline(JSON.stringify({ ...form, [field]: url }));
-        await queryClient.invalidateQueries({ queryKey: ["school-settings"] });
-      }
+      const row = await persist(formToSave);
+      applySavedSettings(queryClient, row);
+      toast.success("Saved to database!");
+      setSaveError(null);
+      // Only mark THIS field as saved; other unsaved edits stay "unsaved".
+      setBaseline((b) => {
+        try { return JSON.stringify({ ...JSON.parse(b || "{}"), [field]: url }); }
+        catch { return JSON.stringify(formToSave); }
+      });
     } catch (err) {
-      console.error("[AutoSave] Error:", err);
-      toast.error(err?.message || "Auto-save failed.", { duration: 8000 });
+      const msg = err?.message || "Auto-save failed.";
+      console.error("[AutoSave] failed:", msg);
+      setSaveError(msg);
+      toast.error(`Save failed: ${msg.split("\n")[0]}`, { duration: 8000 });
     }
-  }, [form, queryClient]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient]);
 
   const handleDiscard = () => {
     if (!window.confirm("Discard your unsaved changes and go back to the last saved values?")) return;
