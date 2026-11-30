@@ -51,8 +51,11 @@ const TRACK_THROTTLE_MS = 10_000;
 let lastTrackAt = 0;
 
 // ── Peak-day guard ─────────────────────────────────────────────────────────
-const SAMPLE_RATE = 0.25;   // share of visitors allowed to join the room
-const ROOM_CAP = 25;        // a newcomer seeing this many people already leaves
+// Every visitor ALWAYS sees the line for themselves (purely local — no socket,
+// no database). SAMPLE_RATE only decides who also opens the shared Realtime
+// presence connection to be counted by others; ROOM_CAP still bounds the room.
+const SAMPLE_RATE = 0.5;    // share of visitors allowed to join the shared room
+const ROOM_CAP = 30;        // a newcomer seeing this many people already leaves
 const sampledIn = Math.random() < SAMPLE_RATE;
 let blocked = false;        // room was full for this tab → never reconnect
 let firstSync = true;       // cap is judged once per connection (newcomers only)
@@ -136,9 +139,13 @@ export function useTypingPresence() {
 
   /** Call when the roll number field is focused / used. */
   const engage = useCallback(() => {
-    if (!usable()) return; // sampled out / room full / slow network: stay silent
-    if (!visBound) { document.addEventListener("visibilitychange", onVisibility); visBound = true; }
+    // Always mark this box as engaged FIRST — the visitor sees
+    // "1 person is typing…" immediately, even when they are not allowed to
+    // open the shared socket (sampled out / room full / slow network).
+    // That path costs nothing: no connection, no database query.
     if (!engaged.has(id)) { engaged.add(id); emit(); }
+    if (!usable()) return;
+    if (!visBound) { document.addEventListener("visibilitychange", onVisibility); visBound = true; }
     open();
     if (ready && channel) {
       const t = Date.now();
@@ -169,8 +176,12 @@ export function useTypingPresence() {
   }, [id]);
 
   const isEngaged = engaged.has(id);
+  // Others' count only comes from the shared room; if this tab is not part of
+  // it (sampled out / room full / slow network) it counts just the visitor
+  // themselves, which is always true. Never an invented number.
+  const roomCount = isBlocked || !sampledIn || networkTooSlow() ? 0 : count;
   // Optimistic: the visitor sees themselves counted instantly on focus,
   // before the first Presence sync arrives.
-  const shown = isBlocked || !sampledIn || networkTooSlow() ? 0 : (isEngaged ? Math.max(count, 1) : count);
+  const shown = isEngaged ? Math.max(roomCount, 1) : 0;
   return { count: shown, engaged: isEngaged, engage, release };
 }
