@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase, supabasePublic } from "@/lib/supabase";
 import { cachedOrDirect } from "@/lib/publicData";
 import { safeCloudinaryUrl, isValidCloudinaryUrl, fixCloudinaryUrl } from "@/lib/cloudinaryValidator";
@@ -205,8 +205,41 @@ async function fetchSettings(client: typeof supabase) {
    The exact previous chain (public client → auth client → localStorage →
    defaults) is preserved untouched as the fallback, so behaviour is
    identical whenever the function is unavailable. */
+// After the admin saves, the CDN may still hold the PRE-save copy for up to
+// 5 min (s-maxage=300). Without this, the post-save refetch pulled that stale
+// copy, overwrote the admin's form with the old/empty values and re-wrote the
+// stale copy into localStorage + IndexedDB — so "Saved" looked like it was lost
+// on refresh. For 10 min after a save this browser asks for a unique cache key
+// (`_`), which the API serves straight from the database.
+const BUST_KEY = "ghs-settings-bust-until";
+function settingsBustParams(): Record<string, number> {
+  try {
+    const until = Number(window.localStorage.getItem(BUST_KEY) || 0);
+    if (until > Date.now()) return { _: Math.floor(Date.now() / 10_000) };
+  } catch { /* ignore */ }
+  return {};
+}
+
+/**
+ * Call right after a successful save with the row the database returned.
+ * Updates the in-memory query, localStorage and (via the persist subscriber)
+ * IndexedDB with the REAL saved row, so nothing stale can come back.
+ */
+export function applySavedSettings(queryClient: QueryClient, row: SchoolSettings): void {
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(row));
+    window.localStorage.setItem(BUST_KEY, String(Date.now() + 10 * 60 * 1000));
+  } catch { /* ignore quota */ }
+  queryClient.setQueryData<SchoolSettings>(["school-settings"], {
+    ...row,
+    logo_url: safeMediaUrl(row.logo_url),
+    banner_url: safeMediaUrl(row.banner_url),
+    principal_photo_url: safeMediaUrl(row.principal_photo_url),
+  });
+}
+
 async function fetchSettingsCached(): Promise<SchoolSettings> {
-  const raw = await cachedOrDirect<SchoolSettings | null>("settings", {}, async () => {
+  const raw = await cachedOrDirect<SchoolSettings | null>("settings", settingsBustParams(), async () => {
     const fresh = await fetchSettings(supabasePublic);
     return fresh;
   });
@@ -254,6 +287,11 @@ export function useSchoolSettings() {
     // very first paint — even before Supabase responds. This is what
     // makes sign-in / sign-out smooth on mobile Chrome.
     initialData: () => readCache() ?? undefined,
+    // initialData without a timestamp is treated as "fetched just now", which
+    // (with staleTime 10 min) meant a reload NEVER re-checked the server and
+    // kept showing the old localStorage copy. 0 = paint the cache instantly,
+    // then refresh from the server in the background.
+    initialDataUpdatedAt: 0,
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: 2,
