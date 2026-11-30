@@ -1374,6 +1374,8 @@ const AdminTimetables = () => {
 
   // Toolbar buttons: thin (h-8), small text, square-ish corners, never wrap.
   const toolBtn = "h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
+  const filledCount = periods.reduce((acc, p) => acc + days.filter((d) => grid[`${p}-${d}`]?.subject).length, 0);
+  const totalSlots = periods.length * days.length;
   const btn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none";
   const pillBtn = (active = false) =>
     `h-8 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
@@ -1435,13 +1437,24 @@ const AdminTimetables = () => {
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-[hsl(43_89%_58%)]/10 blur-2xl" />
 
-        {totalConflicts > 0 && (
-          <div className="relative mb-3 flex justify-end">
+        <div className="relative flex items-center gap-3 mb-3 border-b border-border/60 pb-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
+            <CalendarDays className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[15px] font-heading font-bold leading-tight tracking-tight text-foreground sm:text-xl">Timetables</h2>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-snug text-muted-foreground sm:text-sm">
+              <span>Class {cls} · tap a period to edit</span>
+              <span className="hidden sm:inline text-border">•</span>
+              <span className="font-semibold text-foreground">{filledCount}/{totalSlots}</span> slots filled
+            </p>
+          </div>
+          {totalConflicts > 0 && (
             <Badge variant="destructive" className="h-6 shrink-0 gap-1.5 rounded-[3px] px-2.5 text-[11px] font-semibold">
               <AlertTriangle className="w-3 h-3" /> {totalConflicts} Conflict{totalConflicts > 1 ? "s" : ""}
             </Badge>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Action toolbar — thin, small, square-cornered buttons.
             Row 1: PDF · Substitute.   Row 2: Save · Rooms · Clear. */}
