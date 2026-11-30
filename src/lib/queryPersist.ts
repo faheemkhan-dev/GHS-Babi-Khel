@@ -195,7 +195,11 @@ export async function restoreHomepageCache(queryClient: QueryClient): Promise<vo
     // network beat IndexedDB to it).
     const existing = queryClient.getQueryState(entry.queryKey);
     if (existing && existing.dataUpdatedAt >= entry.dataUpdatedAt) continue;
-    queryClient.setQueryData(entry.queryKey, entry.data);
+    // Keep the ORIGINAL timestamp. Without { updatedAt } React Query stamps the
+    // restored snapshot as "fetched now", so with a long staleTime a stale
+    // IndexedDB copy (e.g. old school logo/banner) was treated as fresh and
+    // never refetched.
+    queryClient.setQueryData(entry.queryKey, entry.data, { updatedAt: entry.dataUpdatedAt });
   }
 }
 
