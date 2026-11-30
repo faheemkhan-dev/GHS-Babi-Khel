@@ -28,6 +28,7 @@ import { armAutoPublish } from "@/lib/autoPublish";
 import DailyQuoteCard from "@/components/shared/DailyQuoteCard";
 import { useAdmissionSettings } from "@/hooks/useAdmission";
 import Deferred from "@/components/shared/Deferred";
+import { fallbackEntryForDate, todayKeyPKT } from "@/data/wordOfDayFallback";
 
 // PERF (homepage chunk diet): the AI assistant is a ~1,000-line widget that
 // most visitors never open, yet it used to be statically bundled into the
@@ -272,13 +273,32 @@ function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Pr
   return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
-async function getTodayEntry(): Promise<DictEntry | null> {
+const WOD_CACHE_KEY = "ghs-word-of-day-v1";
+
+function readCachedWord(): DictEntry | null {
+  try {
+    const raw = window.localStorage.getItem(WOD_CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw) as { date?: string; entry?: DictEntry };
+    // Only reuse a copy saved TODAY (PKT) — a stale day's word is not "today's".
+    if (c?.date === todayKeyPKT() && c.entry?.word && Array.isArray(c.entry.meanings)) return c.entry;
+  } catch { /* ignore */ }
+  return null;
+}
+
+function writeCachedWord(entry: DictEntry) {
+  try {
+    window.localStorage.setItem(WOD_CACHE_KEY, JSON.stringify({ date: todayKeyPKT(), entry }));
+  } catch { /* ignore quota */ }
+}
+
+async function fetchTodayFromApi(): Promise<DictEntry | null> {
   try {
     const res = await fetchWithTimeout(
       "/api/word-of-day",
       { method: "GET", headers: { Accept: "application/json" } },
-      // 10s client-side cap so the UI never hangs forever.
-      10000
+      // 6s cap — if the server is slow/down we switch to the offline list.
+      6000
     );
     if (!res.ok) {
       console.error(`[WordOfDay] /api/word-of-day returned HTTP ${res.status}`);
@@ -289,13 +309,22 @@ async function getTodayEntry(): Promise<DictEntry | null> {
       console.error("[WordOfDay] /api/word-of-day returned an empty/invalid body:", data);
       return null;
     }
-    // The API returns the same shape as DictEntry (`word`, `phonetics`,
-    // `meanings`) so the rest of the component needs no changes.
     return data as DictEntry;
   } catch (err) {
     console.error("[WordOfDay] /api/word-of-day fetch failed:", err);
     return null;
   }
+}
+
+/** Server word → today's saved copy → built-in offline word list.
+ *  Never returns null, so the card can no longer show the error state. */
+async function getTodayEntry(): Promise<DictEntry> {
+  const live = await fetchTodayFromApi();
+  if (live) {
+    writeCachedWord(live);
+    return live;
+  }
+  return readCachedWord() ?? (fallbackEntryForDate() as DictEntry);
 }
 
 /** Look up a word's definition via our /api/word-of-day?word=... proxy.
