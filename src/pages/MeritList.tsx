@@ -566,21 +566,21 @@ const MeritListPage = () => {
           <div className="absolute inset-0 dot-grid opacity-[0.1]" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
           <div className="container mx-auto px-4 relative z-10 py-9 md:py-14 flex items-center gap-3.5 max-w-5xl">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 text-center">
               <h1 className="text-[2.6rem] md:text-6xl font-display font-semibold leading-[1.05] tracking-tight text-on-hero">
                 The <span className="italic text-gold">Merit List</span>
               </h1>
               {/* gold rule + diamond, same ornament as the site's section headers */}
-              <div className="mt-3.5 flex items-center gap-2" aria-hidden="true">
-                <span className="h-px w-14 bg-gradient-to-r from-gold/80 to-gold/10" />
+              <div className="mt-3.5 flex items-center justify-center gap-2" aria-hidden="true">
+                <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold/80" />
                 <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-                <span className="h-px w-8 bg-gradient-to-r from-gold/40 to-transparent" />
+                <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/80" />
               </div>
-              <p className="mt-3.5 max-w-xl text-[15px] md:text-xl font-light leading-snug tracking-wide text-on-hero-soft">
+              <p className="mt-3.5 mx-auto max-w-xl text-[15px] md:text-xl font-light leading-snug tracking-wide text-on-hero-soft">
                 Official examination rankings from the school office
               </p>
             </div>
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero shrink-0 self-start">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero absolute right-4 top-4">
               <ShieldCheck className="w-3 h-3 text-gold" /> Verified
             </span>
           </div>
