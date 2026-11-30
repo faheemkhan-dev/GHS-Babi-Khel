@@ -781,7 +781,7 @@ const rankStyle = (i: number) =>
 
 function PassPill({ pass }: { pass: boolean }) {
   return (
-    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border ${
       pass
         ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800"
         : "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800"
@@ -832,7 +832,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Search name, roll no${showClass ? " or class" : ""}`}
-          className="pl-10 h-10 text-sm rounded-full border-border/60 bg-card shadow-none"
+          className="pl-10 h-10 text-sm rounded-[3px] border-border/60 bg-card shadow-none"
         />
         {search && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
@@ -866,7 +866,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
                 <div className="h-1.5 flex-1 rounded-full bg-secondary overflow-hidden">
                   <div className={`h-full rounded-full ${e.is_pass ? "bg-emerald-500" : "bg-red-400"}`} style={{ width: `${Math.max(0, Math.min(100, Number(e.percentage)))}%` }} />
                 </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border/60 bg-muted/60 text-foreground">{e.grade}</span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border border-border/60 bg-muted/60 text-foreground">{e.grade}</span>
                 <PassPill pass={e.is_pass} />
               </div>
             </div>
@@ -901,7 +901,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
                     <td className="px-3 py-2 text-center">
                       <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${rankStyle(idx)}`}>{idx + 1}</span>
                     </td>
-                    {showClass && <td className="px-3 py-2"><span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full whitespace-nowrap">Class {e.class}</span></td>}
+                    {showClass && <td className="px-3 py-2"><span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-[3px] whitespace-nowrap">Class {e.class}</span></td>}
                     <td className="px-3 py-2 text-muted-foreground font-mono text-xs">{e.roll_number}</td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2.5">
@@ -911,7 +911,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
                     </td>
                     <td className="px-3 py-2 text-center text-xs font-mono text-muted-foreground whitespace-nowrap">{e.obtained_marks}/{e.total_marks}</td>
                     <td className="px-3 py-2 text-center font-bold tabular-nums">{Number(e.percentage).toFixed(1)}%</td>
-                    <td className="px-3 py-2 text-center"><span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border/60 bg-muted/60">{e.grade}</span></td>
+                    <td className="px-3 py-2 text-center"><span className="text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border border-border/60 bg-muted/60">{e.grade}</span></td>
                     <td className="px-3 py-2 text-center"><PassPill pass={e.is_pass} /></td>
                   </tr>
                 );
@@ -1098,8 +1098,8 @@ function PublishDialog({
 
   const selectedTheme = THEME_PRESETS.find(t => t.id === theme) || THEME_PRESETS[0];
   const sectionLabel = "mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
-  const chip = "inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
-  const quick = "inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted";
+  const chip = "inline-flex items-center gap-1.5 rounded-[3px] border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
+  const quick = "inline-flex items-center gap-1.5 rounded-[3px] border border-border/70 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
@@ -1124,7 +1124,7 @@ function PublishDialog({
               <span className={chip}>{year}</span>
               <span className={chip}><Users className="h-3 w-3" /> {visibleCount} of {totalStudents} visible</span>
               {hiddenIds.size > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-300">
                   <EyeOff className="h-3 w-3" /> {hiddenIds.size} hidden
                 </span>
               )}
@@ -1133,7 +1133,7 @@ function PublishDialog({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1149,7 +1149,7 @@ function PublishDialog({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. 1st Semester 2026 Toppers"
-                className="h-11 rounded-xl text-sm"
+                className="h-11 rounded-[3px] text-sm"
               />
             </div>
             <div>
@@ -1158,7 +1158,7 @@ function PublishDialog({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="A short message shown above the list"
-                className="min-h-[68px] rounded-xl text-sm"
+                className="min-h-[68px] rounded-[3px] text-sm"
               />
             </div>
           </div>
@@ -1172,7 +1172,7 @@ function PublishDialog({
                   key={t.id}
                   onClick={() => setTheme(t.id)}
                   aria-pressed={theme === t.id}
-                  className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-2 rounded-[3px] border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold transition-all ${
                     theme === t.id
                       ? "border-foreground/70 bg-foreground/5 text-foreground"
                       : "border-border/70 text-muted-foreground hover:border-foreground/30"
@@ -1224,7 +1224,7 @@ function PublishDialog({
                     value={visSearch}
                     onChange={(e) => setVisSearch(e.target.value)}
                     placeholder="Search name, roll number or class"
-                    className="h-9 rounded-full bg-card pl-8 text-xs shadow-none"
+                    className="h-9 rounded-[3px] bg-card pl-8 text-xs shadow-none"
                   />
                 </div>
               </div>
@@ -1273,7 +1273,7 @@ function PublishDialog({
           {/* Release */}
           <div>
             <Label className={sectionLabel}>Release</Label>
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-[3px] border border-border/70 bg-muted/40 p-1">
               {([
                 ["now", "Publish now", Send],
                 ["schedule", "Schedule", Clock],
@@ -1282,7 +1282,7 @@ function PublishDialog({
                   key={mode}
                   onClick={() => setPublishMode(mode)}
                   aria-pressed={publishMode === mode}
-                  className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 rounded-[3px] py-2.5 text-sm font-semibold transition-all ${
                     publishMode === mode
                       ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
                       : "text-muted-foreground hover:text-foreground"
@@ -1298,7 +1298,7 @@ function PublishDialog({
                   type="datetime-local"
                   value={scheduleAt}
                   onChange={(e) => setScheduleAt(e.target.value)}
-                  className="h-11 rounded-xl bg-card text-sm"
+                  className="h-9 rounded-[3px] bg-card text-sm"
                 />
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -1311,8 +1311,8 @@ function PublishDialog({
 
         {/* Footer */}
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border/60 bg-card px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-          <Button variant="outline" onClick={onClose} className="h-10 w-full rounded-full px-5 text-sm font-semibold shadow-none sm:w-auto">Cancel</Button>
-          <Button onClick={handleSave} disabled={saveMut.isPending} className="h-10 w-full gap-2 rounded-full px-6 text-sm font-semibold shadow-none sm:w-auto">
+          <Button variant="outline" onClick={onClose} className="h-9 w-full rounded-[3px] px-5 text-sm font-semibold shadow-none sm:w-auto">Cancel</Button>
+          <Button onClick={handleSave} disabled={saveMut.isPending} className="h-9 w-full gap-2 rounded-[3px] px-6 text-sm font-semibold shadow-none sm:w-auto">
             {saveMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : publishMode === "now" ? <Send className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
             {publishMode === "now" ? "Publish" : "Schedule"}
           </Button>
@@ -1398,7 +1398,7 @@ function PublishedList({ records }: { records: MeritListRow[] }) {
                         )
                       )}
                       {hasHiddenStudents && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 font-semibold">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 font-semibold">
                           <EyeOff className="w-3 h-3" /> {hiddenCount} hidden
                         </span>
                       )}
@@ -1411,7 +1411,7 @@ function PublishedList({ records }: { records: MeritListRow[] }) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 rounded-full shadow-none text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                  className="h-8 w-8 rounded-[3px] shadow-none text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                   onClick={async () => {
                     if (!confirm("Delete this merit list? Students will no longer see it.")) return;
                     try {
@@ -1516,12 +1516,12 @@ function SchoolMeritTab() {
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Year</Label>
             <Input type="number" value={yearInput} onChange={e => setYearInput(e.target.value)}
               placeholder="2025" min={2000} max={2099}
-              className={`h-9 text-sm rounded-xl ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
+              className={`h-9 text-sm rounded-[3px] ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
           </div>
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">View Mode</Label>
             <Select value={viewMode} onValueChange={v => setViewMode(v as any)}>
-              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="combined">All Combined</SelectItem>
                 <SelectItem value="class">Single Class</SelectItem>
@@ -1532,7 +1532,7 @@ function SchoolMeritTab() {
             <div className="col-span-2">
               <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Class</Label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {sortedClasses.map(c => <SelectItem key={c} value={c}>Class {c} ({byClass[c]?.length || 0} students)</SelectItem>)}
                 </SelectContent>
@@ -1546,24 +1546,24 @@ function SchoolMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none">
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update Merit List" : "Publish Merit List"}
             </Button>
             {existing && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-[3px] border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3" />
                 {existing.publish_at && isAfter(new Date(existing.publish_at), new Date()) ? "Scheduled" : "Published"}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{totalStudents} students</span>
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{passing.length} passed</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{totalStudents} students</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{passing.length} passed</span>
           </div>
         </div>
       )}
@@ -1660,12 +1660,12 @@ function BiseMeritTab() {
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Year</Label>
             <Input type="number" value={yearInput} onChange={e => setYearInput(e.target.value)}
               placeholder="2025" min={2000} max={2099}
-              className={`h-9 text-sm rounded-xl ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
+              className={`h-9 text-sm rounded-[3px] ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
           </div>
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">BISE Exam Type</Label>
             <Select value={examType} onValueChange={setExamType}>
-              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Annual-I">{biseExamTypeLabel("Annual-I")}</SelectItem>
                 <SelectItem value="Annual-II">{biseExamTypeLabel("Annual-II")}</SelectItem>
@@ -1675,7 +1675,7 @@ function BiseMeritTab() {
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">View Mode</Label>
             <Select value={viewMode} onValueChange={v => setViewMode(v as any)}>
-              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="combined">9th + 10th Combined</SelectItem>
                 <SelectItem value="class">Single Class</SelectItem>
@@ -1686,7 +1686,7 @@ function BiseMeritTab() {
             <div className="col-span-2">
               <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Class</Label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {sortedClasses.map(c => <SelectItem key={c} value={c}>Class {c} ({biseByClass[c]?.length || 0} students)</SelectItem>)}
                 </SelectContent>
@@ -1714,7 +1714,7 @@ function BiseMeritTab() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-950/30 shrink-0"
+              className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-950/30 shrink-0"
               onClick={async () => {
                 setIsRetryingMissing(true);
                 try {
@@ -1742,24 +1742,24 @@ function BiseMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none">
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update BISE Merit List" : "Publish BISE Merit List"}
             </Button>
             {existing && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-[3px] border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3" />
                 {existing.publish_at && isAfter(new Date(existing.publish_at), new Date()) ? "Scheduled" : "Published"}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{totalStudents} students</span>
-            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{passing.length} passed</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{totalStudents} students</span>
+            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{passing.length} passed</span>
           </div>
         </div>
       )}
@@ -1802,7 +1802,7 @@ function BiseMeritTab() {
 // ─── Main Component ────────────────────────────────────────────────────────────
 const AdminMeritList = () => {
   const { data: records = [] } = useMeritListRecords();
-  const tabCls = "h-8 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm";
+  const tabCls = "h-8 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm";
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
       <HeroBanner
@@ -1812,7 +1812,7 @@ const AdminMeritList = () => {
 
       <Tabs defaultValue="school">
         <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <TabsList className="grid h-10 w-full grid-cols-3 gap-1 rounded-full border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto">
+          <TabsList className="grid h-10 w-full grid-cols-3 gap-1 rounded-[3px] border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto">
             <TabsTrigger value="school" className={tabCls}><School className="w-3.5 h-3.5 shrink-0" /> School</TabsTrigger>
             <TabsTrigger value="bise" className={tabCls}><Trophy className="w-3.5 h-3.5 shrink-0" /> BISE</TabsTrigger>
             <TabsTrigger value="published" className={tabCls}><Calendar className="w-3.5 h-3.5 shrink-0" /> Published ({records.length})</TabsTrigger>
