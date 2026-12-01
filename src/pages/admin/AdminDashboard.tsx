@@ -15,7 +15,6 @@ const AdminExamDateSheet    = lazy(() => import("./tabs/AdminExamDateSheet"));
 const AdminExamRollNumbers  = lazy(() => import("./tabs/AdminExamRollNumbers"));
 const AdminExamSeating      = lazy(() => import("./tabs/AdminExamSeating"));
 const AdminMeritList        = lazy(() => import("./tabs/AdminMeritList"));
-const AdminUsers             = lazy(() => import("./tabs/AdminUsers"));
 // ── New feature admin tabs ──
 const AdminAdmissions        = lazy(() => import("./tabs/AdminAdmissions"));
 const AdminStudentRecords    = lazy(() => import("./tabs/AdminStudentRecords"));
@@ -35,7 +34,6 @@ const tabMap: Record<string, React.LazyExoticComponent<React.ComponentType<any>>
   "merit-list":       AdminMeritList,
   // Old combined-hub id — send to Date Sheet as a sane default if bookmarked
   "exams":            AdminExamDateSheet,
-  users:              AdminUsers,
   admissions:         AdminAdmissions,
   "student-records":  AdminStudentRecords,
 };
