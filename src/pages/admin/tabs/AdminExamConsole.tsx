@@ -15,37 +15,25 @@
  *  • Paper-times editor — set/update paper_start_at and paper_end_at from
  *    the console itself (in case they weren't set at plan-creation time).
  *  • Realtime connection indicator (green pulse = connected).
- *  • MCQ Timer — admin starts a N-minute countdown (e.g. 15 min for an MCQ
- *    paper). The remaining time is shown on the console as a large
- *    minute:second display. The same timer is mirrored LIVE inside the 3D
- *    Hall screen (Hall3DView + Hall_3D.html). When it reaches zero, the 3D
- *    Hall screen fires a red siren overlay for 15 seconds. The timer state
- *    is persisted in localStorage so it survives refreshes and is shared
- *    across tabs (Console tab + 3D Hall tab, if both are open).
  *
  * Navigation: Admin → STUDENTS → 🖥️ Live Exam Console
  */
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
   Monitor, MonitorPlay, ArrowLeft, Loader2, Clock, Users, CheckCircle2, XCircle, Palmtree,
-  Timer, AlertTriangle, Download, RefreshCw, Building2, CalendarDays, BookOpen,
-  Play, Square, RotateCcw, ChevronDown,
+  AlertTriangle, Download, RefreshCw, Building2, CalendarDays, BookOpen,
+  ChevronDown,
 } from "lucide-react";
 import toast from "react-hot-toast";
 // PERF (chunk size): jspdf + jspdf-autotable load ONLY when the Absentee
 // PDF button is clicked — the console wall screen never pays for them.
-// (The countdown ticking is isolated per-PaperCard / per-MCQ-timer below —
+// (The countdown ticking is isolated per-PaperCard below —
 // previously ONE 1 s interval re-rendered the whole console tree.)
 import { useNowTick, useBoundaryNow } from "@/hooks/useRollSlipCountdown";
 import {
@@ -95,216 +83,6 @@ const colorFor = (cls: string) => {
   };
   return m[cls] ?? { bg: "bg-slate-100 dark:bg-slate-900/40", text: "text-slate-700 dark:text-slate-300" };
 };
-
-// ────────────────────────────────────────────────────────────────────────────
-// MCQ Timer — shared state via localStorage
-// ────────────────────────────────────────────────────────────────────────────
-// The admin starts an N-minute MCQ timer from this console. The same timer
-// is mirrored LIVE inside the 3D Hall screen (Hall3DView + Hall_3D.html).
-// When it reaches zero, the 3D Hall screen fires a red siren overlay for
-// 15 seconds (great for signalling the end of an MCQ paper).
-//
-// State is stored in localStorage under MCQ_TIMER_KEY so it survives
-// refreshes and is shared across tabs. The browser fires a `storage` event
-// in OTHER tabs whenever the key changes, so both Console and 3D Hall
-// (which may be open in separate tabs) stay in sync without any server
-// round-trip. The 1-second `now` tick re-derives the remaining time on
-// every render, so the countdown is always smooth even in the tab that
-// started the timer (no storage event fires in the same tab that wrote).
-const MCQ_TIMER_KEY = "ghs-exam-mcq-timer";
-
-interface McqTimerState {
-  // Wall-clock epoch ms when the timer is supposed to hit zero.
-  endTime: number;
-  // Total duration the admin originally picked (ms) — used to show
-  // "x / y min" progress and to clamp remaining to 0.
-  totalMs: number;
-  // "running" | "stopped" | "finished"
-  //   running  → counting down from endTime
-  //   stopped  → admin hit Stop before it finished (no siren fires)
-  //   finished → reached zero naturally (siren fires in 3D Hall)
-  status: "running" | "stopped" | "finished";
-  // Wall-clock epoch ms when the timer finished (for siren window calc).
-  finishedAt?: number;
-}
-
-function readMcqTimer(): McqTimerState | null {
-  try {
-    const raw = localStorage.getItem(MCQ_TIMER_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
-    if (typeof parsed.endTime !== "number") return null;
-    if (typeof parsed.totalMs !== "number") return null;
-    if (typeof parsed.status !== "string") return null;
-    return parsed as McqTimerState;
-  } catch {
-    return null;
-  }
-}
-
-function writeMcqTimer(state: McqTimerState | null): void {
-  try {
-    if (state === null) {
-      localStorage.removeItem(MCQ_TIMER_KEY);
-    } else {
-      localStorage.setItem(MCQ_TIMER_KEY, JSON.stringify(state));
-    }
-  } catch { /* ignore quota / private-mode errors */ }
-}
-
-/**
- * Returns the live MCQ timer state, re-evaluating every second so the
- * countdown is smooth. Also listens for `storage` events so changes from
- * other tabs (e.g. the admin clicked Stop in the 3D Hall tab) are
- * reflected immediately.
- *
- * When the timer hits zero while running, it auto-flips to "finished"
- * status and records finishedAt — this is what triggers the siren in the
- * 3D Hall. The auto-flip is written to localStorage so the other tab
- * picks it up too.
- */
-function useMcqTimer() {
-  const [state, setState] = useState<McqTimerState | null>(() => readMcqTimer());
-
-  // PERF: the timer now ticks ITSELF — and only while a timer actually
-  // exists. Previously the whole ConsoleView re-rendered every second just
-  // to feed this hook a `now` prop; now the 1 s tick lives inside the
-  // McqTimerButton subtree (idle console = zero per-second renders).
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (!state) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, [state !== null]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Re-read on every tick (1s) so the derived remaining time updates
-  // smoothly. We don't setState unless something actually changed, to
-  // avoid re-rendering the whole console twice per second.
-  useEffect(() => {
-    const fresh = readMcqTimer();
-    if (!fresh) { setState(null); return; }
-    // Auto-flip running → finished when endTime is reached.
-    if (fresh.status === "running" && now >= fresh.endTime) {
-      const finished: McqTimerState = { ...fresh, status: "finished", finishedAt: fresh.endTime };
-      writeMcqTimer(finished);
-      setState(finished);
-      return;
-    }
-    // Only update if status/endTime/totalMs changed (shallow compare).
-    setState(prev => {
-      if (!prev) return fresh;
-      if (prev.status !== fresh.status || prev.endTime !== fresh.endTime || prev.totalMs !== fresh.totalMs) return fresh;
-      return prev;
-    });
-  }, [now]);
-
-  // ── AUTO-RESET after the siren finishes (Bug 3 fix) ───────────────────────
-  // When the timer becomes "finished", arm a 16-second timeout (15s siren +
-  // 1s buffer) to DELETE the timer from localStorage. This ensures:
-  //   • Reopening the 3D Hall does NOT re-trigger the siren (no "finished"
-  //     timer left in localStorage to read).
-  //   • The Console's timer card disappears after the siren finishes.
-  //   • The admin must start a NEW timer to get another siren.
-  //
-  // This runs in BOTH the Console tab AND the 3D Hall tab (whichever is
-  // open). If both are open, both arm the same timeout — the first one to
-  // fire deletes the timer, the second one's removeItem is a no-op. Safe.
-  useEffect(() => {
-    if (!state || state.status !== "finished") return;
-    const finishedAt = state.finishedAt ?? state.endTime;
-    const msSinceFinish = Date.now() - finishedAt;
-    const SIREN_DURATION_MS = 15 * 1000;
-    const RESET_DELAY = SIREN_DURATION_MS + 1000; // 16s total
-    // If we're already past the reset delay (e.g. tab was backgrounded),
-    // reset immediately.
-    if (msSinceFinish >= RESET_DELAY) {
-      writeMcqTimer(null);
-      setState(null);
-      return;
-    }
-    const remaining = RESET_DELAY - msSinceFinish;
-    const t = setTimeout(() => {
-      // Double-check the timer hasn't been restarted by the user in the
-      // meantime. Only delete if it's still the SAME finished timer.
-      const cur = readMcqTimer();
-      if (cur && cur.status === "finished" && (cur.finishedAt ?? cur.endTime) === finishedAt) {
-        writeMcqTimer(null);
-        setState(null);
-      }
-    }, remaining);
-    return () => clearTimeout(t);
-  }, [state]);
-
-  // Cross-tab sync: when another tab changes the timer, the browser fires
-  // a `storage` event HERE. Re-read immediately so this tab reflects the
-  // change without waiting for the next 1s tick.
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === MCQ_TIMER_KEY) setState(readMcqTimer());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  // Derived remaining milliseconds (clamped to ≥ 0).
-  const remainingMs = useMemo(() => {
-    if (!state) return 0;
-    // Uses the ticking `now` (not Date.now()) so the memo recomputes each
-    // second the internal tick fires — with Date.now() the value would
-    // freeze because `state` only changes on start/stop/reset.
-    if (state.status === "stopped") return Math.max(0, state.endTime - now);
-    if (state.status === "finished") return 0;
-    // running
-    return Math.max(0, state.endTime - now);
-  }, [state, now]);
-
-  const start = useCallback((minutes: number) => {
-    const totalMs = Math.max(1, Math.floor(minutes)) * 60 * 1000;
-    const next: McqTimerState = {
-      endTime: Date.now() + totalMs,
-      totalMs,
-      status: "running",
-    };
-    writeMcqTimer(next);
-    setState(next);
-  }, []);
-
-  const stop = useCallback(() => {
-    const cur = readMcqTimer();
-    if (!cur) return;
-    // Stop keeps the remaining time visible — we just freeze status.
-    // To preserve "remaining time" on reload, store endTime as
-    // (Date.now() + remainingMs) so when status is "stopped" the derived
-    // remaining = endTime - Date.now() = remainingMs (assuming the user
-    // reopens soon). This is approximate (drifts over time if left
-    // stopped), but a stopped timer is meant to be reset, not left.
-    const remaining = Math.max(0, cur.endTime - Date.now());
-    const stopped: McqTimerState = {
-      ...cur,
-      endTime: Date.now() + remaining,
-      status: "stopped",
-    };
-    writeMcqTimer(stopped);
-    setState(stopped);
-  }, []);
-
-  const reset = useCallback(() => {
-    writeMcqTimer(null);
-    setState(null);
-  }, []);
-
-  return { state, remainingMs, start, stop, reset };
-}
-
-/** Format ms as M:SS or MM:SS — used by both the console display and the
- *  value sent to the 3D Hall. */
-function formatMcqTime(ms: number): string {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 // ── Types ──
 interface LiveAttRow {
@@ -580,7 +358,7 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
      Stage 1 — `dayNow` advances only at midnight (keeps todayStr correct
      across the date flip). Stage 2 — `now` (below, after the groups are
      built) advances only when a paper phase actually flips (a startMs /
-     endMs boundary passes). PaperCard and the MCQ timer tick themselves
+     endMs boundary passes). PaperCard ticks itself
      internally, so the rest of the console renders on data changes and
      phase flips only. */
   const dayNow = useBoundaryNow([
@@ -762,43 +540,45 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
   return (
     <div className="min-w-0 space-y-4">
       {/* ── Header ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm sm:p-4">
-        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-[hsl(43_89%_58%)]/10 blur-2xl" />
-        <div className="relative flex items-center gap-2.5">
-          <Button variant="outline" size="icon" aria-label="Back" onClick={onBack} className="h-9 w-9 shrink-0 rounded-full shadow-none">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
-            <MonitorPlay className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="break-words text-[15px] font-heading font-bold leading-snug tracking-tight text-foreground sm:text-xl">{plan.title}</h2>
-          </div>
-          {badge.live ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-bold leading-none text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+      <div className="relative overflow-hidden rounded-md border border-border/60 bg-card shadow-sm">
+        {/* slim brand accent down the left edge */}
+        <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-primary to-[hsl(43_89%_58%)]" />
+        <div className="py-3.5 pl-5 pr-3.5 sm:py-4 sm:pl-6 sm:pr-4">
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="icon" aria-label="Back" onClick={onBack} className="h-8 w-8 shrink-0 rounded-[3px] shadow-none">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase leading-none tracking-[0.2em] text-muted-foreground">Live Exam Console</p>
+              <h2 className="mt-1 break-words font-heading text-base font-bold leading-snug tracking-tight text-foreground sm:text-xl">{plan.title}</h2>
+            </div>
+            {badge.live ? (
+              <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[3px] border border-emerald-300 bg-emerald-50 px-2 text-[10px] font-bold uppercase leading-none tracking-wider text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                </span>
+                Live
               </span>
-              LIVE
-            </span>
-          ) : (
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted/60 px-2 py-1 text-[10px] font-bold leading-none text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-muted-foreground/40"></span>
-              {badge.text}
-            </span>
-          )}
-        </div>
+            ) : (
+              <span className="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-border bg-muted/60 px-2 text-[10px] font-bold uppercase leading-none tracking-wider text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40"></span>
+                {badge.text}
+              </span>
+            )}
+          </div>
 
-        <div className="relative mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1"><CalendarDays className="h-3 w-3 shrink-0" /> {fmtDay(todayStr)}</span>
-          <span className="flex items-center gap-1"><Building2 className="h-3 w-3 shrink-0" /> {plan.rooms.length} rooms</span>
-          <span className="flex items-center gap-1"><Users className="h-3 w-3 shrink-0" /> {tally.total} students today</span>
-        </div>
-
-        <div className="relative mt-3 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-          <McqTimerButton />
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
+            {[
+              { icon: <CalendarDays className="h-3 w-3 shrink-0" />, text: fmtDay(todayStr) },
+              { icon: <Building2 className="h-3 w-3 shrink-0" />, text: `${plan.rooms.length} room${plan.rooms.length === 1 ? "" : "s"}` },
+              { icon: <Users className="h-3 w-3 shrink-0" />, text: `${tally.total} student${tally.total === 1 ? "" : "s"} today` },
+            ].map((m, i) => (
+              <span key={i} className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-border/60 bg-muted/40 px-2 text-[11px] font-medium text-muted-foreground">
+                {m.icon}{m.text}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -967,23 +747,8 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
       </section>
 
       {/* ── Actions ── */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex">
         <AbsenteePdfButton plan={plan} rows={exportRows} tally={tally} papers={todayGroups} />
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full border-border/60 px-3 text-xs font-semibold shadow-none"
-          onClick={() => {
-            const keys = [["seating-plan"], ["seating-plans"], ["live-attendance"], ["exam-attendance"], ["exam-sessions"], ["exam-sessions-published"], ["all-exam-schedule"]];
-            Promise.allSettled(keys.map(queryKey => queryClient.invalidateQueries({ queryKey }))).then(() => {
-              toast.success("Data refreshed", { duration: 2000, icon: "✓" });
-            });
-          }}
-          disabled={loadingPlan || loadingAtt}
-        >
-          <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${loadingPlan || loadingAtt ? "animate-spin" : ""}`} />
-          <span>Refresh</span>
-        </Button>
       </div>
     </div>
   );
@@ -1095,10 +860,135 @@ interface ExportRow {
   status: "absent" | "leave" | "not-scanned";
 }
 
+type AbsTally = { present: number; absent: number; leave: number; notMarked: number; total: number };
+type PdfRGB = [number, number, number];
+
+/**
+ * Absentee list PDF — restrained, premium print layout.
+ *  • One deep green + muted gold hairlines; everything else neutral greys.
+ *  • Every cell is centred (horizontally AND vertically).
+ *  • No timestamps / "generated by" text anywhere.
+ *  • Signature lines are pinned to the BOTTOM of the LAST page; the table
+ *    reserves that strip on every page so it can never run into them.
+ */
+async function buildAbsenteePdf(args: {
+  plan: SeatingPlanFull; rows: ExportRow[]; tally: AbsTally; papers: PaperGroup[];
+}) {
+  const { plan, rows, tally, papers } = args;
+  const absentees = [...rows].sort(
+    (a, b) => sortClasses(a.class, b.class) || a.room_name.localeCompare(b.room_name, undefined, { numeric: true }) || a.seat_label.localeCompare(b.seat_label, undefined, { numeric: true })
+  );
+
+  // PERF: PDF libraries load only on this click (see import note at top).
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+
+  const GREEN: PdfRGB = [16, 64, 40];
+  const GOLD: PdfRGB = [176, 141, 62];
+  const INK: PdfRGB = [28, 32, 30];
+  const MUTED: PdfRGB = [112, 118, 114];
+  const LINE: PdfRGB = [214, 217, 212];
+  const STRIPE: PdfRGB = [248, 248, 245];
+
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const ML = 14, MR = 14;
+  const SIG_RESERVE = 42; // bottom strip kept free for signatures + footer
+
+  // jsPDF ignores charSpace when aligning — measure it ourselves.
+  const spaced = (txt: string, x: number, y: number, cs: number, align: "left" | "center" | "right" = "left") => {
+    const tw = doc.getTextWidth(txt) + cs * Math.max(0, txt.length - 1);
+    const x0 = align === "center" ? x - tw / 2 : align === "right" ? x - tw : x;
+    doc.text(txt, x0, y, { charSpace: cs } as never);
+  };
+
+  // ── Masthead ──
+  doc.setFont("times", "bold"); doc.setFontSize(19); doc.setTextColor(...GREEN);
+  spaced("GOVERNMENT HIGH SCHOOL BABI KHEL", W / 2, 16, 0.8, "center");
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+  spaced("DISTRICT MOHMAND   ·   KHYBER PAKHTUNKHWA", W / 2, 21.5, 1.3, "center");
+  doc.setDrawColor(...GREEN); doc.setLineWidth(0.7); doc.line(ML, 25.5, W - MR, 25.5);
+  doc.setDrawColor(...GOLD); doc.setLineWidth(0.25); doc.line(ML, 26.9, W - MR, 26.9);
+
+  // ── Title block ──
+  doc.setFont("times", "bold"); doc.setFontSize(14); doc.setTextColor(...INK);
+  doc.text("Absentee List", ML, 36);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+  spaced("RE-EXAM APPROVAL", W - MR, 36, 1.5, "right");
+
+  const subjects = Array.from(new Set(papers.map(p => p.subject).filter(Boolean))).join(", ");
+  const sub = [plan.title, subjects, fmtDay(dateStrOf(new Date()))].filter(Boolean).join("   ·   ");
+  doc.setFontSize(8.5); doc.setTextColor(...INK);
+  doc.text(doc.splitTextToSize(sub, W - ML - MR)[0] as string, ML, 41.5);
+
+  // ── Summary strip: five hairline boxes, numbers in green ──
+  const stats: [string, number][] = [
+    ["TOTAL", tally.total], ["PRESENT", tally.present], ["ABSENT", tally.absent],
+    ["LEAVE", tally.leave], ["NOT MARKED", tally.notMarked],
+  ];
+  const boxY = 46, boxH = 14, gap = 2;
+  const boxW = (W - ML - MR - gap * (stats.length - 1)) / stats.length;
+  stats.forEach(([label, val], i) => {
+    const x = ML + i * (boxW + gap);
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.rect(x, boxY, boxW, boxH);
+    doc.setFont("times", "bold"); doc.setFontSize(13); doc.setTextColor(...GREEN);
+    doc.text(String(val), x + boxW / 2, boxY + 7, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(5.8); doc.setTextColor(...MUTED);
+    spaced(label, x + boxW / 2, boxY + 11.4, 0.8, "center");
+  });
+
+  // ── Table — everything centred ──
+  autoTable(doc, {
+    startY: boxY + boxH + 6,
+    head: [["CLASS", "SUBJECT", "ROOM", "SEAT", "EXAM ROLL", "STUDENT NAME", "CLASS ROLL", "INVIGILATOR", "STATUS"]],
+    body: absentees.map(a => [
+      `Class ${a.class}`, a.subject || "—", a.room_name, a.seat_label, a.exam_roll_no, a.student_name, a.class_roll_no, a.invigilator ?? "—",
+      a.status === "leave" ? "Leave" : a.status === "absent" ? "Absent" : "Not Marked",
+    ]),
+    theme: "plain",
+    margin: { left: ML, right: MR, top: 16, bottom: SIG_RESERVE },
+    styles: {
+      fontSize: 7.2, cellPadding: { top: 2.2, bottom: 2.2, left: 1.5, right: 1.5 },
+      halign: "center", valign: "middle", textColor: INK,
+      lineColor: LINE, lineWidth: 0.2, fillColor: [255, 255, 255], overflow: "linebreak",
+    },
+    headStyles: {
+      fillColor: GREEN, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 6.4,
+      halign: "center", valign: "middle", lineColor: GREEN, minCellHeight: 8,
+    },
+    alternateRowStyles: { fillColor: STRIPE },
+    rowPageBreak: "avoid",
+  });
+
+  // ── Per-page footer + signatures on the LAST page only ──
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    if (i === pages) {
+      const sigY = H - 26;
+      doc.setDrawColor(...INK); doc.setLineWidth(0.3);
+      doc.line(ML + 6, sigY, ML + 66, sigY);
+      doc.line(W - MR - 66, sigY, W - MR - 6, sigY);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...INK);
+      doc.text("Invigilator Signature", ML + 36, sigY + 5, { align: "center" });
+      doc.text("Principal Signature", W - MR - 36, sigY + 5, { align: "center" });
+    }
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.25); doc.line(ML, H - 12, W - MR, H - 12);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
+    spaced("GHS BABI KHEL", W / 2, H - 7.5, 1.6, "center");
+    doc.text(`${i} / ${pages}`, W - MR, H - 7.5, { align: "right" });
+  }
+
+  return { doc, count: absentees.length };
+}
+
 const AbsenteePdfButton = ({ plan, rows, tally, papers }: {
   plan: SeatingPlanFull;
   rows: ExportRow[];
-  tally: { present: number; absent: number; leave: number; notMarked: number; total: number };
+  tally: AbsTally;
   papers: PaperGroup[];
 }) => {
   const [busy, setBusy] = useState(false);
@@ -1111,222 +1001,28 @@ const AbsenteePdfButton = ({ plan, rows, tally, papers }: {
         setBusy(false);
         return;
       }
-      const absentees = [...rows].sort(
-        (a, b) => sortClasses(a.class, b.class) || a.room_name.localeCompare(b.room_name, undefined, { numeric: true }) || a.seat_label.localeCompare(b.seat_label, undefined, { numeric: true })
-      );
-
-      // PERF: PDF libraries load only on this click (see import note at top).
-      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
-        import("jspdf"),
-        import("jspdf-autotable"),
-      ]);
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-
-      doc.setFontSize(16); doc.setFont("helvetica", "bold"); doc.setTextColor(30);
-      doc.text("Absentee List — Re-Exam Approval", pageW / 2, 16, { align: "center" });
-      doc.setFontSize(10); doc.setFont("helvetica", "normal"); doc.setTextColor(80);
-      doc.text(plan.title, pageW / 2, 22, { align: "center" });
-      const subjects = Array.from(new Set(papers.map(p => p.subject).filter(Boolean))).join(", ");
-      const subtitle = `${subjects ? subjects + " · " : ""}${fmtDay(dateStrOf(new Date()))}`;
-      doc.text(doc.splitTextToSize(subtitle, pageW - 28), pageW / 2, 27, { align: "center" });
-
-      doc.setFillColor(245, 245, 245);
-      doc.roundedRect(14, 32, pageW - 28, 16, 1.5, 1.5, "F");
-      doc.setFontSize(8); doc.setTextColor(80); doc.setFont("helvetica", "normal");
-      const absentPct = tally.total > 0 ? Math.round((tally.absent / tally.total) * 100) : 0;
-      doc.text(
-        `Total: ${tally.total}  ·  Present: ${tally.present}  ·  Absent: ${tally.absent} (${absentPct}%)  ·  Leave: ${tally.leave}  ·  Not Marked: ${tally.notMarked}`,
-        pageW / 2, 41, { align: "center" }
-      );
-
-      autoTable(doc, {
-        startY: 52,
-        head: [["Class", "Subject", "Room", "Seat", "Exam Roll", "Student Name", "Class Roll", "Invigilator", "Status"]],
-        body: absentees.map(a => [
-          `Class ${a.class}`, a.subject || "—", a.room_name, a.seat_label, a.exam_roll_no, a.student_name, a.class_roll_no, a.invigilator ?? "—",
-          a.status === "leave" ? "Leave" : a.status === "absent" ? "Absent" : "Not Marked",
-        ]),
-        styles: { fontSize: 7, cellPadding: 1.5 },
-        headStyles: { fillColor: [180, 40, 40], textColor: 255, fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [252, 245, 245] },
-        didDrawPage: (data) => {
-          doc.setFontSize(6); doc.setTextColor(140);
-          doc.text(
-            `Generated ${new Date().toLocaleString()}  ·  GHS Babi Khel Exam Seating Engine  ·  Page ${data.pageNumber}`,
-            pageW / 2, doc.internal.pageSize.getHeight() - 6, { align: "center" }
-          );
-        },
-      });
-
-      const lastY = (doc as any).lastAutoTable?.finalY ?? 60;
-      const sigY = Math.min(lastY + 20, doc.internal.pageSize.getHeight() - 30);
-      doc.setDrawColor(120); doc.setLineWidth(0.3);
-      doc.line(20, sigY, 80, sigY);
-      doc.line(pageW - 80, sigY, pageW - 20, sigY);
-      doc.setFontSize(7); doc.setTextColor(80); doc.setFont("helvetica", "normal");
-      doc.text("Invigilator Signature", 50, sigY + 5, { align: "center" });
-      doc.text("Principal Signature", pageW - 50, sigY + 5, { align: "center" });
-
+      const { doc, count } = await buildAbsenteePdf({ plan, rows, tally, papers });
       doc.save(`Absentees-${plan.title.replace(/\s+/g, "_")}-${dateStrOf(new Date())}.pdf`);
-      toast.success(`Absentee PDF downloaded — ${absentees.length} student${absentees.length === 1 ? "" : "s"}`);
-    } catch (e: any) {
-      toast.error("Failed: " + (e?.message ?? ""));
+      toast.success(`Absentee PDF downloaded — ${count} student${count === 1 ? "" : "s"}`);
+    } catch (e: unknown) {
+      toast.error("Failed: " + ((e as Error)?.message ?? ""));
     }
     setBusy(false);
   };
 
   return (
-    <Button onClick={handle} disabled={busy} variant="default" size="sm" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
+    <Button
+      onClick={handle}
+      disabled={busy}
+      variant="default"
+      size="sm"
+      className="h-9 w-full min-w-0 gap-2 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none sm:w-auto sm:min-w-[180px]"
+    >
       {busy ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
       <span>Absentee PDF</span>
     </Button>
   );
 };
-
-// ────────────────────────────────────────────────────────────────────────────
-// MCQ Timer — Start button (opens minutes dialog) + Stop/Reset quick actions
-// ────────────────────────────────────────────────────────────────────────────
-// Lives in the console's Actions row. When the timer is running/stopped, the
-// button shows the live MM:SS countdown inline + a Stop action. When idle,
-// it shows "MCQ Timer" and opens a small dialog where the admin types the
-// number of minutes (e.g. 15) and hits Start. The dialog also offers common
-// quick-pick chips (5 / 10 / 15 / 20 / 30 / 60) so on mobile the admin
-// doesn't have to type at all — one tap and Start.
-type McqTimerApi = ReturnType<typeof useMcqTimer>;
-
-const QUICK_MINUTES = [5, 10, 15, 20, 30, 45, 60];
-
-function McqTimerButton() {
-  const [open, setOpen] = useState(false);
-  const [minutes, setMinutes] = useState("15");
-
-  // PERF: the hook (and its 1 s tick) lives INSIDE the button — the rest of
-  // the console no longer re-renders while the MCQ timer runs.
-  const timer = useMcqTimer();
-  const { state, remainingMs, start, stop, reset } = timer;
-  const isLive = state && (state.status === "running" || state.status === "stopped");
-  const isFinished = state?.status === "finished";
-
-  const handleStart = () => {
-    const m = parseInt(minutes, 10);
-    if (!Number.isFinite(m) || m < 1 || m > 600) {
-      toast.error("Enter minutes between 1 and 600");
-      return;
-    }
-    start(m);
-    toast.success(`MCQs timer started — ${m} min`);
-    setOpen(false);
-  };
-
-  // ── Idle state: show "MCQ Timer" button that opens the dialog ──
-  if (!state) {
-    return (
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" size="sm" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-border/60">
-            <Timer className="h-3.5 w-3.5 shrink-0" /> <span>MCQs Timer</span>
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent className="max-w-md rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <Timer className="w-4 h-4 text-primary" /> Start MCQs Timer
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Set a countdown for an MCQ paper. The remaining time shows on this console
-              AND inside the 3D Hall screen. When it reaches zero, the 3D Hall screen
-              fires a red siren overlay for 15 seconds.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <div className="space-y-3 py-1">
-            {/* Minutes input */}
-            <div>
-              <Label className="text-xs">Minutes</Label>
-              <Input
-                type="number"
-                min={1}
-                max={600}
-                value={minutes}
-                onChange={e => setMinutes(e.target.value)}
-                onKeyDown={e => { if (e.key === "Enter") handleStart(); }}
-                className="mt-1 h-10 text-lg font-bold text-center"
-                autoFocus
-              />
-            </div>
-
-            {/* Quick-pick chips */}
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1.5">Quick pick:</p>
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_MINUTES.map(m => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setMinutes(String(m))}
-                    className={`h-8 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold border transition-colors ${
-                      minutes === String(m)
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-muted-foreground border-border/60 hover:bg-muted"
-                    }`}
-                  >
-                    {m} min
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-            <AlertDialogCancel className="mt-0 h-9 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleStart} className="mt-0 h-9 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">
-              <Play className="w-4 h-4 mr-1" /> Start
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    );
-  }
-
-  // ── Live/finished state: show countdown + Stop/Reset inline ──
-  // Mobile: text is "MM:SS" only (label hidden). Desktop: "MCQ MM:SS".
-  return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-0.5">
-      <div className={`px-2.5 py-1.5 text-sm font-mono font-bold flex items-center gap-1.5 rounded-full ${
-        isFinished
-          ? "text-red-600 dark:text-red-400 animate-pulse"
-          : state.status === "running"
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-amber-600 dark:text-amber-400"
-      }`}>
-        <Timer className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">MCQ</span>
-        <span>{isFinished ? "00:00" : formatMcqTime(remainingMs)}</span>
-      </div>
-      {state.status === "running" && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 w-7 rounded-full p-0 text-xs shadow-none"
-          onClick={() => { stop(); toast("MCQs timer stopped"); }}
-          title="Stop timer"
-        >
-          <Square className="w-3 h-3" />
-        </Button>
-      )}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-7 w-7 rounded-full p-0 text-xs"
-        onClick={() => { reset(); toast.success("MCQs timer reset"); }}
-        title="Reset timer"
-      >
-        <RotateCcw className="w-3 h-3" />
-      </Button>
-    </div>
-  );
-}
 
 // ── Helpers ──
 function formatDuration(ms: number): string {
