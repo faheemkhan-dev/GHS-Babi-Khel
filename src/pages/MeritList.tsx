@@ -1,4 +1,5 @@
 import { memo, useState, useMemo, useEffect, useDeferredValue } from "react";
+import ClientOnly from "@/components/shared/ClientOnly";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { isAfter, format } from "date-fns";
@@ -753,7 +754,7 @@ const MeritListPage = () => {
                     )}
                   </div>
                 ) : (
-                  selectedList.publish_at && <CountdownPanel list={selectedList} />
+                  selectedList.publish_at && <ClientOnly><CountdownPanel list={selectedList} /></ClientOnly>
                 ))}
               </div>
             )}
