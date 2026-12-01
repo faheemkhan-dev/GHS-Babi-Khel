@@ -27,16 +27,6 @@ export interface TimetableSetting {
   updated_at: string;
 }
 
-export interface Room {
-  id: string;
-  name: string;
-  capacity: number;
-  room_type: string; // classroom | lab | library | hall
-  is_available: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface ConflictInfo {
   teacher: string;
   day: string;
@@ -185,43 +175,6 @@ export function useCheckTeacherConflict() {
   });
 }
 
-// ─── Room Conflict Detection ────────────────────────────────────────────────
-
-export function useCheckRoomConflict() {
-  return useMutation({
-    mutationFn: async ({
-      room,
-      day,
-      periodNumber,
-      excludeClass,
-    }: {
-      room: string;
-      day: string;
-      periodNumber: number;
-      excludeClass: string;
-    }): Promise<{ class: string; subject: string; teacher: string } | null> => {
-      if (!room.trim()) return null;
-      const { data, error } = await supabase
-        .from("timetables")
-        .select("class, subject, teacher, teacher_name")
-        .eq("day", day)
-        .eq("period_number", periodNumber)
-        .eq("room", room)
-        .neq("class", excludeClass);
-      if (error) throw error;
-      const conflict = (data ?? [])[0];
-      if (conflict) {
-        return {
-          class: conflict.class,
-          subject: conflict.subject,
-          teacher: conflict.teacher || conflict.teacher_name || "",
-        };
-      }
-      return null;
-    },
-  });
-}
-
 // ─── 2.3 Copy Timetable from Another Class ──────────────────────────────────
 
 export function useCopyTimetable() {
@@ -316,73 +269,6 @@ export function useSaveTimetable() {
   });
 }
 
-// ─── 2.5 Rooms CRUD ────────────────────────────────────────────────────────
-
-export function useRooms() {
-  return useQuery<Room[]>({
-    queryKey: ["rooms"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("rooms")
-        .select("*")
-        .order("room_type", { ascending: true });
-      if (error) throw error;
-      return data ?? [];
-    },
-    staleTime: 10 * 60 * 1000,
-  });
-}
-
-export function useSaveRoom() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (room: Partial<Room> & { name: string }) => {
-      if (room.id) {
-        const { data, error } = await supabase
-          .from("rooms")
-          .update(room)
-          .eq("id", room.id)
-          .select()
-          .single();
-        if (error) throw error;
-        return data;
-      } else {
-        const { data, error } = await supabase
-          .from("rooms")
-          .insert(room)
-          .select()
-          .single();
-        if (error) throw error;
-        return data;
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["rooms"] });
-      toast.success("Room saved");
-    },
-    onError: (err: any) => {
-      toast.error(err.message || "Failed to save room");
-    },
-  });
-}
-
-export function useDeleteRoom() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("rooms").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["rooms"] });
-      toast.success("Room deleted");
-    },
-    onError: (err: any) => {
-      toast.error(err.message || "Failed to delete room");
-    },
-  });
-}
-
 // ─── 2.6 Notification Permission Helper ────────────────────────────────────
 
 export async function requestNotificationPermission(): Promise<boolean> {
@@ -412,7 +298,7 @@ export function scheduleClassReminder(
 
   return window.setTimeout(() => {
     const n = new Notification(`Class starting in ${minutesBefore} min`, {
-      body: `${entry.subject}${entry.teacher ? ` — ${entry.teacher}` : ""}${entry.room ? ` | Room: ${entry.room}` : ""}`,
+      body: `${entry.subject}${entry.teacher ? ` — ${entry.teacher}` : ""}`,
       icon: "/favicon.ico",
       tag: `class-reminder-${entry.subject}-${entry.start_time}`,
     });
