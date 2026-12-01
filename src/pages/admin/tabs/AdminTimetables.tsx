@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,6 +77,16 @@ const emptyCell = (): CellData => ({
   subject: "", teacher: "", start_time: "", end_time: "", room: "", meet_link: "",
 });
 
+/** "13:00" / "13:00:00" -> "01:00 PM". Empty stays empty. */
+const fmt12 = (t: string | null | undefined): string => {
+  const m = String(t || "").match(/(\d{1,2}):(\d{2})/);
+  if (!m) return "";
+  let h = parseInt(m[1], 10);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${m[2]} ${ap}`;
+};
+
 const defaultPeriodNames = (): Record<string, string> => {
   const m: Record<string, string> = {};
   for (let i = 1; i <= 9; i++) m[i] = `Period ${i}`;
@@ -138,13 +148,10 @@ function TimetablePdfDialog({
                 variant="outline"
                 disabled={busy !== null || n === 0}
                 onClick={() => download(c)}
-                className={`${RECT_BTN} h-11 justify-between border-border/70 normal-case tracking-normal`}
+                className={`${RECT_BTN} h-9 w-full normal-case tracking-normal border-border/70`}
               >
-                <span className="flex items-center gap-1.5 text-xs font-semibold">
-                  {busy === c ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-                  Class {ord(c)}
-                </span>
-                <span className="text-[10px] font-normal text-muted-foreground">{n ? `${n} periods` : "Empty"}</span>
+                {busy === c ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                Class {ord(c)}
               </Button>
             );
           })}
@@ -166,7 +173,7 @@ const DAY_COLORS: { head: string; tint: string }[] = [
   { head: "FF00838F", tint: "FFE0F7FA" }, // Friday    – teal
   { head: "FFAD1457", tint: "FFFCE4EC" }, // Saturday  – pink
 ];
-const DEFAULT_PERIOD_TIMES = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
+const DEFAULT_PERIOD_TIMES = ["07:00 AM", "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM"];
 
 const normName = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -177,8 +184,14 @@ function toHHMM(v: unknown): string {
     const mins = Math.round((v % 1) * 24 * 60);
     return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
   }
-  const m = String(v).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
-  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+  const m = String(v).match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*([AaPp])?\.?\s*[Mm]?/);
+  if (!m) return "";
+  let h = parseInt(m[1], 10);
+  const ap = (m[3] || "").toUpperCase();
+  if (ap === "P" && h < 12) h += 12;
+  else if (ap === "A" && h === 12) h = 0;
+  else if (!ap && h >= 1 && h <= 6) h += 12; // no AM/PM typed: school hours 1–6 mean afternoon
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
 }
 
 function cellText(v: any): string {
@@ -232,7 +245,7 @@ function TimetableImportDialog({
         "2.  For every period and day, type the Subject and choose/type the Teacher.",
         "3.  Teacher name must match Manage Teachers exactly (use the dropdown).",
         "4.  Leave Subject and Teacher blank when there is no period.",
-        "5.  START / END times are per period (24-hour, e.g. 07:00) and apply to the whole row.",
+        "5.  START / END times are per period in 12-hour format (e.g. 07:00 AM, 01:00 PM) and apply to the whole row.",
         "6.  Do not rename the tabs or move the header rows.",
         "7.  Save the file and use Import in the Timetables page. Importing replaces that class's timetable.",
       ];
@@ -268,7 +281,7 @@ function TimetableImportDialog({
 
         ws.mergeCells(2, 1, 2, lastCol);
         const n = ws.getCell(2, 1);
-        n.value = "Fill Subject and Teacher for each day · leave blank for no period · times in 24-hour format (07:00)";
+        n.value = "Fill Subject and Teacher for each day · leave blank for no period · times like 07:00 AM / 01:00 PM";
         n.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF6F7672" } };
         n.fill = fill("FFFBF8EE"); n.alignment = center;
         ws.getRow(2).height = 20;
@@ -304,8 +317,8 @@ function TimetableImportDialog({
         periods.forEach((p, idx) => {
           const r = 5 + idx;
           const ex = classRows.find((x) => x.period_number === p && x.start_time && x.end_time);
-          const start = ex ? toHHMM(ex.start_time) : DEFAULT_PERIOD_TIMES[idx];
-          const end = ex ? toHHMM(ex.end_time) : (DEFAULT_PERIOD_TIMES[idx + 1] || "16:00");
+          const start = ex ? fmt12(ex.start_time) : DEFAULT_PERIOD_TIMES[idx];
+          const end = ex ? fmt12(ex.end_time) : (DEFAULT_PERIOD_TIMES[idx + 1] || "04:00 PM");
           const base = [
             { v: p, fillC: "FFF5E9C4", bold: true, size: 13 },
             { v: start, fillC: "FFFBF3D5", bold: false, size: 11 },
@@ -632,7 +645,7 @@ function exportTimetablePDF(
       halign: "center", valign: "middle", minCellHeight: headRowH, lineColor: PDF_GREEN, lineWidth: 0.2,
       charSpace: 1.2,
     } as never,
-    columnStyles: { 0: { cellWidth: 30, textColor: PDF_LABEL } },
+    columnStyles: { 0: { cellWidth: 34, textColor: PDF_LABEL } },
     didParseCell: (data) => {
       if (data.section !== "body") return;
       data.cell.styles.fillColor = data.column.index === 0
@@ -648,20 +661,17 @@ function exportTimetablePDF(
 
       // Period label column — numeral in serif, small caps label, time below
       if (data.column.index === 0) {
-        const pName = (periodNames[p] || "").trim().toUpperCase();
         const sample = printDays.map((d) => grid[`${p}-${d}`]).find((c) => c?.start_time && c?.end_time);
         const mid = y + height / 2;
         doc.setFont("times", "bold");
-        doc.setFontSize(17);
+        doc.setFontSize(18);
         doc.setTextColor(...PDF_GREEN);
-        doc.text(String(p), cx, mid + (sample ? -0.4 : 1.6), { align: "center" });
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(5.8);
-        doc.setTextColor(...PDF_MUTED);
-        spaced(pName && pName !== `PERIOD ${p}` ? pName : "PERIOD", cx, mid + (sample ? 3.6 : 5.6), 0.8, "center");
+        doc.text(String(p), cx, mid + (sample ? 0 : 2), { align: "center" });
         if (sample) {
+          doc.setFont("helvetica", "normal");
           doc.setFontSize(6.2);
-          doc.text(`${hhmm(sample.start_time)} – ${hhmm(sample.end_time)}`, cx, mid + 7.2, { align: "center" });
+          doc.setTextColor(...PDF_MUTED);
+          doc.text(`${fmt12(sample.start_time)} – ${fmt12(sample.end_time)}`, cx, mid + 5.6, { align: "center" });
         }
         return;
       }
@@ -762,7 +772,7 @@ async function exportSubstitutionImage(
   });
   if (cur) absentLines.push(cur);
 
-  const headerH = 300 + absentLines.length * 40 + 30;
+  const headerH = 372 + absentLines.length * 40 + 8;
   const uncoveredH = result.uncovered.length ? 120 + result.uncovered.length * 42 : 0;
   const bodyH = assigned.length ? assigned.length * (cardH + cardGap) : 140;
   const footerH = 150;
@@ -812,12 +822,9 @@ async function exportSubstitutionImage(
   ctx.fillText(dateStr, W / 2, 330);
 
   // Absent teachers
-  ctx.fillStyle = MUTED;
-  ctx.font = `700 15px ${SANS}`;
-  spaced("ABSENT TODAY", W / 2, 372, 4);
   ctx.fillStyle = RED;
   ctx.font = `600 26px ${SANS}`;
-  absentLines.forEach((ln, i) => ctx.fillText(ln, W / 2, 412 + i * 40));
+  absentLines.forEach((ln, i) => ctx.fillText(ln, W / 2, 384 + i * 40));
 
   // Cards
   let y = headerH;
@@ -967,7 +974,7 @@ function roundRect(
 // Mobile-friendly: full-width buttons, large tap targets, no horizontal
 // scrolling, stacks vertically on narrow screens.
 // ─────────────────────────────────────────────────────────────────────────────
-const SUB_BTN = "h-8 w-auto min-w-[200px] max-w-full gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
+const SUB_BTN = "h-8 w-fit max-w-full gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-[11px] font-semibold normal-case tracking-normal shadow-none inline-flex items-center justify-center";
 
 function SubstituteTeacherDialog({
   teachers, allTimetableEntries, onClose,
@@ -1159,7 +1166,7 @@ function SubstituteTeacherDialog({
           </div>
 
           {/* ── Action buttons — small, centred, rectangular ── */}
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex w-full flex-col items-center justify-center gap-2">
             <Button
               onClick={handleAssign}
               disabled={selectedTeachers.length === 0 || assignMutation.isPending}
@@ -1309,6 +1316,9 @@ const AdminTimetables = () => {
   const [editingCell, setEditingCell] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showPdfDialog, setShowPdfDialog] = useState(false);
+  const [showClearDialog, setShowClearDialog] = useState(false);
+  const [clearTargets, setClearTargets] = useState<string[]>([]);
+  const [clearing, setClearing] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [showSubstituteDialog, setShowSubstituteDialog] = useState(false);
   const [conflictInfo, setConflictInfo] = useState<any>(null);
@@ -1340,8 +1350,9 @@ const AdminTimetables = () => {
 
   // ─── Fetch timetable data ──────────────────────────────────────────────
   const queryKey = ["admin-timetable", cls];
-  const { data: rows = [], isLoading } = useQuery<TimetableRow[]>({
+  const { data: rows = [], isLoading, isPlaceholderData } = useQuery<TimetableRow[]>({
     queryKey,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await supabase.from("timetables").select("*").eq("class", cls);
       if (error) throw error;
@@ -1523,10 +1534,22 @@ const AdminTimetables = () => {
   };
 
   const handleClear = async () => {
-    await supabase.from("timetables").delete().eq("class", cls);
-    toast.success("Cleared");
-    qc.invalidateQueries({ queryKey });
-    qc.invalidateQueries({ queryKey: ["all-timetables"] });
+    if (!clearTargets.length) return;
+    setClearing(true);
+    try {
+      for (const c of clearTargets) {
+        const { error } = await supabase.from("timetables").delete().eq("class", c);
+        if (error && error.code !== "PGRST116") throw new Error(`Class ${c}: ${error.message}`);
+      }
+      toast.success(`Cleared Class ${clearTargets.join(", ")}`);
+      qc.invalidateQueries({ queryKey: ["admin-timetable"] });
+      qc.invalidateQueries({ queryKey: ["all-timetables"] });
+      setShowClearDialog(false);
+    } catch (e: any) {
+      toast.error(`Clear failed: ${e?.message || "unknown error"}`);
+    } finally {
+      setClearing(false);
+    }
   };
 
   // ─── Copy one day's full schedule (all periods, this class) to other days ──
@@ -1581,7 +1604,7 @@ const AdminTimetables = () => {
     setConflictCellKey(null);
   };
 
-  if (isLoading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>;
+  if (isLoading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>;
 
   const totalConflicts = Object.keys(teacherConflicts).length + Object.keys(roomConflicts).length;
 
@@ -1604,7 +1627,7 @@ const AdminTimetables = () => {
         <p className="font-semibold text-xs text-foreground leading-tight truncate max-w-full">{cell.subject}</p>
         {cell.teacher && <p className="text-[10px] text-muted-foreground truncate max-w-full">{cell.teacher}</p>}
         {cell.start_time && (
-          <p className="text-[10px] text-muted-foreground/90 truncate max-w-full">{cell.start_time}–{cell.end_time}</p>
+          <p className="text-[10px] text-muted-foreground/90 truncate max-w-full">{fmt12(cell.start_time)} – {fmt12(cell.end_time)}</p>
         )}
       </div>
     ) : (
@@ -1643,8 +1666,6 @@ const AdminTimetables = () => {
     <div className="space-y-4 pb-20 md:pb-0">
       {/* ─── Premium header ─────────────────────────────────────────────── */}
       <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm sm:p-4">
-        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-[hsl(43_89%_58%)]/10 blur-2xl" />
 
         <div className="relative flex items-center gap-3 mb-3 border-b border-border/60 pb-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
@@ -1683,32 +1704,18 @@ const AdminTimetables = () => {
           <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
             <Button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || isPlaceholderData}
               className={`${toolBtn} sm:min-w-[100px] border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
               title={Object.keys(teacherConflicts).length > 0 ? "Resolve all teacher conflicts before saving" : undefined}
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
             </Button>
-            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${toolBtn} sm:min-w-[100px]`}>
-              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sample
+            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${toolBtn} sm:min-w-[100px] !normal-case !tracking-normal !px-1.5 !text-[11px]`}>
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sam
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className={`${toolBtn} sm:min-w-[100px] border-destructive/40 text-destructive hover:bg-destructive/10`}>
-                  <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-2xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Clear timetable?</AlertDialogTitle>
-                  <AlertDialogDescription>All periods for Class {cls} will be removed.</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="h-9 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleClear} className="h-9 rounded-full px-4 text-xs font-semibold shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90">Clear</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button variant="outline" onClick={() => { setClearTargets([cls]); setShowClearDialog(true); }} className={`${toolBtn} sm:min-w-[100px] border-destructive/40 text-destructive hover:bg-destructive/10`}>
+              <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
+            </Button>
           </div>
         </div>
       </div>
@@ -1787,7 +1794,7 @@ const AdminTimetables = () => {
                       <p className="font-semibold text-sm text-foreground truncate">{cell.subject}</p>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
                         {cell.teacher && <span className="truncate">{cell.teacher}</span>}
-                        {cell.start_time && <span>{cell.start_time}–{cell.end_time}</span>}
+                        {cell.start_time && <span>{fmt12(cell.start_time)} – {fmt12(cell.end_time)}</span>}
                       </div>
                     </div>
                   ) : (
@@ -1998,6 +2005,47 @@ const AdminTimetables = () => {
         </Dialog>
       )}
 
+      {showClearDialog && (
+        <Dialog open onOpenChange={(o) => { if (!o && !clearing) setShowClearDialog(false); }}>
+          <DialogContent className="max-w-sm rounded-md p-5 gap-4">
+            <DialogHeader>
+              <DialogTitle className="text-base">Clear Timetable</DialogTitle>
+              <DialogDescription className="text-xs">Select the classes to clear. This cannot be undone.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-2">
+              {classes.map((c) => {
+                const on = clearTargets.includes(c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setClearTargets((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]))}
+                    className={`flex h-9 items-center justify-center gap-1.5 rounded-[3px] border text-xs font-semibold transition-colors ${on ? "border-destructive bg-destructive/10 text-destructive" : "border-border/70 text-muted-foreground hover:bg-secondary"}`}
+                  >
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-[2px] border ${on ? "border-destructive bg-destructive text-destructive-foreground" : "border-border"}`}>
+                      {on && <Check className="h-2.5 w-2.5" />}
+                    </span>
+                    Class {c}th
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setClearTargets(clearTargets.length === classes.length ? [] : [...classes])}
+                className="col-span-2 h-9 rounded-[3px] border border-border/70 text-xs font-semibold text-muted-foreground hover:bg-secondary"
+              >
+                {clearTargets.length === classes.length ? "Unselect All" : "Select All"}
+              </button>
+            </div>
+            <DialogFooter className="flex-row justify-center gap-2 sm:justify-center">
+              <Button variant="outline" disabled={clearing} onClick={() => setShowClearDialog(false)} className={`${RECT_BTN} min-w-[100px]`}>Cancel</Button>
+              <Button disabled={clearing || !clearTargets.length} onClick={handleClear} className={`${RECT_BTN} min-w-[120px] bg-destructive text-destructive-foreground hover:bg-destructive/90`}>
+                {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} Clear ({clearTargets.length})
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
       {showPdfDialog && <TimetablePdfDialog allRows={allRows} onClose={() => setShowPdfDialog(false)} />}
       {showImportDialog && (
         <TimetableImportDialog
