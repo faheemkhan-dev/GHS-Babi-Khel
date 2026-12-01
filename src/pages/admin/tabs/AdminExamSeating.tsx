@@ -76,12 +76,12 @@ const colorFor = (cls: string) =>
 
 // ── Shared mobile-safe styles ────────────────────────────────────────────────
 // 16px font on mobile prevents iOS focus-zoom; thin 32px buttons; no truncation.
-const fieldCls = "h-9 w-full min-w-0 rounded-lg px-2.5 text-base sm:text-sm";
-const thinBtn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none [&_svg]:size-3.5";
+const fieldCls = "h-9 w-full min-w-0 rounded-[3px] px-2.5 text-base sm:text-sm";
+const thinBtn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none [&_svg]:size-3.5";
 const adContent = "w-[calc(100vw-1.5rem)] max-w-md rounded-2xl p-4 sm:p-6";
 const adFooter = "flex-row gap-2 sm:space-x-0";
-const adBtn = "mt-0 h-9 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none";
-const chip = "inline-flex h-6 min-w-0 items-center whitespace-nowrap rounded-full border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground";
+const adBtn = "mt-0 h-9 min-w-0 flex-1 whitespace-nowrap rounded-[3px] px-4 text-xs font-semibold shadow-none sm:flex-none";
+const chip = "inline-flex h-6 min-w-0 items-center whitespace-nowrap rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground";
 
 /** Parse "yyyy-MM-dd" as a LOCAL date (avoids off-by-one in negative UTC offsets). */
 const fmtD = (s?: string | null, pattern = "dd MMM yyyy") => {
@@ -96,22 +96,24 @@ const fmtD = (s?: string | null, pattern = "dd MMM yyyy") => {
 const Banner = ({ icon, title, subtitle, children, leading }: {
   icon?: React.ReactNode; title: string; subtitle?: string; children?: React.ReactNode; leading?: React.ReactNode;
 }) => (
-  <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm sm:p-4">
-    <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
-    <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 h-28 w-28 rounded-full bg-[hsl(43_89%_58%)]/10 blur-2xl" />
-    <div className="relative flex min-w-0 items-center gap-3">
-      {leading}
-      {icon && (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
-          {icon}
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <h2 className="break-words text-[15px] font-heading font-bold leading-tight tracking-tight text-foreground sm:text-xl">{title}</h2>
-        {subtitle && <p className="mt-0.5 break-words text-[11px] leading-snug text-muted-foreground sm:text-sm">{subtitle}</p>}
+  <div className="relative overflow-hidden rounded-md border border-border/60 bg-card shadow-sm">
+    {/* slim brand accent down the left edge */}
+    <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-primary to-[hsl(43_89%_58%)]" />
+    <div className="py-3.5 pl-5 pr-3.5 sm:py-4 sm:pl-6 sm:pr-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {leading}
+        {icon && (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-sm">
+            {icon}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-base font-heading font-bold leading-tight tracking-tight text-foreground sm:text-xl">{title}</h2>
+          {subtitle && <p className="mt-0.5 break-words text-[11px] leading-snug text-muted-foreground sm:text-sm">{subtitle}</p>}
+        </div>
       </div>
+      {children && <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">{children}</div>}
     </div>
-    {children && <div className="relative mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">{children}</div>}
   </div>
 );
 
@@ -125,28 +127,24 @@ const AdminExamSeating = () => {
 
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
-      {/* Thin pill toggle */}
-      <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="inline-flex h-10 w-full min-w-full items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1 sm:w-auto sm:min-w-0">
+      {/* Thin rectangular segmented switch */}
+      <div className="inline-flex h-9 w-full items-center gap-1 rounded-[3px] border border-border/60 bg-muted/50 p-1 sm:w-auto">
+        {([
+          { id: "seating", label: "Seating Plans", icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" /> },
+          { id: "console", label: "Live Console", icon: <Monitor className="h-3.5 w-3.5 shrink-0" /> },
+        ] as const).map((t) => (
           <button
+            key={t.id}
             type="button"
-            onClick={() => setTopTab("seating")}
-            className={`flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all sm:flex-none ${
-              topTab === "seating" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
+            onClick={() => setTopTab(t.id)}
+            aria-pressed={topTab === t.id}
+            className={`flex h-7 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] px-4 text-[11px] font-semibold uppercase tracking-wide transition-colors sm:flex-none sm:min-w-[140px] ${
+              topTab === t.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5" /> Seating Plans
+            {t.icon} {t.label}
           </button>
-          <button
-            type="button"
-            onClick={() => setTopTab("console")}
-            className={`flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all sm:flex-none ${
-              topTab === "console" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
-            }`}
-          >
-            <Monitor className="h-3.5 w-3.5" /> Live Console
-          </button>
-        </div>
+        ))}
       </div>
 
       {topTab === "console" ? (
@@ -264,7 +262,7 @@ const PlansList = ({
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={p.status} />
                     {p.classes.map(c => (
-                      <span key={c} className={`inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold ${colorFor(c).bg} ${colorFor(c).text}`}>
+                      <span key={c} className={`inline-flex h-5 items-center whitespace-nowrap rounded-[3px] px-2 text-[10px] font-semibold ${colorFor(c).bg} ${colorFor(c).text}`}>
                         Class {c}
                       </span>
                     ))}
@@ -299,7 +297,7 @@ const StatusBadge = ({ status }: { status: string }) => {
     archived:  { label: "Archived",  cls: "bg-muted text-muted-foreground border-border" },
   };
   const v = map[status] ?? map.draft;
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold ${v.cls}`}>{v.label}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[3px] border px-2 py-0.5 text-[10px] font-semibold ${v.cls}`}>{v.label}</span>;
 };
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -445,7 +443,7 @@ const CreatePlanForm = ({ sessionId, onCreated }: { sessionId: string; onCreated
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleClass(c)}
-                className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors ${
+                className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[3px] border px-3 text-xs font-semibold transition-colors ${
                   on
                     ? `${colorFor(c).bg} ${colorFor(c).text} border-current`
                     : "border-border/60 bg-card text-muted-foreground hover:border-primary/40"
@@ -487,7 +485,7 @@ const CreatePlanForm = ({ sessionId, onCreated }: { sessionId: string; onCreated
                       : "border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-900/20"
                   }`}
                 >
-                  <span className={`inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-full px-2 text-[10px] font-bold ${colorFor(cls).bg} ${colorFor(cls).text}`}>
+                  <span className={`inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[3px] px-2 text-[10px] font-bold ${colorFor(cls).bg} ${colorFor(cls).text}`}>
                     Class {cls}
                   </span>
                   {ok ? (
@@ -547,7 +545,7 @@ const PlanEditor = ({ planId, onBack }: { planId: string; onBack: () => void }) 
             type="button"
             onClick={onBack}
             aria-label="Back to plans"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-card text-foreground shadow-none transition-colors hover:bg-muted active:bg-muted"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-border/60 bg-card text-foreground shadow-none transition-colors hover:bg-muted active:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -680,7 +678,7 @@ const PlanStaffEditor = ({ plan }: { plan: SeatingPlanFull }) => {
         <div className="flex items-center justify-end gap-2">
           <Button
             type="button" size="sm" variant="ghost"
-            className="h-8 min-w-0 shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold shadow-none text-primary"
+            className="h-8 min-w-0 shrink-0 whitespace-nowrap rounded-[3px] px-3 text-[11px] font-semibold shadow-none text-primary"
             onClick={() => setShowDuties(s => !s)}
           >
             {showDuties ? "Hide duties" : "Edit duties"}
@@ -874,7 +872,7 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="min-w-0 break-words text-sm font-semibold leading-snug text-foreground">{r.name}</span>
-                <span className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-full bg-secondary px-2 text-[10px] font-semibold text-foreground">
+                <span className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[3px] bg-secondary px-2 text-[10px] font-semibold text-foreground">
                   {r.assignments.length}/{r.capacity}
                 </span>
               </div>
@@ -1068,7 +1066,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
             <PrintDeskMapButton room={room} plan={plan} />
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="ghost" aria-label="Delete room" className="h-8 w-8 rounded-full p-0 text-muted-foreground shadow-none hover:text-destructive [&_svg]:size-3.5">
+                <Button size="sm" variant="ghost" aria-label="Delete room" className="h-8 w-8 rounded-[3px] p-0 text-muted-foreground shadow-none hover:text-destructive [&_svg]:size-3.5">
                   <Trash2 />
                 </Button>
               </AlertDialogTrigger>
@@ -1099,7 +1097,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
               key={k}
               type="button"
               onClick={() => setView(k)}
-              className={`h-8 whitespace-nowrap rounded-full px-2 text-xs font-semibold transition-all ${
+              className={`h-8 whitespace-nowrap rounded-[3px] px-2 text-xs font-semibold transition-all ${
                 view === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"
               }`}
             >
@@ -1118,7 +1116,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
           {/* Class legend */}
           <div className="flex flex-wrap items-center gap-1.5">
             {plan.classes.map(c => (
-              <span key={c} className={`inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-[10px] font-semibold ${colorFor(c).bg} ${colorFor(c).text}`}>
+              <span key={c} className={`inline-flex h-5 items-center whitespace-nowrap rounded-[3px] px-2 text-[10px] font-semibold ${colorFor(c).bg} ${colorFor(c).text}`}>
                 Class {c}
               </span>
             ))}
