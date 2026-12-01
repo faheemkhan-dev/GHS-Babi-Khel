@@ -16,99 +16,100 @@ export function safeFile(name: string): string {
   return name.replace(/[^\w\-. ]+/g, "").trim().replace(/\s+/g, "_").slice(0, 80) || "report";
 }
 
-/** Plain black-and-white letterhead. Returns the Y position where content may start. */
-export function pdfBrandHeader(doc: jsPDF, reportTitle: string, subtitle: string): number {
-  const w = doc.internal.pageSize.getWidth();
-  doc.setTextColor(0, 0, 0);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text("GOVT. HIGH SCHOOL BABI KHEL", w / 2, 13, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(...PDF_MUTED);
-  doc.text("District Mohmand, Khyber Pakhtunkhwa", w / 2, 18.5, { align: "center" });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
-  doc.setTextColor(0, 0, 0);
-  doc.text(reportTitle, w / 2, 25.5, { align: "center", charSpace: 0.4 } as any);
-  doc.setDrawColor(0, 0, 0);
-  doc.setLineWidth(0.7);
-  doc.line(12, 29, w - 12, 29);
-  doc.setLineWidth(0.2);
-  doc.line(12, 30.3, w - 12, 30.3);
-  if (subtitle) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(...PDF_MUTED);
-    doc.text(subtitle, w / 2, 36.5, { align: "center" });
-    return 41;
-  }
-  return 36;
+// ── Premium palette (same look as the Exam Seating "Absentee List" PDF) ─────
+export const PDF_GREEN: RGB = [16, 64, 40];
+export const PDF_GOLD: RGB = [176, 141, 62];
+export const PDF_STRIPE: RGB = [248, 248, 245];
+export const PDF_RULE: RGB = [214, 217, 212];
+export const PDF_MARGIN = 14;
+/** Bottom strip kept free on EVERY page so tables never touch the signatures/footer. */
+export const PDF_SIG_RESERVE = 42;
+
+/** Text with letter-spacing that still aligns correctly (jsPDF ignores charSpace when aligning). */
+export function spacedText(doc: jsPDF, txt: string, x: number, y: number, cs: number, align: "left" | "center" | "right" = "left") {
+  const tw = doc.getTextWidth(txt) + cs * Math.max(0, txt.length - 1);
+  const x0 = align === "center" ? x - tw / 2 : align === "right" ? x - tw : x;
+  doc.text(txt, x0, y, { charSpace: cs } as any);
 }
 
-/** A row of rounded KPI tiles. Returns the Y position just below the tiles. */
-export function pdfSummaryTiles(doc: jsPDF, y: number, tiles: { label: string; value: string; color?: RGB }[], margin = 12): number {
-  const w = doc.internal.pageSize.getWidth();
-  const gap = 4;
-  const tw = (w - margin * 2 - gap * (tiles.length - 1)) / tiles.length;
-  const th = 17;
+/**
+ * Centred green + gold masthead, then a centred report title.
+ * `cover` makes everything larger (first page of the all-classes report).
+ * Returns the Y position where content may start.
+ */
+export function pdfBrandHeader(doc: jsPDF, reportTitle: string, subtitle: string, cover = false): number {
+  const W = doc.internal.pageSize.getWidth();
+  const M = PDF_MARGIN;
+  const k = cover ? 1.3 : 1;
+  doc.setFont("times", "bold"); doc.setTextColor(...PDF_GREEN);
+  const MAST = "GOVERNMENT HIGH SCHOOL BABI KHEL";
+  let mfs = 19 * k;                       // shrink until it fits inside the margins
+  doc.setFontSize(mfs);
+  while (mfs > 12 && doc.getTextWidth(MAST) + 0.8 * (MAST.length - 1) > W - M * 2 - 10) { mfs -= 0.5; doc.setFontSize(mfs); }
+  spacedText(doc, MAST, W / 2, 16 * k, 0.8, "center");
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5 * k); doc.setTextColor(...PDF_MUTED);
+  spacedText(doc, "DISTRICT MOHMAND   ·   KHYBER PAKHTUNKHWA", W / 2, 16 * k + 5.5 * k, 1.3, "center");
+  const ry = 16 * k + 9.5 * k;
+  doc.setDrawColor(...PDF_GREEN); doc.setLineWidth(0.7); doc.line(M, ry, W - M, ry);
+  doc.setDrawColor(...PDF_GOLD); doc.setLineWidth(0.25); doc.line(M, ry + 1.4, W - M, ry + 1.4);
+  let y = ry + 10.5 * k;
+  doc.setFont("times", "bold"); doc.setFontSize(14 * k); doc.setTextColor(28, 32, 30);
+  doc.text(reportTitle, W / 2, y, { align: "center" });
+  if (subtitle) {
+    y += 6 * k;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5 * k); doc.setTextColor(28, 32, 30);
+    doc.text(subtitle, W / 2, y, { align: "center" });
+  }
+  return y + 5 * k;
+}
+
+/** Row of hairline boxes with green numbers. Returns the Y just below the boxes. */
+export function pdfSummaryTiles(doc: jsPDF, y: number, tiles: { label: string; value: string; color?: RGB }[], margin = PDF_MARGIN, scale = 1): number {
+  const W = doc.internal.pageSize.getWidth();
+  const gap = 2;
+  const tw = (W - margin * 2 - gap * (tiles.length - 1)) / tiles.length;
+  const th = 14 * scale;
   tiles.forEach((t, i) => {
     const x = margin + i * (tw + gap);
-    doc.setDrawColor(...PDF_LINE);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(x, y, tw, th, 2, 2, "S");
-    const c: RGB = [0, 0, 0];
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.8);
-    doc.setTextColor(...PDF_MUTED);
-    doc.text(t.label.toUpperCase(), x + tw / 2, y + 6, { align: "center", charSpace: 0.3 } as any);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12.5);
-    doc.setTextColor(...c);
-    doc.text(t.value, x + tw / 2, y + 13.2, { align: "center" });
+    doc.setDrawColor(...PDF_RULE); doc.setLineWidth(0.25); doc.rect(x, y, tw, th);
+    doc.setFont("times", "bold"); doc.setFontSize(13 * scale); doc.setTextColor(...PDF_GREEN);
+    doc.text(t.value, x + tw / 2, y + 7 * scale, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(5.8 * scale); doc.setTextColor(...PDF_MUTED);
+    spacedText(doc, t.label.toUpperCase(), x + tw / 2, y + 11.4 * scale, 0.8, "center");
   });
-  return y + th + 5;
+  return y + th + 6;
 }
 
-/** Footer on every page: rule, school/report label, page x/y, generated stamp. */
-export function pdfFooters(doc: jsPDF, label: string) {
-  const w = doc.internal.pageSize.getWidth();
-  const h = doc.internal.pageSize.getHeight();
+/** Footer on every page: gold rule, school name centred, "page / total" right. No timestamps. */
+export function pdfFooters(doc: jsPDF, _label?: string) {
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const M = PDF_MARGIN;
   const total = (doc as any).internal.getNumberOfPages();
-  const stamp = formatDateFns(new Date(), "dd MMM yyyy, hh:mm a");
   for (let p = 1; p <= total; p++) {
     doc.setPage(p);
-    doc.setDrawColor(...PDF_LINE);
-    doc.setLineWidth(0.3);
-    doc.line(12, h - 12, w - 12, h - 12);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...PDF_MUTED);
-    doc.text(`GHS Babi Khel  ·  ${label}`, 12, h - 7.5);
-    doc.text(`Generated ${stamp}`, w / 2, h - 7.5, { align: "center" });
-    doc.text(`Page ${p} of ${total}`, w - 12, h - 7.5, { align: "right" });
+    doc.setDrawColor(...PDF_GOLD); doc.setLineWidth(0.25); doc.line(M, H - 12, W - M, H - 12);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(...PDF_MUTED);
+    spacedText(doc, "GHS BABI KHEL", W / 2, H - 7.5, 1.6, "center");
+    doc.text(`${p} / ${total}`, W - M, H - 7.5, { align: "right" });
   }
 }
 
-/** Signature block placed after the table; moves to a new page if there is no room. */
-export function pdfSignatures(doc: jsPDF, afterY: number, labels: string[]) {
-  const w = doc.internal.pageSize.getWidth();
-  const h = doc.internal.pageSize.getHeight();
-  let y = afterY + 28;
-  if (y > h - 24) { doc.addPage(); y = 50; }
-  const margin = 18;
-  const colW = (w - margin * 2) / labels.length;
-  const lineW = Math.min(34, colW - 40);            // short lines, wide gaps between signers
+/** Signature lines pinned to the bottom of the LAST page, long and evenly spaced. */
+export function pdfSignatures(doc: jsPDF, _afterY: number, labels: string[]) {
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const M = PDF_MARGIN;
+  doc.setPage((doc as any).internal.getNumberOfPages());
+  const sigY = H - 26;
+  const colW = (W - M * 2) / labels.length;
+  const lineW = Math.min(62, colW - 10);
   labels.forEach((l, i) => {
-    const x0 = margin + i * colW + (colW - lineW) / 2;
-    const x1 = x0 + lineW;
-    doc.setDrawColor(90, 98, 115);
-    doc.setLineWidth(0.35);
-    doc.line(x0, y, x1, y);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8);
-    doc.setTextColor(...PDF_INK);
-    doc.text(l, (x0 + x1) / 2, y + 4.5, { align: "center" });
+    const cx = M + i * colW + colW / 2;
+    doc.setDrawColor(28, 32, 30); doc.setLineWidth(0.35);
+    doc.line(cx - lineW / 2, sigY, cx + lineW / 2, sigY);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(28, 32, 30);
+    doc.text(l, cx, sigY + 5.2, { align: "center" });
   });
 }
 
@@ -121,7 +122,15 @@ type AutoTableFn = typeof import("jspdf-autotable")["default"];
 
 const SUBJECT_SHORT: Record<string, string> = {
   "Mathematics": "Maths", "General Science": "Gen. Science", "Computer Science": "Comp. Science",
-  "Pakistan Studies": "Pak. Studies", "General Knowledge": "Gen. Knowledge", "Mutalia Quran": "Mutalia Quran",
+  "Pakistan Studies": "Pak. Studies", "General Knowledge": "Gen. Knowledge",
+};
+
+/** Shared table look: green header, striped rows, everything centred. */
+export const PDF_TABLE_BASE = {
+  theme: "plain" as const,
+  styles: { fontSize: 8.5, cellPadding: { top: 2.2, bottom: 2.2, left: 1.2, right: 1.2 }, halign: "center" as const, valign: "middle" as const, textColor: [28, 32, 30] as RGB, lineColor: PDF_RULE, lineWidth: 0.2, fillColor: [255, 255, 255] as RGB, overflow: "linebreak" as const, minCellHeight: 7.5 },
+  headStyles: { fillColor: PDF_GREEN, textColor: [255, 255, 255] as RGB, fontStyle: "bold" as const, fontSize: 6.8, halign: "center" as const, valign: "middle" as const, lineColor: PDF_GREEN, minCellHeight: 9 },
+  alternateRowStyles: { fillColor: PDF_STRIPE },
 };
 
 /** Portrait fits up to 7 papers legibly; more papers switch to landscape. */
@@ -153,8 +162,9 @@ export function computeAttendanceRows(
 }
 
 /**
- * One class's attendance grid, full page width, left-aligned names, readable
- * font sizes. Header row repeats on every page. Returns the Y below the table.
+ * One class's attendance grid: full width, every cell centred, green header
+ * repeated on each page, bottom strip reserved for signatures + footer.
+ * Returns the Y just below the table.
  */
 export function drawAttendanceTable(
   doc: jsPDF, autoTable: AutoTableFn, startY: number,
@@ -162,7 +172,7 @@ export function drawAttendanceTable(
   runningTitle: string,
 ): number {
   const W = doc.internal.pageSize.getWidth();
-  const M = 10;
+  const M = PDF_MARGIN;
   const usable = W - M * 2;
   const n = columns.length;
   const wNo = 8, wRoll = 17, wP = 9, wA = 9, wPct = 12;
@@ -171,7 +181,7 @@ export function drawAttendanceTable(
   const subW = n ? (usable - fixedNoName - wName) / n : 0;
   const fmt = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? formatDateFns(new Date(d + "T00:00:00"), "dd MMM") : d);
 
-  const head = [["#", "Roll No", "Student Name", ...columns.map(c => `${SUBJECT_SHORT[c.subject] || c.subject}\n${fmt(c.date)}`), "P", "A", "%"]];
+  const head = [["#", "ROLL NO", "STUDENT NAME", ...columns.map(c => `${(SUBJECT_SHORT[c.subject] || c.subject).toUpperCase()}\n${fmt(c.date).toUpperCase()}`), "P", "A", "%"]];
   const body = data.rows.map(r => [
     String(r.no), String(r.st.examRoll), r.st.name,
     ...r.marks.map(m => (m === "present" ? "P" : m === "absent" ? "A" : m === "leave" ? "L" : "-")),
@@ -180,29 +190,27 @@ export function drawAttendanceTable(
   const first = 3, last = 3 + n - 1, nCols = head[0].length;
 
   autoTable(doc, {
-    startY, head, body, theme: "grid",
-    margin: { left: M, right: M, top: 16, bottom: 18 },
+    ...PDF_TABLE_BASE,
+    startY, head, body,
+    margin: { left: M, right: M, top: 16, bottom: PDF_SIG_RESERVE },
     tableWidth: usable,
     rowPageBreak: "avoid",
     showHead: "everyPage",
-    styles: { fontSize: 9, cellPadding: { top: 2.1, bottom: 2.1, left: 1.2, right: 1.2 }, valign: "middle", halign: "center", textColor: [0, 0, 0], lineColor: [160, 160, 160], lineWidth: 0.2, overflow: "linebreak", minCellHeight: 7.5 },
-    headStyles: { fillColor: [232, 232, 232], textColor: [0, 0, 0], fontStyle: "bold", fontSize: 7.2, cellPadding: 1.6, valign: "middle", halign: "center", lineColor: [110, 110, 110], lineWidth: 0.25 },
     columnStyles: {
-      0: { cellWidth: wNo, textColor: [90, 90, 90] },
+      0: { cellWidth: wNo, textColor: PDF_MUTED },
       1: { cellWidth: wRoll, fontStyle: "bold" },
-      2: { cellWidth: wName, halign: "left", fontStyle: "bold", cellPadding: { top: 2.1, bottom: 2.1, left: 2, right: 1.2 } },
+      2: { cellWidth: wName, fontStyle: "bold" },
       ...Object.fromEntries(columns.map((_, i) => [first + i, { cellWidth: subW }])),
       [nCols - 3]: { cellWidth: wP, fontStyle: "bold" },
       [nCols - 2]: { cellWidth: wA, fontStyle: "bold" },
       [nCols - 1]: { cellWidth: wPct, fontStyle: "bold" },
     },
     didParseCell: (d) => {
-      if (d.section === "head" && d.column.index === 2) d.cell.styles.halign = "left";
       if (d.section !== "body") return;
       const c = d.column.index;
       if (c >= first && c <= last) {
         const v = String(d.cell.raw);
-        if (v === "A") { d.cell.styles.fontStyle = "bold"; d.cell.styles.fillColor = [222, 222, 222]; }
+        if (v === "A") { d.cell.styles.fontStyle = "bold"; d.cell.styles.fillColor = [232, 232, 228]; }
         else if (v === "L") { d.cell.styles.fontStyle = "bold"; d.cell.styles.textColor = [70, 70, 70]; }
         else if (v === "-") d.cell.styles.textColor = [150, 150, 150];
       }
@@ -210,18 +218,20 @@ export function drawAttendanceTable(
     didDrawPage: () => {
       const pg = (doc as any).internal.getCurrentPageInfo?.().pageNumber ?? 1;
       if (pg > 1) {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(0, 0, 0);
-        doc.text("GOVT. HIGH SCHOOL BABI KHEL", M, 9);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(...PDF_GREEN);
+        doc.text("GOVERNMENT HIGH SCHOOL BABI KHEL", M, 9);
         doc.setFont("helvetica", "normal"); doc.setTextColor(...PDF_MUTED);
         doc.text(runningTitle, W - M, 9, { align: "right" });
-        doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.4); doc.line(M, 11.5, W - M, 11.5);
+        doc.setDrawColor(...PDF_GOLD); doc.setLineWidth(0.3); doc.line(M, 11.5, W - M, 11.5);
       }
     },
   });
   return (doc as any).lastAutoTable?.finalY ?? startY;
 }
 
-export function pdfLegend(doc: jsPDF, y: number, x = 10) {
+/** Centred legend line. */
+export function pdfLegend(doc: jsPDF, y: number) {
+  const W = doc.internal.pageSize.getWidth();
   doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...PDF_MUTED);
-  doc.text("P = Present    A = Absent (shaded)    L = Leave    - = Not marked    % = Attendance", x, y);
+  doc.text("P = Present     A = Absent (shaded)     L = Leave     - = Not marked     % = Attendance", W / 2, y, { align: "center" });
 }
