@@ -22,15 +22,15 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Loader2, Trash2, Copy, AlertTriangle, Plus, Pencil, Download,
-  MapPin, DoorOpen, Check, X as XIcon, UserX, UserCheck, Image as ImageIcon, Save, CalendarDays,
+  FileSpreadsheet, Upload, Check, X as XIcon, UserX, UserCheck, Image as ImageIcon, Save, CalendarDays,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
   useTimetableSettings, useSaveTimetableSettings,
-  useAllTimetables, useCheckTeacherConflict, useCheckRoomConflict,
-  useSaveTimetable, useRooms, useSaveRoom, useDeleteRoom,
+  useAllTimetables, useCheckTeacherConflict,
+  useSaveTimetable,
 } from "@/hooks/useTimetable";
 import { useTeachers } from "@/hooks/useTeachers";
 import {
@@ -83,164 +83,427 @@ const defaultPeriodNames = (): Record<string, string> => {
   return m;
 };
 
-// ─── Room Manager Component (Feature 2.5) ───────────────────────────────────
+// ─── Shared rectangular dialog button style ─────────────────────────────────
+const RECT_BTN = "h-9 gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
 
-function RoomManager({ onClose }: { onClose: () => void }) {
-  const { data: rooms = [], isLoading } = useRooms();
-  const saveRoom = useSaveRoom();
-  const deleteRoom = useDeleteRoom();
-  const [editing, setEditing] = useState<Partial<{ id: string; name: string; capacity: number; room_type: string; is_available: boolean }> | null>(null);
-  const [adding, setAdding] = useState(false);
+// ─── PDF picker: choose which class timetable to download ──────────────────
+function TimetablePdfDialog({
+  allRows, onClose,
+}: {
+  allRows: import("@/hooks/useTimetable").TimetableEntry[];
+  onClose: () => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const roomTypes = ["classroom", "lab", "library", "hall"];
-
-  const handleSave = async (room: any) => {
-    await saveRoom.mutateAsync(room);
-    setEditing(null);
-    setAdding(false);
+  const download = async (c: string) => {
+    const rows = allRows.filter((r) => r.class === c);
+    if (!rows.length) { toast.error(`Class ${c} has no timetable yet.`); return; }
+    setBusy(c);
+    try {
+      const g: Grid = {};
+      periods.forEach((p) => days.forEach((d) => { g[`${p}-${d}`] = emptyCell(); }));
+      rows.forEach((r) => {
+        g[`${r.period_number}-${r.day}`] = {
+          subject: r.subject, teacher: r.teacher || r.teacher_name || "",
+          start_time: r.start_time || "", end_time: r.end_time || "", room: "", meet_link: "",
+        };
+      });
+      let names = defaultPeriodNames();
+      try {
+        const { data } = await supabase.from("timetable_settings").select("period_names").eq("class_level", c).maybeSingle();
+        if (data?.period_names) names = data.period_names as Record<string, string>;
+      } catch { /* defaults are fine */ }
+      exportTimetablePDF(c, names, g);
+      toast.success(`Class ${c} timetable downloaded.`);
+    } finally {
+      setBusy(null);
+    }
   };
 
+  const ord = (c: string) => `${c}th`;
+
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl p-5 sm:p-6 gap-4">
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-sm rounded-md p-5 gap-4">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2.5 text-base">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
-              <DoorOpen className="h-4 w-4" />
-            </span>
-            Room / Location Management
-          </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed">
-            Add, edit, or remove rooms. These appear in the room dropdown when assigning timetable entries.
-          </DialogDescription>
+          <DialogTitle className="text-base">Download Timetable PDF</DialogTitle>
+          <DialogDescription className="text-xs">Choose a class.</DialogDescription>
         </DialogHeader>
-
-        <div className="space-y-3">
-          <button
-            type="button"
-            onClick={() => { setAdding(true); setEditing({ name: "", capacity: 40, room_type: "classroom", is_available: true }); }}
-            className="h-9 w-full rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-none transition-colors hover:bg-primary/90 inline-flex items-center justify-center gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add Room
-          </button>
-
-          {isLoading ? (
-            <div className="space-y-2">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}</div>
-          ) : (
-            <div className="space-y-2">
-              {rooms.map((room) => (
-                <div key={room.id} className="flex items-center gap-2 p-2.5 rounded-xl border border-border/60 bg-card shadow-sm transition-colors hover:border-primary/30">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <MapPin className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm text-foreground truncate">{room.name}</p>
-                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                      <Badge variant="outline" className="rounded-full text-[10px] h-5 capitalize">{room.room_type}</Badge>
-                      <span className="text-[10px] text-muted-foreground">Cap: {room.capacity}</span>
-                      <Badge variant="outline" className={`rounded-full text-[10px] h-5 border-0 ${room.is_available ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}>
-                        {room.is_available ? "Available" : "Unavailable"}
-                      </Badge>
-                    </div>
-                  </div>
-                  <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full shadow-none text-muted-foreground hover:text-primary shrink-0" onClick={() => { setAdding(false); setEditing(room); }}>
-                    <Pencil className="w-3.5 h-3.5" />
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full shadow-none text-muted-foreground hover:text-destructive shrink-0">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent className="rounded-2xl">
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete {room.name}?</AlertDialogTitle>
-                        <AlertDialogDescription>This room will be removed from the list. Existing timetable entries with this room will keep the text value.</AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel className="h-9 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => deleteRoom.mutate(room.id)} className="h-9 rounded-full px-4 text-xs font-semibold shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              ))}
-              {rooms.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-border bg-card/50 px-5 py-10 text-center">
-                  <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground/60"><DoorOpen className="h-6 w-6" /></span>
-                  <p className="text-sm font-semibold text-foreground">No rooms yet</p>
-                  <p className="text-xs text-muted-foreground mt-1">Add classrooms, labs and halls to assign them to periods.</p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Edit/Add form */}
-        {(adding || editing) && (
-          <div className="rounded-2xl border border-border/60 bg-secondary/30 p-3.5 space-y-3">
-            <h4 className="font-bold text-sm flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-primary"><Pencil className="h-3 w-3" /></span>
-              {adding ? "Add New Room" : "Edit Room"}
-            </h4>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
-                <Label className="text-xs">Room Name</Label>
-                <Input
-                  placeholder="e.g. Science Lab"
-                  value={editing?.name || ""}
-                  onChange={(e) => setEditing((prev) => prev ? { ...prev, name: e.target.value } : prev)}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div>
-                <Label className="text-xs">Capacity</Label>
-                <Input
-                  type="number"
-                  value={editing?.capacity ?? 40}
-                  onChange={(e) => setEditing((prev) => prev ? { ...prev, capacity: parseInt(e.target.value) || 40 } : prev)}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div>
-                <Label className="text-xs">Type</Label>
-                <Select
-                  value={editing?.room_type || "classroom"}
-                  onValueChange={(v) => setEditing((prev) => prev ? { ...prev, room_type: v } : prev)}
-                >
-                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {roomTypes.map((t) => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="col-span-2 flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={editing?.is_available ?? true}
-                  onChange={(e) => setEditing((prev) => prev ? { ...prev, is_available: e.target.checked } : prev)}
-                  className="rounded"
-                />
-                <Label className="text-xs">Available for scheduling</Label>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={() => handleSave(editing)} disabled={!editing?.name?.trim() || saveRoom.isPending} className="h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none gap-1.5">
-                {saveRoom.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                {adding ? "Add Room" : "Save Changes"}
+        <div className="grid grid-cols-2 gap-2">
+          {classes.map((c) => {
+            const n = allRows.filter((r) => r.class === c).length;
+            return (
+              <Button
+                key={c}
+                variant="outline"
+                disabled={busy !== null || n === 0}
+                onClick={() => download(c)}
+                className={`${RECT_BTN} h-11 justify-between border-border/70 normal-case tracking-normal`}
+              >
+                <span className="flex items-center gap-1.5 text-xs font-semibold">
+                  {busy === c ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                  Class {ord(c)}
+                </span>
+                <span className="text-[10px] font-normal text-muted-foreground">{n ? `${n} periods` : "Empty"}</span>
               </Button>
-              <Button variant="outline" onClick={() => { setEditing(null); setAdding(false); }} className="h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</Button>
-            </div>
-          </div>
-        )}
-
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-9 w-full rounded-full px-4 text-xs font-semibold shadow-none">Close</Button>
+            );
+          })}
+        </div>
+        <DialogFooter className="sm:justify-center">
+          <Button variant="outline" onClick={onClose} className={`${RECT_BTN} min-w-[120px]`}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
+// ─── Import / Sample (Excel) ────────────────────────────────────────────────
+const DAY_COLORS: { head: string; tint: string }[] = [
+  { head: "FF2E7D32", tint: "FFE8F5E9" }, // Monday    – green
+  { head: "FF1565C0", tint: "FFE3F2FD" }, // Tuesday   – blue
+  { head: "FF6A1B9A", tint: "FFF3E5F5" }, // Wednesday – purple
+  { head: "FFE65100", tint: "FFFFF3E0" }, // Thursday  – orange
+  { head: "FF00838F", tint: "FFE0F7FA" }, // Friday    – teal
+  { head: "FFAD1457", tint: "FFFCE4EC" }, // Saturday  – pink
+];
+const DEFAULT_PERIOD_TIMES = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
+
+const normName = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+function toHHMM(v: unknown): string {
+  if (v == null || v === "") return "";
+  if (v instanceof Date) return `${String(v.getUTCHours()).padStart(2, "0")}:${String(v.getUTCMinutes()).padStart(2, "0")}`;
+  if (typeof v === "number") {
+    const mins = Math.round((v % 1) * 24 * 60);
+    return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+  }
+  const m = String(v).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+}
+
+function cellText(v: any): string {
+  if (v == null) return "";
+  if (typeof v === "object") {
+    if (Array.isArray(v.richText)) return v.richText.map((t: any) => t.text).join("").trim();
+    if ("result" in v) return cellText(v.result);
+    if ("text" in v) return String(v.text).trim();
+    if (v instanceof Date) return "";
+  }
+  return String(v).trim();
+}
+
+function TimetableImportDialog({
+  teachers, allRows, onClose, onImported,
+}: {
+  teachers: NonNullable<ReturnType<typeof useTeachers>["data"]>;
+  allRows: import("@/hooks/useTimetable").TimetableEntry[];
+  onClose: () => void;
+  onImported: () => void;
+}) {
+  const [busy, setBusy] = useState<"sample" | "parse" | "import" | null>(null);
+  const [parsed, setParsed] = useState<{
+    rowsByClass: Record<string, TimetableRow[]>; errors: string[]; warnings: string[]; fileName: string;
+  } | null>(null);
+
+  // ── Sample workbook: colourful, centred, bordered, teacher dropdowns ──
+  const downloadSample = async () => {
+    setBusy("sample");
+    try {
+      const ExcelJS = (await import("exceljs")).default;
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "GHS Babi Khel";
+
+      const thin = { style: "thin" as const, color: { argb: "FF9AA39C" } };
+      const border = { top: thin, left: thin, bottom: thin, right: thin };
+      const center = { vertical: "middle" as const, horizontal: "center" as const, wrapText: true };
+      const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
+
+      // Guide
+      const g = wb.addWorksheet("Guide", { views: [{ showGridLines: false }] });
+      g.columns = [{ width: 4 }, { width: 100 }];
+      g.mergeCells("B2:B2");
+      g.getCell("B2").value = "GHS BABI KHEL — TIMETABLE IMPORT SHEET";
+      g.getCell("B2").font = { name: "Calibri", size: 18, bold: true, color: { argb: "FFFFFFFF" } };
+      g.getCell("B2").fill = fill("FF103A24");
+      g.getCell("B2").alignment = center;
+      g.getRow(2).height = 38;
+      const lines = [
+        "1.  Each tab (Class 6 … Class 10) is one class. Fill only the classes you want to import.",
+        "2.  For every period and day, type the Subject and choose/type the Teacher.",
+        "3.  Teacher name must match Manage Teachers exactly (use the dropdown).",
+        "4.  Leave Subject and Teacher blank when there is no period.",
+        "5.  START / END times are per period (24-hour, e.g. 07:00) and apply to the whole row.",
+        "6.  Do not rename the tabs or move the header rows.",
+        "7.  Save the file and use Import in the Timetables page. Importing replaces that class's timetable.",
+      ];
+      lines.forEach((t, i) => {
+        const c = g.getCell(`B${4 + i}`);
+        c.value = t;
+        c.font = { name: "Calibri", size: 12, color: { argb: "FF1C201E" } };
+        c.alignment = { vertical: "middle", horizontal: "left", wrapText: true, indent: 1 };
+        c.fill = fill(i % 2 ? "FFF8F8F5" : "FFFFFFFF");
+        c.border = border;
+        g.getRow(4 + i).height = 26;
+      });
+
+      // Teacher list (hidden helper sheet)
+      const names = teachers.map((t) => t.full_name).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      const lst = wb.addWorksheet("Lists", { state: "veryHidden" });
+      names.forEach((n, i) => { lst.getCell(`A${i + 1}`).value = n; });
+
+      classes.forEach((c) => {
+        const ws = wb.addWorksheet(`Class ${c}`, { views: [{ state: "frozen", xSplit: 3, ySplit: 4, showGridLines: false }] });
+        ws.columns = [
+          { width: 9 }, { width: 10 }, { width: 10 },
+          ...days.flatMap(() => [{ width: 17 }, { width: 24 }]),
+        ];
+        const lastCol = 3 + days.length * 2;
+
+        ws.mergeCells(1, 1, 1, lastCol);
+        const t = ws.getCell(1, 1);
+        t.value = `GHS BABI KHEL  —  CLASS ${c}  WEEKLY TIMETABLE`;
+        t.font = { name: "Calibri", size: 16, bold: true, color: { argb: "FFFFFFFF" } };
+        t.fill = fill("FF103A24"); t.alignment = center;
+        ws.getRow(1).height = 32;
+
+        ws.mergeCells(2, 1, 2, lastCol);
+        const n = ws.getCell(2, 1);
+        n.value = "Fill Subject and Teacher for each day · leave blank for no period · times in 24-hour format (07:00)";
+        n.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF6F7672" } };
+        n.fill = fill("FFFBF8EE"); n.alignment = center;
+        ws.getRow(2).height = 20;
+
+        // header rows 3-4
+        (["PERIOD", "START", "END"] as const).forEach((label, i) => {
+          ws.mergeCells(3, i + 1, 4, i + 1);
+          const hc = ws.getCell(3, i + 1);
+          hc.value = label;
+          hc.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF3A2A05" } };
+          hc.fill = fill("FFE6C565"); hc.alignment = center; hc.border = border;
+          ws.getCell(4, i + 1).border = border;
+        });
+        days.forEach((d, i) => {
+          const c0 = 4 + i * 2;
+          ws.mergeCells(3, c0, 3, c0 + 1);
+          const dc = ws.getCell(3, c0);
+          dc.value = d.toUpperCase();
+          dc.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
+          dc.fill = fill(DAY_COLORS[i].head); dc.alignment = center; dc.border = border;
+          ws.getCell(3, c0 + 1).border = border;
+          (["Subject", "Teacher"] as const).forEach((lab, k) => {
+            const sc = ws.getCell(4, c0 + k);
+            sc.value = lab;
+            sc.font = { name: "Calibri", size: 10, bold: true, color: { argb: DAY_COLORS[i].head } };
+            sc.fill = fill(DAY_COLORS[i].tint); sc.alignment = center; sc.border = border;
+          });
+        });
+        ws.getRow(3).height = 24; ws.getRow(4).height = 20;
+
+        // existing times for this class (so the sheet starts with sensible periods)
+        const classRows = allRows.filter((r) => r.class === c);
+        periods.forEach((p, idx) => {
+          const r = 5 + idx;
+          const ex = classRows.find((x) => x.period_number === p && x.start_time && x.end_time);
+          const start = ex ? toHHMM(ex.start_time) : DEFAULT_PERIOD_TIMES[idx];
+          const end = ex ? toHHMM(ex.end_time) : (DEFAULT_PERIOD_TIMES[idx + 1] || "16:00");
+          const base = [
+            { v: p, fillC: "FFF5E9C4", bold: true, size: 13 },
+            { v: start, fillC: "FFFBF3D5", bold: false, size: 11 },
+            { v: end, fillC: "FFFBF3D5", bold: false, size: 11 },
+          ];
+          base.forEach((b, i) => {
+            const cell = ws.getCell(r, i + 1);
+            cell.value = b.v;
+            if (i > 0) cell.numFmt = "@";
+            cell.font = { name: "Calibri", size: b.size, bold: b.bold, color: { argb: "FF3A2A05" } };
+            cell.fill = fill(b.fillC); cell.alignment = center; cell.border = border;
+          });
+          days.forEach((_, i) => {
+            for (let k = 0; k < 2; k++) {
+              const cell = ws.getCell(r, 4 + i * 2 + k);
+              cell.fill = fill(DAY_COLORS[i].tint);
+              cell.alignment = center; cell.border = border;
+              cell.font = { name: "Calibri", size: 11, color: { argb: "FF1C201E" } };
+              if (k === 1 && names.length) {
+                cell.dataValidation = {
+                  type: "list", allowBlank: true, showErrorMessage: false,
+                  formulae: [`Lists!$A$1:$A$${names.length}`],
+                };
+              }
+            }
+          });
+          ws.getRow(r).height = 30;
+        });
+        ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 };
+      });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "Timetable_Import_Sample.xlsx"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast.success("Sample downloaded.");
+    } catch (e: any) {
+      toast.error(`Could not create sample: ${e?.message || "unknown error"}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // ── Read + validate an uploaded workbook (nothing is saved yet) ──
+  const handleFile = async (file: File) => {
+    setBusy("parse"); setParsed(null);
+    try {
+      const ExcelJS = (await import("exceljs")).default;
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await file.arrayBuffer());
+
+      const errors: string[] = [];
+      const warnings: string[] = [];
+      const rowsByClass: Record<string, TimetableRow[]> = {};
+      const teacherByNorm = new Map(teachers.map((t) => [normName(t.full_name), t.full_name]));
+      const unknown = new Set<string>();
+
+      wb.worksheets.forEach((ws) => {
+        const m = ws.name.match(/class\s*(\d+)/i);
+        if (!m || !classes.includes(m[1])) return;
+        const c = m[1];
+        const out: TimetableRow[] = [];
+        periods.forEach((p, idx) => {
+          const r = 5 + idx;
+          const start = toHHMM(ws.getCell(r, 2).value);
+          const end = toHHMM(ws.getCell(r, 3).value);
+          days.forEach((d, i) => {
+            const subject = cellText(ws.getCell(r, 4 + i * 2).value);
+            const tRaw = cellText(ws.getCell(r, 5 + i * 2).value);
+            if (!subject) {
+              if (tRaw) warnings.push(`Class ${c} · ${d} · Period ${p}: teacher without subject ignored.`);
+              return;
+            }
+            let teacher = "";
+            if (tRaw) {
+              const exact = teacherByNorm.get(normName(tRaw));
+              if (exact) teacher = exact; else unknown.add(tRaw);
+            }
+            if (!start || !end) warnings.push(`Class ${c} · Period ${p}: start/end time missing.`);
+            out.push({ class: c, day: d, period_number: p, subject, teacher, start_time: start, end_time: end, room: "", meet_link: "" });
+          });
+        });
+        if (out.length) rowsByClass[c] = out;
+      });
+
+      if (!Object.keys(rowsByClass).length) {
+        errors.push("No timetable data found. Use the downloaded sample and keep the tab names (Class 6 … Class 10).");
+      }
+      if (unknown.size) {
+        errors.push(`Teacher not found in Manage Teachers: ${Array.from(unknown).slice(0, 6).join(", ")}${unknown.size > 6 ? "…" : ""}. Fix the spelling or add the teacher first.`);
+      }
+
+      // Teacher double-booking: imported classes + the classes that stay unchanged.
+      const seen = new Map<string, string>();
+      const clash: string[] = [];
+      const consider = (c: string, d: string, p: number, teacher: string) => {
+        if (!teacher) return;
+        const k = `${normName(teacher)}|${d}|${p}`;
+        const prev = seen.get(k);
+        if (prev && prev !== c) clash.push(`${teacher} — ${d} Period ${p}: Class ${prev} and Class ${c}`);
+        else seen.set(k, c);
+      };
+      Object.entries(rowsByClass).forEach(([c, rs]) => rs.forEach((r) => consider(c, r.day, r.period_number, r.teacher)));
+      allRows.filter((r) => !rowsByClass[r.class]).forEach((r) => consider(r.class, r.day, r.period_number, (r.teacher || r.teacher_name || "")));
+      if (clash.length) errors.push(`Teacher double-booked: ${clash.slice(0, 5).join(" · ")}${clash.length > 5 ? " …" : ""}`);
+
+      setParsed({ rowsByClass, errors, warnings: Array.from(new Set(warnings)), fileName: file.name });
+    } catch (e: any) {
+      toast.error(`Could not read the file: ${e?.message || "invalid Excel file"}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const confirmImport = async () => {
+    if (!parsed || parsed.errors.length) return;
+    setBusy("import");
+    try {
+      for (const [c, rows] of Object.entries(parsed.rowsByClass)) {
+        const { error: delErr } = await supabase.from("timetables").delete().eq("class", c);
+        if (delErr && delErr.code !== "PGRST116") throw new Error(`Class ${c}: ${delErr.message}`);
+        const { error } = await supabase.from("timetables").insert(rows);
+        if (error) throw new Error(`Class ${c}: ${error.message}`);
+      }
+      const total = Object.values(parsed.rowsByClass).reduce((a, r) => a + r.length, 0);
+      toast.success(`Imported ${total} periods for ${Object.keys(parsed.rowsByClass).length} class(es).`);
+      onImported();
+      onClose();
+    } catch (e: any) {
+      toast.error(`Import failed: ${e?.message || "unknown error"}`, { duration: 7000 });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const total = parsed ? Object.values(parsed.rowsByClass).reduce((a, r) => a + r.length, 0) : 0;
+
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o && busy === null) onClose(); }}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-md p-5 gap-4">
+        <DialogHeader>
+          <DialogTitle className="text-base">Import / Sample</DialogTitle>
+          <DialogDescription className="text-xs">Download the sample, fill it in Excel, then import it.</DialogDescription>
+        </DialogHeader>
+
+        <div className="flex flex-col items-center gap-2">
+          <Button variant="outline" onClick={downloadSample} disabled={busy !== null} className={`${RECT_BTN} w-full max-w-[240px]`}>
+            {busy === "sample" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download Sample
+          </Button>
+          <label className={`${RECT_BTN} w-full max-w-[240px] cursor-pointer border border-primary bg-primary text-primary-foreground hover:bg-primary/90 ${busy !== null ? "pointer-events-none opacity-60" : ""}`}>
+            {busy === "parse" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Import Timetable
+            <input
+              type="file"
+              accept=".xlsx"
+              className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void handleFile(f); }}
+            />
+          </label>
+        </div>
+
+        {parsed && (
+          <div className="space-y-2 rounded-md border border-border/70 p-3 text-xs">
+            <p className="truncate font-semibold text-foreground">{parsed.fileName}</p>
+            {Object.keys(parsed.rowsByClass).length > 0 && (
+              <p className="text-muted-foreground">
+                {Object.entries(parsed.rowsByClass).map(([c, r]) => `Class ${c}: ${r.length}`).join("  ·  ")}
+                {"  "}— existing timetable of these classes will be replaced.
+              </p>
+            )}
+            {parsed.errors.map((e, i) => (
+              <p key={i} className="rounded-[3px] border border-destructive/30 bg-destructive/5 p-2 text-destructive">{e}</p>
+            ))}
+            {parsed.warnings.slice(0, 4).map((w, i) => (
+              <p key={i} className="text-[11px] text-amber-700 dark:text-amber-400">• {w}</p>
+            ))}
+            {parsed.warnings.length > 4 && <p className="text-[11px] text-muted-foreground">…and {parsed.warnings.length - 4} more notes</p>}
+            <div className="flex justify-center pt-1">
+              <Button
+                onClick={confirmImport}
+                disabled={busy !== null || parsed.errors.length > 0 || total === 0}
+                className={`${RECT_BTN} min-w-[200px] border border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
+              >
+                {busy === "import" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Confirm Import ({total})
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="sm:justify-center">
+          <Button variant="outline" onClick={onClose} disabled={busy === "import"} className={`${RECT_BTN} min-w-[120px]`}>Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 // ─── Conflict Warning Dialog (Feature 2.2) ─────────────────────────────────
 
@@ -411,15 +674,13 @@ function exportTimetablePDF(
         return;
       }
 
-      // Centred block: subject, teacher, time, room.
+      // Centred block: subject + teacher only (time already shown in the Period column).
       const lines: { t: string; font: "bold" | "normal" | "italic"; size: number; color: RGB }[] = [
-        { t: cell.subject, font: "bold", size: 9.5, color: PDF_GREEN },
+        { t: cell.subject, font: "bold", size: 10.5, color: PDF_GREEN },
       ];
-      if (cell.teacher) lines.push({ t: cell.teacher, font: "normal", size: 7.6, color: PDF_INK });
-      if (cell.start_time && cell.end_time) lines.push({ t: `${hhmm(cell.start_time)} – ${hhmm(cell.end_time)}`, font: "normal", size: 6.5, color: PDF_MUTED });
-      if (cell.room) lines.push({ t: `Room ${cell.room}`, font: "italic", size: 6.5, color: PDF_GOLD });
+      if (cell.teacher) lines.push({ t: cell.teacher, font: "normal", size: 8.2, color: PDF_INK });
 
-      const gap = 3.6;
+      const gap = 4.4;
       const blockH = (lines.length - 1) * gap;
       let ty = y + height / 2 - blockH / 2 + 1;
       lines.forEach((ln) => {
@@ -476,35 +737,36 @@ async function exportSubstitutionImage(
     ]);
   } catch { /* fall back to system fonts */ }
 
+  // Restrained palette: deep green + antique gold hairlines on warm ivory.
+  const GREEN = "#103a24", GOLD = "#b08d3e", INK = "#1c201e", MUTED = "#6f7672";
+  const LINE = "#d9dcd4", IVORY = "#fbfaf6", RED = "#8a2a22";
+
   const W = 1080;
-  const PAD = 48;
+  const PAD = 56;
   const cardW = W - PAD * 2;
-  const cardH = 250;
-  const cardGap = 26;
+  const cardH = 196;
+  const cardGap = 22;
 
   const assigned = [...result.assigned].sort(
     (a, b) => a.period_number - b.period_number || a.class.localeCompare(b.class, undefined, { numeric: true }),
   );
 
-  // Absent chips (wrapped) -- measured first so the header can grow.
+  // Absent teachers: wrapped centred text lines (measured first).
   const measure = document.createElement("canvas").getContext("2d")!;
-  measure.font = `700 26px ${SANS}`;
-  const chipH = 52, chipGap = 14;
-  const chipRows: string[][] = [[]];
-  let rowW = 0;
+  measure.font = `600 26px ${SANS}`;
+  const absentLines: string[] = [];
+  let cur = "";
   absentTeachers.forEach((n) => {
-    const cw = measure.measureText(n).width + 56;
-    if (rowW + cw > W - PAD * 2 && chipRows[chipRows.length - 1].length) { chipRows.push([]); rowW = 0; }
-    chipRows[chipRows.length - 1].push(n);
-    rowW += cw + chipGap;
+    const next = cur ? `${cur}   ·   ${n}` : n;
+    if (measure.measureText(next).width > W - PAD * 2 && cur) { absentLines.push(cur); cur = n; } else cur = next;
   });
-  const chipsBlockH = chipRows.length * (chipH + chipGap);
+  if (cur) absentLines.push(cur);
 
-  const headerH = 330 + chipsBlockH;
-  const uncoveredH = result.uncovered.length ? 110 + result.uncovered.length * 46 : 0;
+  const headerH = 300 + absentLines.length * 40 + 30;
+  const uncoveredH = result.uncovered.length ? 120 + result.uncovered.length * 42 : 0;
   const bodyH = assigned.length ? assigned.length * (cardH + cardGap) : 140;
   const footerH = 150;
-  const totalH = headerH + 40 + bodyH + uncoveredH + footerH;
+  const totalH = headerH + bodyH + uncoveredH + footerH;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -512,202 +774,156 @@ async function exportSubstitutionImage(
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
   ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "center";
+
+  const spaced = (txt: string, x: number, y: number, cs: number) => {
+    (ctx as any).letterSpacing = `${cs}px`;
+    ctx.fillText(txt, x + cs / 2, y);
+    (ctx as any).letterSpacing = "0px";
+  };
 
   // Background
-  const bg = ctx.createLinearGradient(0, 0, 0, totalH);
-  bg.addColorStop(0, "#f4f1e6");
-  bg.addColorStop(1, "#eaf0e8");
-  ctx.fillStyle = bg;
+  ctx.fillStyle = IVORY;
   ctx.fillRect(0, 0, W, totalH);
 
-  // Header
-  const hg = ctx.createLinearGradient(0, 0, W, headerH);
-  hg.addColorStop(0, "#0b3a1f");
-  hg.addColorStop(1, "#14532d");
-  ctx.fillStyle = hg;
-  ctx.fillRect(0, 0, W, headerH);
-  // soft decorative circles
-  ctx.fillStyle = "rgba(255,255,255,0.04)";
-  ctx.beginPath(); ctx.arc(W - 90, 60, 220, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(70, headerH - 20, 170, 0, Math.PI * 2); ctx.fill();
-  // gold edge
-  const gg = ctx.createLinearGradient(0, 0, W, 0);
-  gg.addColorStop(0, "#a8801f"); gg.addColorStop(0.5, "#e6c565"); gg.addColorStop(1, "#a8801f");
-  ctx.fillStyle = gg;
-  ctx.fillRect(0, headerH - 8, W, 8);
-
-  ctx.textAlign = "center";
+  // Masthead (flat deep green band)
+  ctx.fillStyle = GREEN;
+  ctx.fillRect(0, 0, W, 188);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `700 46px ${SERIF}`;
-  ctx.fillText("GHS Babi Khel", W / 2, 84);
-  ctx.fillStyle = "rgba(226,236,228,0.85)";
-  ctx.font = `500 21px ${SANS}`;
-  ctx.fillText("GOVERNMENT HIGH SCHOOL  ·  DISTRICT MOHMAND", W / 2, 122);
+  ctx.font = `700 40px ${SERIF}`;
+  spaced("GOVERNMENT HIGH SCHOOL BABI KHEL", W / 2, 88, 2);
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = `500 18px ${SANS}`;
+  spaced("DISTRICT MOHMAND   ·   KHYBER PAKHTUNKHWA", W / 2, 130, 4);
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(0, 188, W, 4);
 
-  // Divider ornament
-  ctx.strokeStyle = "rgba(230,197,101,0.7)";
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 190, 158); ctx.lineTo(W / 2 - 24, 158); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W / 2 + 24, 158); ctx.lineTo(W / 2 + 190, 158); ctx.stroke();
-  ctx.fillStyle = "#e6c565";
-  ctx.save(); ctx.translate(W / 2, 158); ctx.rotate(Math.PI / 4); ctx.fillRect(-7, -7, 14, 14); ctx.restore();
+  // Title
+  ctx.fillStyle = INK;
+  ctx.font = `700 50px ${SERIF}`;
+  ctx.fillText("Substitute Arrangement", W / 2, 268);
+  // gold hairline under title
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(W / 2 - 70, 292); ctx.lineTo(W / 2 + 70, 292); ctx.stroke();
 
-  ctx.fillStyle = "#e6c565";
-  ctx.font = `700 54px ${SERIF}`;
-  ctx.fillText("Substitute Arrangement", W / 2, 232);
-
-  // Date pill
   const dateStr = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  ctx.font = `600 24px ${SANS}`;
-  const dpW = ctx.measureText(dateStr).width + 60;
-  ctx.fillStyle = "rgba(255,255,255,0.14)";
-  roundRect(ctx, (W - dpW) / 2, 258, dpW, 48, 24, true, false);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(dateStr, W / 2, 291);
+  ctx.fillStyle = MUTED;
+  ctx.font = `600 22px ${SANS}`;
+  ctx.fillText(dateStr, W / 2, 330);
 
-  // Absent chips
-  let cy = 330;
-  ctx.font = `700 26px ${SANS}`;
-  chipRows.forEach((row) => {
-    const widths = row.map((n) => ctx.measureText(n).width + 56);
-    const total = widths.reduce((a, b) => a + b, 0) + chipGap * (row.length - 1);
-    let cx0 = (W - total) / 2;
-    row.forEach((n, i) => {
-      ctx.fillStyle = "#fde8e6";
-      roundRect(ctx, cx0, cy, widths[i], chipH, 26, true, false);
-      ctx.fillStyle = "#c0392b";
-      ctx.beginPath(); ctx.arc(cx0 + 24, cy + chipH / 2, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#7f1d1d";
-      ctx.textAlign = "left";
-      ctx.fillText(n, cx0 + 40, cy + 35);
-      cx0 += widths[i] + chipGap;
-    });
-    cy += chipH + chipGap;
-  });
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(255,255,255,0.7)";
-  ctx.font = `600 18px ${SANS}`;
-  ctx.fillText("ABSENT TODAY", W / 2, 322);
+  // Absent teachers
+  ctx.fillStyle = MUTED;
+  ctx.font = `700 15px ${SANS}`;
+  spaced("ABSENT TODAY", W / 2, 372, 4);
+  ctx.fillStyle = RED;
+  ctx.font = `600 26px ${SANS}`;
+  absentLines.forEach((ln, i) => ctx.fillText(ln, W / 2, 412 + i * 40));
 
   // Cards
-  let y = headerH + 40;
+  let y = headerH;
   if (!assigned.length) {
-    ctx.fillStyle = "#6b7280";
-    ctx.font = `italic 500 28px ${SANS}`;
+    ctx.fillStyle = MUTED;
+    ctx.font = `italic 500 26px ${SANS}`;
     ctx.fillText("No substitute assignments were created.", W / 2, y + 70);
     y += 140;
   }
   assigned.forEach((a) => {
     const x = PAD;
-    const match = a.reason === "subject-match";
-    // shadow + body
-    ctx.save();
-    ctx.shadowColor = "rgba(20,60,35,0.14)";
-    ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    // card body: thin border, small radius, no shadow
     ctx.fillStyle = "#ffffff";
-    roundRect(ctx, x, y, cardW, cardH, 28, true, false);
-    ctx.restore();
-    ctx.strokeStyle = "#dfe7e0"; ctx.lineWidth = 2;
-    roundRect(ctx, x, y, cardW, cardH, 28, false, true);
+    roundRect(ctx, x, y, cardW, cardH, 6, true, false);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1.5;
+    roundRect(ctx, x, y, cardW, cardH, 6, false, true);
+    // left green accent
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(x, y, 8, cardH);
 
-    // top strip: class / period
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x + 28, y); ctx.lineTo(x + cardW - 28, y);
-    ctx.quadraticCurveTo(x + cardW, y, x + cardW, y + 28);
-    ctx.lineTo(x + cardW, y + 70); ctx.lineTo(x, y + 70); ctx.lineTo(x, y + 28);
-    ctx.quadraticCurveTo(x, y, x + 28, y);
-    ctx.closePath();
-    const sg = ctx.createLinearGradient(x, 0, x + cardW, 0);
-    sg.addColorStop(0, "#14532d"); sg.addColorStop(1, "#1f6b3c");
-    ctx.fillStyle = sg; ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.font = `700 30px ${SANS}`;
-    ctx.fillText(`CLASS ${a.class}   ·   PERIOD ${a.period_number}`, W / 2, y + 47);
-
-    // subject pill
-    const subj = (a.subject || "").toUpperCase();
-    ctx.font = `700 22px ${SANS}`;
-    const sw = ctx.measureText(subj).width + 48;
-    ctx.fillStyle = "#fbf3d9";
-    roundRect(ctx, (W - sw) / 2, y + 86, sw, 40, 20, true, false);
-    ctx.fillStyle = "#8a6414";
-    ctx.fillText(subj, W / 2, y + 114);
-
-    // two columns: absent -> substitute
-    const colW = (cardW - 120) / 2;
-    const leftC = x + 20 + colW / 2;
-    const rightC = x + cardW - 20 - colW / 2;
-
-    ctx.fillStyle = "#9a9fa5";
+    // header line: class (left) · period (right)
+    ctx.textAlign = "left";
+    ctx.fillStyle = GREEN;
+    ctx.font = `700 32px ${SERIF}`;
+    ctx.fillText(`Class ${a.class}`, x + 34, y + 52);
+    ctx.textAlign = "right";
+    ctx.fillStyle = MUTED;
     ctx.font = `700 17px ${SANS}`;
-    ctx.fillText("ABSENT", leftC, y + 158);
+    (ctx as any).letterSpacing = "3px";
+    ctx.fillText(`PERIOD ${a.period_number}`, x + cardW - 28, y + 50);
+    (ctx as any).letterSpacing = "0px";
+
+    // subject
+    ctx.textAlign = "left";
+    ctx.fillStyle = GOLD;
+    ctx.font = `700 17px ${SANS}`;
+    (ctx as any).letterSpacing = "3px";
+    ctx.fillText((a.subject || "").toUpperCase(), x + 34, y + 82);
+    (ctx as any).letterSpacing = "0px";
+
+    // divider
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 34, y + 100); ctx.lineTo(x + cardW - 28, y + 100); ctx.stroke();
+
+    // absent → substitute
+    const colW = (cardW - 34 - 28 - 70) / 2;
+    const leftX = x + 34;
+    const rightX = x + 34 + colW + 70;
+    ctx.fillStyle = MUTED;
+    ctx.font = `700 14px ${SANS}`;
+    (ctx as any).letterSpacing = "3px";
+    ctx.fillText("ABSENT", leftX, y + 130);
+    ctx.fillStyle = GREEN;
+    ctx.fillText("SUBSTITUTE", rightX, y + 130);
+    (ctx as any).letterSpacing = "0px";
+
     const origName = a.original_teacher || a.absent_teacher || "-";
-    ctx.fillStyle = "#7f1d1d";
-    const fittedOrig = fitText(ctx, origName, colW - 10, "600", 30, 18, SANS);
-    ctx.fillText(fittedOrig, leftC, y + 198);
+    ctx.fillStyle = RED;
+    ctx.font = `600 28px ${SANS}`;
+    ctx.fillText(fitText(ctx, origName, colW, "600", 28, 17, SANS), leftX, y + 168);
+    ctx.fillStyle = INK;
+    ctx.font = `700 30px ${SANS}`;
+    ctx.fillText(fitText(ctx, a.substitute_teacher, colW, "700", 30, 17, SANS), rightX, y + 168);
 
-    ctx.fillStyle = "#14532d";
-    ctx.font = `700 17px ${SANS}`;
-    ctx.fillText("SUBSTITUTE", rightC, y + 158);
-    ctx.fillStyle = "#0b3a1f";
-    const fittedSub = fitText(ctx, a.substitute_teacher, colW - 10, "700", 32, 18, SANS);
-    ctx.fillText(fittedSub, rightC, y + 198);
-
-    // arrow medallion
-    ctx.fillStyle = "#e6c565";
-    ctx.beginPath(); ctx.arc(W / 2, y + 180, 32, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#3a2a05"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    // thin arrow between the two names
+    const ax = x + 34 + colW + 35, ay = y + 158;
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(W / 2 - 13, y + 180); ctx.lineTo(W / 2 + 13, y + 180);
-    ctx.moveTo(W / 2 + 4, y + 169); ctx.lineTo(W / 2 + 14, y + 180); ctx.lineTo(W / 2 + 4, y + 191);
+    ctx.moveTo(ax - 14, ay); ctx.lineTo(ax + 14, ay);
+    ctx.moveTo(ax + 6, ay - 8); ctx.lineTo(ax + 15, ay); ctx.lineTo(ax + 6, ay + 8);
     ctx.stroke();
-
-    // reason tag
-    const tag = match ? "SUBJECT EXPERT" : "FREE PERIOD";
-    ctx.font = `700 15px ${SANS}`;
-    const tw2 = ctx.measureText(tag).width + 32;
-    ctx.fillStyle = match ? "#dcf5e6" : "#fdeccf";
-    roundRect(ctx, (W - tw2) / 2, y + cardH - 34, tw2, 26, 13, true, false);
-    ctx.fillStyle = match ? "#166534" : "#92580a";
-    ctx.fillText(tag, W / 2, y + cardH - 15);
+    ctx.textAlign = "center";
 
     y += cardH + cardGap;
   });
 
   // Uncovered
   if (result.uncovered.length) {
-    const bh = 90 + result.uncovered.length * 46;
-    ctx.fillStyle = "#fff1f0";
-    roundRect(ctx, PAD, y, cardW, bh, 24, true, false);
-    ctx.strokeStyle = "#f5b5b0"; ctx.lineWidth = 2;
-    roundRect(ctx, PAD, y, cardW, bh, 24, false, true);
-    ctx.fillStyle = "#b42318";
+    const bh = 84 + result.uncovered.length * 42;
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, PAD, y, cardW, bh, 6, true, false);
+    ctx.strokeStyle = RED; ctx.lineWidth = 1.5;
+    roundRect(ctx, PAD, y, cardW, bh, 6, false, true);
+    ctx.fillStyle = RED;
     ctx.textAlign = "center";
-    ctx.font = `700 26px ${SANS}`;
-    ctx.fillText(`${result.uncovered.length} period(s) still need a teacher`, W / 2, y + 52);
-    ctx.fillStyle = "#7f1d1d";
-    ctx.font = `600 22px ${SANS}`;
+    ctx.font = `700 24px ${SANS}`;
+    ctx.fillText(`${result.uncovered.length} period(s) still need a teacher`, W / 2, y + 48);
+    ctx.fillStyle = INK;
+    ctx.font = `500 21px ${SANS}`;
     result.uncovered.forEach((u, i) => {
-      ctx.fillText(`Class ${u.class}  ·  Period ${u.period_number}  ·  ${u.subject}`, W / 2, y + 96 + i * 46);
+      ctx.fillText(`Class ${u.class}  ·  Period ${u.period_number}  ·  ${u.subject}`, W / 2, y + 90 + i * 42);
     });
     y += bh + cardGap;
   }
 
   // Footer
-  ctx.fillStyle = "#14532d";
-  ctx.fillRect(0, totalH - footerH + 20, W, footerH - 20);
-  ctx.fillStyle = gg;
-  ctx.fillRect(0, totalH - footerH + 20, W, 5);
+  const fy = totalH - footerH + 20;
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD, fy); ctx.lineTo(W - PAD, fy); ctx.stroke();
   ctx.textAlign = "center";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `700 28px ${SERIF}`;
-  ctx.fillText("Please reach your assigned class on time", W / 2, totalH - 62);
-  ctx.fillStyle = "rgba(226,236,228,0.8)";
-  ctx.font = `500 20px ${SANS}`;
-  ctx.fillText("Principal Office  ·  GHS Babi Khel", W / 2, totalH - 28);
+  ctx.fillStyle = INK;
+  ctx.font = `700 26px ${SERIF}`;
+  ctx.fillText("Please reach your assigned class on time", W / 2, fy + 52);
+  ctx.fillStyle = MUTED;
+  ctx.font = `600 15px ${SANS}`;
+  spaced("PRINCIPAL OFFICE   ·   GHS BABI KHEL", W / 2, fy + 88, 3);
 
   const link = document.createElement("a");
   const fnameSafe = (absentTeachers.join("_") || "substitutes").replace(/\s+/g, "_");
@@ -751,6 +967,8 @@ function roundRect(
 // Mobile-friendly: full-width buttons, large tap targets, no horizontal
 // scrolling, stacks vertically on narrow screens.
 // ─────────────────────────────────────────────────────────────────────────────
+const SUB_BTN = "h-8 w-auto min-w-[200px] max-w-full gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
+
 function SubstituteTeacherDialog({
   teachers, allTimetableEntries, onClose,
 }: {
@@ -794,7 +1012,7 @@ function SubstituteTeacherDialog({
       return;
     }
     void exportSubstitutionImage(selectedTeachers, result);
-    toast.success("PNG image downloaded — share it in the teachers' WhatsApp group.");
+    toast.success("PNG downloaded.");
   };
 
   const handleClear = async () => {
@@ -831,17 +1049,15 @@ function SubstituteTeacherDialog({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 gap-4">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-md p-5 gap-4">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5 text-base">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-400 text-amber-950 shadow-md shadow-amber-500/25">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] bg-primary text-primary-foreground">
               <UserX className="h-4 w-4" />
             </span>
             Substitute Teacher — Today Only
           </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed">
-            Pick one or more absent teachers. Free teachers will be auto-assigned to cover their classes <strong>today only</strong> ({todayName}, {todayDateStr}). Each absent teacher's periods will be covered by <strong>different</strong> free teachers so nobody is double-booked at the same period. A shareable image is generated for the teachers' WhatsApp group.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Select absent teachers and assign substitutes for today.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 mt-2">
@@ -850,13 +1066,12 @@ function SubstituteTeacherDialog({
               show as removable chips. Works on mobile (the popover anchors
               to the trigger, scrollable list inside). */}
           <div>
-            <Label className="text-xs font-semibold">Absent Teacher(s)</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
                   role="combobox"
-                  className="mt-1 w-full justify-between font-normal h-auto min-h-10 py-2"
+                  className="w-full justify-between rounded-[3px] font-normal h-auto min-h-9 py-1.5 text-sm"
                 >
                   <span className="text-left flex-1 truncate">
                     {selectedTeachers.length === 0
@@ -926,7 +1141,7 @@ function SubstituteTeacherDialog({
                 {selectedTeachers.map((name) => (
                   <span
                     key={name}
-                    className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/20 rounded-full pl-2.5 pr-1 py-0.5 text-xs font-medium"
+                    className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/20 rounded-[3px] pl-2.5 pr-1 py-0.5 text-xs font-medium"
                   >
                     {name}
                     <button
@@ -943,12 +1158,12 @@ function SubstituteTeacherDialog({
             )}
           </div>
 
-          {/* ── Action buttons ── */}
-          <div className="flex flex-col gap-2">
+          {/* ── Action buttons — small, centred, rectangular ── */}
+          <div className="flex flex-col items-center gap-2">
             <Button
               onClick={handleAssign}
               disabled={selectedTeachers.length === 0 || assignMutation.isPending}
-              className="h-9 w-full gap-1.5 rounded-full px-4 text-xs font-semibold shadow-none bg-primary text-primary-foreground hover:bg-primary/90"
+              className={SUB_BTN + " border-primary bg-primary text-primary-foreground hover:bg-primary/90"}
             >
               {assignMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserCheck className="w-3.5 h-3.5" />}
               Assign Substitutes for Today ({selectedTeachers.length})
@@ -958,9 +1173,9 @@ function SubstituteTeacherDialog({
               <Button
                 onClick={handleDownloadImage}
                 variant="outline"
-                className="h-9 w-full gap-1.5 rounded-full px-4 text-xs font-semibold shadow-none bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/50"
+                className={SUB_BTN + " border-primary/50 text-primary hover:bg-primary/10"}
               >
-                <ImageIcon className="w-3.5 h-3.5" /> Download WhatsApp Image (PNG)
+                <ImageIcon className="w-3.5 h-3.5" /> WhatsApp PNG
               </Button>
             )}
 
@@ -969,7 +1184,7 @@ function SubstituteTeacherDialog({
                 onClick={handleClear}
                 variant="outline"
                 disabled={clearMutation.isPending}
-                className="h-9 w-full gap-1.5 rounded-full px-4 text-xs font-semibold shadow-none border-destructive/40 text-destructive hover:bg-destructive/10"
+                className={SUB_BTN + " border-destructive/40 text-destructive hover:bg-destructive/10"}
               >
                 {clearMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 Clear Today's Substitutes ({todayOverrides.length})
@@ -1077,8 +1292,8 @@ function SubstituteTeacherDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-9 w-full rounded-full px-4 text-xs font-semibold shadow-none">Close</Button>
+        <DialogFooter className="sm:justify-center">
+          <Button variant="outline" onClick={onClose} className={SUB_BTN}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1093,7 +1308,8 @@ const AdminTimetables = () => {
   const [grid, setGrid] = useState<Grid>({});
   const [editingCell, setEditingCell] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showRoomManager, setShowRoomManager] = useState(false);
+  const [showPdfDialog, setShowPdfDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
   const [showSubstituteDialog, setShowSubstituteDialog] = useState(false);
   const [conflictInfo, setConflictInfo] = useState<any>(null);
   const [conflictType, setConflictType] = useState<"teacher" | "room">("teacher");
@@ -1136,9 +1352,6 @@ const AdminTimetables = () => {
   // ─── All timetables (for conflict detection) ───────────────────────────
   const { data: allRows = [] } = useAllTimetables();
 
-  // ─── Rooms ─────────────────────────────────────────────────────────────
-  const { data: rooms = [] } = useRooms();
-
   // ─── Teachers (real list from Manage Teachers, replaces free-text typing) ──
   // includeInactive = true: the admin needs to see ALL teachers here (active
   // AND inactive) so they can assign anyone to a timetable slot. A teacher
@@ -1156,7 +1369,7 @@ const AdminTimetables = () => {
     rows.forEach((r) => {
       g[`${r.period_number}-${r.day}`] = {
         subject: r.subject, teacher: r.teacher || "", start_time: r.start_time || "",
-        end_time: r.end_time || "", room: r.room || "", meet_link: (r as any).meet_link || "",
+        end_time: r.end_time || "", room: "", meet_link: (r as any).meet_link || "",
       };
     });
     setGrid(g);
@@ -1270,7 +1483,7 @@ const AdminTimetables = () => {
         if (cell?.subject) {
           inserts.push({
             class: cls, day: d, period_number: p, subject: cell.subject, teacher: cell.teacher,
-            start_time: cell.start_time, end_time: cell.end_time, room: cell.room, meet_link: cell.meet_link,
+            start_time: cell.start_time, end_time: cell.end_time, room: "", meet_link: cell.meet_link,
           });
         }
       }));
@@ -1390,12 +1603,8 @@ const AdminTimetables = () => {
       <div className={`flex flex-col ${compact ? "items-center text-center" : "items-start text-left"} gap-0.5 min-w-0 w-full`}>
         <p className="font-semibold text-xs text-foreground leading-tight truncate max-w-full">{cell.subject}</p>
         {cell.teacher && <p className="text-[10px] text-muted-foreground truncate max-w-full">{cell.teacher}</p>}
-        {(cell.start_time || cell.room) && (
-          <p className="text-[10px] text-muted-foreground/90 truncate max-w-full">
-            {cell.start_time && `${cell.start_time}–${cell.end_time}`}
-            {cell.start_time && cell.room && " · "}
-            {cell.room}
-          </p>
+        {cell.start_time && (
+          <p className="text-[10px] text-muted-foreground/90 truncate max-w-full">{cell.start_time}–{cell.end_time}</p>
         )}
       </div>
     ) : (
@@ -1460,7 +1669,7 @@ const AdminTimetables = () => {
             Row 1: PDF · Substitute.   Row 2: Save · Rooms · Clear. */}
         <div className="relative space-y-2">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <Button variant="outline" onClick={() => exportTimetablePDF(cls, periodNames, grid)} className={`${toolBtn} sm:min-w-[120px]`}>
+            <Button variant="outline" onClick={() => setShowPdfDialog(true)} className={`${toolBtn} sm:min-w-[120px]`}>
               <Download className="w-3.5 h-3.5 shrink-0" /> PDF
             </Button>
             <Button
@@ -1480,8 +1689,8 @@ const AdminTimetables = () => {
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
             </Button>
-            <Button variant="outline" onClick={() => setShowRoomManager(true)} className={`${toolBtn} sm:min-w-[100px]`}>
-              <MapPin className="w-3.5 h-3.5 shrink-0" /> Rooms
+            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${toolBtn} sm:min-w-[100px]`}>
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sample
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -1579,7 +1788,6 @@ const AdminTimetables = () => {
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
                         {cell.teacher && <span className="truncate">{cell.teacher}</span>}
                         {cell.start_time && <span>{cell.start_time}–{cell.end_time}</span>}
-                        {cell.room && <span className="flex items-center gap-0.5"><MapPin className="w-3 h-3" />{cell.room}</span>}
                       </div>
                     </div>
                   ) : (
@@ -1717,25 +1925,6 @@ const AdminTimetables = () => {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs">Room</Label>
-                <Select value={rooms.find((r) => r.name === editCell.room) ? editCell.room : "__custom__"} onValueChange={(v) => {
-                  if (v === "__custom__") return;
-                  updateCell(editingCell, "room", v);
-                }}>
-                  <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Room" /></SelectTrigger>
-                  <SelectContent>
-                    {rooms.filter((r) => r.is_available).map((r) => (
-                      <SelectItem key={r.id} value={r.name}>{r.name} ({r.room_type})</SelectItem>
-                    ))}
-                    <SelectItem value="__custom__">Type custom...</SelectItem>
-                  </SelectContent>
-                </Select>
-                {!rooms.find((r) => r.name === editCell.room) && (
-                  <Input placeholder="Room (custom)" value={editCell.room} onChange={(e) => updateCell(editingCell, "room", e.target.value)} className="h-9 text-sm mt-1.5" />
-                )}
-              </div>
-
-              <div className="space-y-1">
                 <Label className="text-xs">Meet link <span className="text-muted-foreground">(optional)</span></Label>
                 <Input placeholder="https://meet.google.com/..." value={editCell.meet_link} onChange={(e) => updateCell(editingCell, "meet_link", e.target.value)} className="h-9 text-sm" />
               </div>
@@ -1809,7 +1998,18 @@ const AdminTimetables = () => {
         </Dialog>
       )}
 
-      {showRoomManager && <RoomManager onClose={() => setShowRoomManager(false)} />}
+      {showPdfDialog && <TimetablePdfDialog allRows={allRows} onClose={() => setShowPdfDialog(false)} />}
+      {showImportDialog && (
+        <TimetableImportDialog
+          teachers={teachers}
+          allRows={allRows}
+          onClose={() => setShowImportDialog(false)}
+          onImported={() => {
+            qc.invalidateQueries({ queryKey });
+            qc.invalidateQueries({ queryKey: ["all-timetables"] });
+          }}
+        />
+      )}
       {showSubstituteDialog && (
         <SubstituteTeacherDialog
           teachers={teachers}
