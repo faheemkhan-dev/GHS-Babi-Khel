@@ -14,7 +14,6 @@ import RouteProgressBar from "./components/shared/RouteProgressBar";
 // when the admin's MCQ timer reaches zero, NO MATTER which page the user
 // is on (admin, public, auth — anywhere). See the component file for full
 // design notes (background-tab handling, wake lock, mobile-locked behavior).
-import McqSirenGlobalController from "./components/shared/McqSirenGlobalController";
 import { usePageTracker } from "./hooks/usePageTracker";
 import ScrollToTopOnNavigate from "./components/shared/ScrollToTopOnNavigate";
 import CommandPalette from "./components/shared/CommandPalette";
@@ -184,7 +183,6 @@ const App = () => (
         mounted in ONE idle window right after paint (one burst of long tasks
         that dominated Lighthouse TBT). Buckets: 2 s (visible/interactive
         soon), 4 s, 6 s, 10 s (rarely used). */}
-    <Deferred timeout={2000}><McqSirenGlobalController /></Deferred>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
