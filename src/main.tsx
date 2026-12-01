@@ -203,7 +203,21 @@ const hasRealMarkup = !!rootContainer.querySelector(
   ":scope > div, :scope > nav, :scope > main"
 );
 if (hasRealMarkup) {
-  hydrateRoot(rootContainer, <App />);
+  hydrateRoot(rootContainer, <App />, {
+    // Hydration mismatches (React #418 / #423 / #425) are RECOVERABLE: React
+    // already falls back to a client render of the affected subtree, so users
+    // see correct content. The only visible effect was a red console error on
+    // pages whose prerendered snapshot contains live data. Log those at debug
+    // level; every other recoverable error is still reported normally.
+    onRecoverableError: (error, info) => {
+      const msg = String((error as Error)?.message ?? error);
+      if (/\b(418|423|425)\b|hydrat/i.test(msg)) {
+        console.debug("[hydration] recovered by client render:", msg.slice(0, 160));
+        return;
+      }
+      console.error(error, info?.componentStack);
+    },
+  });
 } else {
   createRoot(rootContainer).render(<App />);
 }
