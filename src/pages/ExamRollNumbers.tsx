@@ -949,51 +949,63 @@ function SlipFinder({ session, rolls, loading, schedule }: {
           </div>
         </div>
 
-        {/* Actions — ONE line: Download Slip · My Seat (only if a seat exists) · Share */}
-        <div className="mt-4 flex items-center gap-1.5">
-          <button
-            onClick={() => handleDownload(r)}
-            disabled={downloading}
-            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-primary to-primary-glow px-2 text-[12.5px] font-bold text-primary-foreground shadow-card transition-all hover:shadow-elevated active:scale-[0.98] disabled:opacity-60"
-          >
-            {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Download className="h-4 w-4 shrink-0" />}
-            Download Slip
-          </button>
-          {mySeats.length > 0 && (
-            <button
-              onClick={() => setShowSeat(v => !v)}
-              aria-expanded={showSeat}
-              className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[12.5px] font-bold transition-all active:scale-[0.98] ${
-                showSeat
-                  ? "border-gold/60 bg-gold-soft/50 text-gold-strong dark:text-gold"
-                  : "border-gold/50 bg-gradient-to-r from-[#B8860B] via-[#C99A1F] to-[#B8860B] text-white shadow-card hover:brightness-110"
-              }`}
-            >
-              <Armchair className="h-4 w-4 shrink-0" />
-              My Seat
-              <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${showSeat ? "rotate-180" : ""}`} />
-            </button>
-          )}
-          <button
-            onClick={() => shareSlip(r)}
-            disabled={sharingSlip}
-            aria-label="Share roll number slip card"
-            title="Share your slip — beautiful card + website link"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 text-primary transition-all hover:bg-primary/10 active:scale-95 disabled:opacity-60"
-          >
-            {sharingSlip ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Share2 className="h-[18px] w-[18px]" />}
-          </button>
-        </div>
-
-        {hasUpcomingPapers(slipSchedule) && (
-          <button
-            onClick={() => setShowCal(true)}
-            className="mx-auto mt-2 flex h-8 max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-gold/50 bg-gold/5 px-4 text-[12px] font-bold text-gold-strong transition-colors active:bg-gold/15 dark:text-gold"
-          >
-            <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
-            <span>Add Date Sheet to Calendar</span>
-          </button>
-        )}
+        {/* Actions — centred, two rows:
+            row 1: Download · My Seat (only if a seat exists)
+            row 2: Calendar (only if papers are upcoming) · Share */}
+        {(() => {
+          const BTN = "inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[12px] font-semibold leading-none tracking-wide transition-colors active:scale-[0.98] disabled:opacity-60";
+          const row1 = mySeats.length > 0 ? 2 : 1;
+          const row2 = hasUpcomingPapers(slipSchedule) ? 2 : 1;
+          const rowCls = (n: number) => `mx-auto flex w-full gap-2 ${n === 2 ? "max-w-[300px]" : "max-w-[146px]"}`;
+          return (
+            <div className="mt-4 space-y-2">
+              <div className={rowCls(row1)}>
+                <button
+                  onClick={() => handleDownload(r)}
+                  disabled={downloading}
+                  className={`${BTN} border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
+                >
+                  {downloading ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
+                  Download Slip
+                </button>
+                {mySeats.length > 0 && (
+                  <button
+                    onClick={() => setShowSeat(v => !v)}
+                    aria-expanded={showSeat}
+                    className={`${BTN} ${showSeat
+                      ? "border-gold/60 bg-gold-soft/50 text-gold-strong dark:text-gold"
+                      : "border-[#B8860B] bg-[#B8860B] text-white hover:bg-[#a67808]"}`}
+                  >
+                    <Armchair className="h-3.5 w-3.5 shrink-0" />
+                    My Seat
+                    <ChevronDown className={`h-3 w-3 shrink-0 transition-transform ${showSeat ? "rotate-180" : ""}`} />
+                  </button>
+                )}
+              </div>
+              <div className={rowCls(row2)}>
+                {hasUpcomingPapers(slipSchedule) && (
+                  <button
+                    onClick={() => setShowCal(true)}
+                    className={`${BTN} border-gold/60 bg-transparent text-gold-strong hover:bg-gold/10 dark:text-gold`}
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
+                    Add to Calendar
+                  </button>
+                )}
+                <button
+                  onClick={() => shareSlip(r)}
+                  disabled={sharingSlip}
+                  aria-label="Share roll number slip card"
+                  title="Share your slip — beautiful card + website link"
+                  className={`${BTN} border-primary/50 bg-transparent text-primary hover:bg-primary/10`}
+                >
+                  {sharingSlip ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Share2 className="h-3.5 w-3.5 shrink-0" />}
+                  Share
+                </button>
+              </div>
+            </div>
+          );
+        })()}
         {showCal && (
           <Suspense fallback={null}>
             <AddToCalendarSheet
