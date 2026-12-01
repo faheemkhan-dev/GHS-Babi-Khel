@@ -60,12 +60,6 @@ const navSections: NavSection[] = [
       { id: "announcements", label: "Notices",           emoji: "📢" },
     ],
   },
-  {
-    heading: "ADMIN ACCESS",
-    items: [
-      { id: "users", label: "Manage Users", emoji: "👤" },
-    ],
-  },
 ];
 
 // Flat list for searching
