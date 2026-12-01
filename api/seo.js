@@ -618,6 +618,28 @@ async function rssHandler(req, res) {
 
 export default async function handler(req, res) {
   const kind = String(req.query?.kind || "").toLowerCase();
+  // Bare /api/seo (no ?kind=) — monitors, uptime checks and curious humans.
+  // Answer with a tiny cached 200 index instead of a 404 so logs stay clean.
+  // No database work happens here.
+  if (kind === "") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("X-Robots-Tag", "noindex");
+    return res.status(200).send(
+      JSON.stringify({
+        ok: true,
+        service: "GHS Babi Khel SEO endpoint",
+        usage: "Request one of the public files below; this endpoint needs ?kind=",
+        files: {
+          "/robots.txt": "/api/seo?kind=robots",
+          "/sitemap.xml": "/api/seo?kind=sitemap",
+          "/llms.txt": "/api/seo?kind=llms",
+          "/llms-full.txt": "/api/seo?kind=llms-full",
+          "/rss.xml": "/api/seo?kind=rss",
+        },
+      })
+    );
+  }
   switch (kind) {
     case "robots":
       return robotsHandler(req, res);
