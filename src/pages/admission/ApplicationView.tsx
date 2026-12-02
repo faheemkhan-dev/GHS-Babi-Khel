@@ -22,7 +22,7 @@ import {
   Wallet, BadgeCheck, FileText, FileDown, Loader2, Eye, EyeOff,
   RefreshCw, AlertCircle, XCircle, Info, Landmark,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -345,16 +345,16 @@ export default function ApplicationView() {
           {/* ── Processing Fee card (GHSS) ─────────────────────────────────── */}
           {hasFee && (
             <Card className={`overflow-hidden rounded-2xl border-2 ${
-              feePaid ? "border-green-300/70 dark:border-green-900/60" : "border-amber-200 dark:border-amber-900/60"
+              feePaid ? "border-foreground/40" : "border-amber-200 dark:border-amber-900/60"
             }`}>
               <div aria-hidden className={`h-1 ${feePaid
-                ? "bg-gradient-to-r from-green-600 via-emerald-500 to-green-600"
+                ? "bg-foreground"
                 : "bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400"}`} />
               <CardContent className="p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                      feePaid ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-600"
+                      feePaid ? "bg-secondary text-foreground" : "bg-amber-500/15 text-amber-600"
                     }`}>
                       <Wallet className="h-[18px] w-[18px]" />
                     </span>
@@ -374,7 +374,7 @@ export default function ApplicationView() {
                     </div>
                   </div>
                   <Badge className={feePaid
-                    ? "bg-green-500/15 text-green-700 dark:text-green-400"
+                    ? "bg-secondary text-foreground"
                     : app.payment_status === "rejected"
                       ? "bg-red-500/10 text-red-600"
                       : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}>
@@ -564,13 +564,13 @@ export default function ApplicationView() {
                       return (
                         <div key={i} className="flex-1 text-center">
                           <div className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
-                            done ? "bg-green-500 text-white"
+                            done ? "bg-foreground text-white"
                               : current ? "bg-primary text-white animate-pulse shadow-lg shadow-primary/30"
                               : "bg-muted text-muted-foreground"
                           }`}>
                             {done ? "✓" : i + 1}
                           </div>
-                          <p className={`mt-1.5 text-[10px] leading-tight ${current ? "font-bold text-primary" : done ? "text-green-600" : "text-muted-foreground"}`}>
+                          <p className={`mt-1.5 text-[10px] leading-tight ${current ? "font-bold text-primary" : done ? "text-foreground" : "text-muted-foreground"}`}>
                             {s}
                           </p>
                         </div>
@@ -612,7 +612,7 @@ export default function ApplicationView() {
                       {
                         label: "Board Fee Status",
                         value: app.board_fee_status === "paid"
-                          ? <span className="font-semibold text-green-600">Paid{app.board_fee_paid_at ? ` · ${formatFeeDate(app.board_fee_paid_at)}` : ""}</span>
+                          ? <span className="font-semibold text-foreground">Paid{app.board_fee_paid_at ? ` · ${formatFeeDate(app.board_fee_paid_at)}` : ""}</span>
                           : app.board_fee_status === "pending"
                             ? <span className="font-semibold text-amber-600">To be deposited with the board</span>
                             : "—",
