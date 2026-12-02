@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Search, ChevronRight, ChevronLeft, Loader2, AlertCircle, User, BookOpen, Download, Shield, XCircle, MapPin, Phone, GraduationCap, TrendingUp, Calendar, Send, Eye, Edit3, Save, Trash2, Info, X, Briefcase, FileText, FileDown, BadgeCheck, LayoutDashboard, ArrowRight } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -41,7 +41,7 @@ type View = "home" | "apply" | "track" | "success" | "eligibility";
 function StepStepper({ step, totalSteps }: { step: number; totalSteps: number }) {
   const stepLabels = ["Student", "Academic", "Review"].slice(0, totalSteps);
   return (
-    <div className="mb-3 rounded-xl border border-border/70 bg-card px-3 py-2.5 shadow-sm">
+    <div className="mb-3 rounded-xl border-[1.5px] border-foreground bg-card px-3 py-2.5 shadow-[2px_3px_0_hsl(var(--foreground))]">
       <ol className="flex items-center" aria-label="Application progress">
         {stepLabels.map((label, i) => {
           const n = i + 1;
@@ -53,10 +53,10 @@ function StepStepper({ step, totalSteps }: { step: number; totalSteps: number })
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors ${
                     isDone
-                      ? "bg-gold text-[#0B2E19]"
+                      ? "border border-foreground bg-gold text-gold-ink"
                       : isActive
-                      ? "bg-primary text-primary-foreground ring-2 ring-gold/50"
-                      : "bg-muted text-muted-foreground"
+                      ? "bg-foreground text-background"
+                      : "border border-foreground/30 bg-muted text-muted-foreground"
                   }`}
                 >
                   {isDone ? "✓" : n}
@@ -64,7 +64,7 @@ function StepStepper({ step, totalSteps }: { step: number; totalSteps: number })
                 <span className={`whitespace-nowrap text-[11.5px] ${isActive ? "font-bold text-foreground" : "font-medium text-muted-foreground"}`}>{label}</span>
               </span>
               {i < stepLabels.length - 1 && (
-                <span className={`mx-2 h-px flex-1 ${isDone ? "bg-gold" : "bg-border"}`} aria-hidden />
+                <span className={`mx-2 h-px flex-1 ${isDone ? "bg-foreground/70" : "bg-border"}`} aria-hidden />
               )}
             </li>
           );
@@ -77,12 +77,12 @@ function StepStepper({ step, totalSteps }: { step: number; totalSteps: number })
 /** Slim card header used by every step: serif title + light subtitle + "n / 3" pill. */
 function StepHeader({ title, sub, step }: { title: string; sub: string; step: number }) {
   return (
-    <div className="-mx-4 -mt-4 mb-1 flex items-center justify-between gap-3 border-b border-border/60 bg-gradient-to-r from-gold/10 via-muted/30 to-transparent px-4 py-2.5">
+    <div className="-mx-4 -mt-4 mb-1 flex items-center justify-between gap-3 border-b-[1.5px] border-foreground bg-secondary/60 px-4 py-2.5">
       <div className="min-w-0">
         <h2 className="text-[14.5px] font-bold leading-tight text-foreground" style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}>{title}</h2>
         <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</p>
       </div>
-      <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-gold-strong">{step} / 3</span>
+      <span className="shrink-0 rounded-none border-[1.5px] border-foreground bg-white px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-[#232323]">{step} / 3</span>
     </div>
   );
 }
@@ -96,7 +96,7 @@ function FieldTooltip({ text }: { text: string }) {
         type="button"
         onClick={() => setOpen(!open)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="w-3.5 h-3.5 rounded-full bg-muted/70 text-muted-foreground flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-colors"
+        className="w-3.5 h-3.5 rounded-none border border-foreground/40 bg-white text-[#232323] flex items-center justify-center hover:bg-secondary transition-colors"
       >
         <Info className="w-2 h-2" />
       </button>
@@ -797,7 +797,7 @@ const Admission = () => {
         {view === "apply" && (
           <div className="container mx-auto px-4 pt-4 max-w-lg">
             <button onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-2 hover:text-foreground">
+              className="mb-2 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
               <ChevronLeft className="w-3.5 h-3.5" /> Back
             </button>
 
@@ -814,7 +814,7 @@ const Admission = () => {
                 <Save className="w-4 h-4 text-blue-500 shrink-0" />
                 <span className="text-blue-700 dark:text-blue-300 flex-1">You have a saved draft from a previous session.</span>
                 <button onClick={() => { clearDraft(); setForm(defaultForm); setHasDraft(false); }}
-                  className="text-red-600 hover:underline shrink-0 flex items-center gap-1">
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025] shadow-[0_2px_0_hsl(var(--foreground))]">
                   <Trash2 className="w-3 h-3" /> Discard
                 </button>
               </div>
@@ -1163,13 +1163,13 @@ const Admission = () => {
                             type="button"
                             onClick={() => !downloading && generateFilledForm()}
                             disabled={!!downloading}
-                            className="w-full flex items-center gap-3 p-3 border border-primary border-dashed bg-transparent hover:bg-primary/10 transition-all text-left disabled:opacity-60"
+                            className="w-full flex items-center gap-3 p-3 border-[1.5px] border-foreground border-dashed bg-white hover:bg-secondary transition-all text-left disabled:opacity-60"
                           >
-                            <div className="w-9 h-9 rounded-lg border border-primary bg-transparent flex items-center justify-center shrink-0">
-                              {downloading === "filled_form" ? <Loader2 className="w-4 h-4 text-primary animate-spin" /> : <Download className="w-5 h-5 text-primary" />}
+                            <div className="w-9 h-9 rounded-none border-[1.5px] border-foreground bg-secondary flex items-center justify-center shrink-0">
+                              {downloading === "filled_form" ? <Loader2 className="w-4 h-4 text-foreground animate-spin" /> : <Download className="w-5 h-5 text-foreground" />}
                             </div>
                             <div>
-                              <p className="font-semibold text-xs text-primary">Download Admission Form (Printable)</p>
+                              <p className="font-bold text-xs text-foreground">Download Admission Form (Printable)</p>
                               <p className="text-[10px] text-muted-foreground">Pre-filled with the details you entered</p>
                             </div>
                           </button>
@@ -1204,7 +1204,7 @@ const Admission = () => {
                                 className={`h-9 w-16 text-center text-base font-bold rounded-lg ${captchaError ? "border-red-400" : ""}`}
                               />
                               <button type="button" onClick={newCaptcha}
-                                className="text-xs text-muted-foreground underline hover:text-primary shrink-0">
+                                className="inline-flex h-8 shrink-0 items-center rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))]">
                                 New
                               </button>
                             </div>
@@ -1250,7 +1250,7 @@ const Admission = () => {
                   <div className="mt-2 text-center">
                     <button
                       onClick={() => { saveDraft(form); setHasDraft(true); toast.success("Draft saved! You can continue later."); }}
-                      className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1.5 mx-auto"
+                      className="mx-auto inline-flex h-8 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-4 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
                     >
                       <Save className="w-3.5 h-3.5" /> Save as Draft
                     </button>
@@ -1379,11 +1379,11 @@ const Admission = () => {
         {view === "track" && (
           <div className="container mx-auto px-4 pt-6 max-w-lg pb-8">
             <button onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground mb-6 hover:text-foreground">
+              className="mb-6 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
               <ChevronLeft className="w-4 h-4" /> Back
             </button>
             <div className="text-center mb-6">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/40 bg-gold/10 text-gold-strong">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-none border-[1.5px] border-foreground bg-secondary text-foreground">
                 <Search className="w-[19px] h-[19px]" strokeWidth={1.4} />
               </div>
               <h2 className="text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>Track Application</h2>
@@ -1393,7 +1393,7 @@ const Admission = () => {
             </div>
 
             {/* GHSS pill search: icon + input + primary pill Track button */}
-            <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card pl-4 pr-1.5 shadow-sm transition-colors focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-gold/20">
+            <div className="flex items-center gap-2 rounded-none border-[1.5px] border-foreground bg-card pl-4 pr-1.5 transition-colors focus-within:ring-2 focus-within:ring-gold/30">
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input
                 value={trackQuery}
@@ -1406,7 +1406,7 @@ const Admission = () => {
                 type="button"
                 onClick={() => setDoTrack(true)}
                 disabled={trackQuery.length < 5 || trackLoading}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
               >
                 {trackLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                 Track
