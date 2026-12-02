@@ -89,9 +89,9 @@ function StatTile({ icon: Icon, label, value }: {
   icon: typeof CalendarDays; label: string; value: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-card px-2 py-3 text-center shadow-card">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-gold" />
-      <Icon className="mx-auto h-4 w-4 text-primary" />
+    <div className="relative overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card px-2 py-3 text-center shadow-[2px_3px_0_hsl(var(--foreground))]">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-foreground" />
+      <Icon className="mx-auto h-4 w-4 text-foreground" />
       <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       <p className="mt-0.5 break-words text-[15px] font-bold leading-tight text-foreground sm:text-lg" style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}>{value}</p>
     </div>
@@ -99,19 +99,19 @@ function StatTile({ icon: Icon, label, value }: {
 }
 
 const helpRowCls =
-  "group flex h-12 touch-manipulation items-center gap-3 rounded-full border border-gold/40 bg-card pl-1.5 pr-4 shadow-sm transition-colors hover:bg-gold/5 active:bg-gold/10";
+  "group flex h-12 touch-manipulation items-center gap-3 rounded-none border-[1.5px] border-foreground bg-white pl-1.5 pr-4 shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none";
 
 function HelpRowInner({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
   return (
     <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/85 text-gold">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-foreground/30 bg-secondary text-foreground">
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</span>
         <span className="block truncate text-[13px] font-bold text-foreground">{value}</span>
       </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-gold-strong" />
+      <ArrowRight className="h-4 w-4 shrink-0 text-foreground" />
     </>
   );
 }
@@ -127,9 +127,9 @@ function LockedPanel({ id, kicker, title, text, onLocked }: {
         type="button"
         onClick={onLocked}
         aria-disabled="true"
-        className="mx-auto flex w-full max-w-lg touch-manipulation flex-col items-center gap-2 rounded-2xl border border-gold/30 bg-card px-5 py-8 text-center opacity-80 shadow-card"
+        className="mx-auto flex w-full max-w-lg touch-manipulation flex-col items-center gap-2 rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-8 text-center opacity-80 shadow-[2px_3px_0_hsl(var(--foreground))]"
       >
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <span className="flex h-12 w-12 items-center justify-center rounded-none border border-foreground/30 bg-secondary text-foreground">
           <Lock className="h-5 w-5" />
         </span>
         <span className="text-[14px] font-bold text-foreground">Locked</span>
@@ -191,22 +191,20 @@ function AdmissionHome({
   return (
     <div>
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-gold/30 bg-gradient-to-br from-[hsl(42_65%_95%)] via-[hsl(100_22%_95%)] to-[hsl(152_30%_93%)] px-4 pb-8 pt-9 dark:from-card dark:via-card dark:to-background sm:pb-10 sm:pt-12">
+      <section className="relative overflow-hidden border-b-[1.5px] border-foreground bg-gradient-to-b from-secondary/70 to-background px-4 pb-8 pt-9 sm:pb-10 sm:pt-12">
         {/* soft blobs */}
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold/20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
 
         <div className="relative mx-auto max-w-3xl text-center">
           <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-none border-[1.5px] px-3 py-1 text-[11px] font-bold ${
                 isOpen
-                  ? "border-green-300/70 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300"
+                  ? "border-foreground bg-white text-[#232323]"
                   : "border-red-300/70 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
               }`}
             >
-              <span className={`h-2 w-2 rounded-full ${isOpen ? "animate-pulse bg-green-500" : "bg-red-500"}`} />
+              <span className={`h-2 w-2 rounded-full ${isOpen ? "animate-pulse bg-gold" : "bg-red-500"}`} />
               {isOpen ? "Admissions Open" : "Admissions Closed"}
             </span>
           </div>
@@ -216,18 +214,18 @@ function AdmissionHome({
             style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}
           >
             High School{" "}
-            <em className="bg-gradient-to-r from-gold-strong via-gold to-gold-strong bg-clip-text pr-1 italic text-transparent">
+            <em className="pr-1 italic text-gold">
               Admissions
             </em>
           </h1>
 
           {/* ornament */}
           <div aria-hidden className="mx-auto my-3 flex max-w-[11rem] items-center gap-2">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
-            <i className="h-1.5 w-1.5 rotate-45 bg-gold" />
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-foreground/50" />
+            <i className="h-1.5 w-1.5 rotate-45 bg-foreground" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-foreground/50" />
           </div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary dark:text-gold">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
             GHS Babi Khel, District Mohmand
           </p>
 
@@ -239,12 +237,12 @@ function AdmissionHome({
           </div>
 
           {/* actions */}
-          <div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-2.5">
+          <div className="mx-auto mt-5 flex max-w-md flex-wrap items-center justify-center gap-3">
             {hasSession ? (
               <button
                 type="button"
                 onClick={() => navigate("/admission/portal")}
-                className="inline-flex h-10 touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-[12px] font-semibold text-primary-foreground shadow-sm transition-opacity active:opacity-80"
+                className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12px] font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none"
               >
                 <LayoutDashboard className="h-4 w-4 shrink-0" />
                 <span>My Application</span>
@@ -254,10 +252,10 @@ function AdmissionHome({
                 type="button"
                 onClick={guard(() => onApply())}
                 aria-disabled={!isOpen}
-                className={`inline-flex h-10 touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-semibold transition-opacity active:opacity-80 ${
+                className={`inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] px-5 text-[12px] font-bold transition-all ${
                   isOpen
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "cursor-not-allowed bg-muted text-muted-foreground"
+                    ? "border-foreground bg-gold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-none"
+                    : "cursor-not-allowed border-foreground/30 bg-muted text-muted-foreground"
                 }`}
               >
                 {isOpen ? <GraduationCap className="h-4 w-4 shrink-0" /> : <Lock className="h-3.5 w-3.5 shrink-0" />}
@@ -268,7 +266,7 @@ function AdmissionHome({
             <button
               type="button"
               onClick={onTrack}
-              className="inline-flex h-10 touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-gold/60 bg-card px-3 text-[12px] font-semibold text-primary transition-colors hover:bg-gold/10 active:bg-gold/15"
+              className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-white px-5 text-[12px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span>Track Application</span>
@@ -299,9 +297,9 @@ function AdmissionHome({
         {/* ── HOW TO APPLY ───────────────────────────────────────────────── */}
         <section className="mt-10" style={lazySection}>
           <SectionTitle kicker="Process">How to Apply</SectionTitle>
-          <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-gold" />
-            <ol className="relative ml-8 space-y-3 border-l-2 border-gold/30 py-5 pl-6 pr-4 sm:ml-10">
+          <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card shadow-[2px_3px_0_hsl(var(--foreground))]">
+            <div aria-hidden className="h-1 bg-foreground" />
+            <ol className="relative ml-8 space-y-3 border-l-2 border-foreground/30 py-5 pl-6 pr-4 sm:ml-10">
               {STEPS.map((s, i) => {
                 const isLast = i === STEPS.length - 1;
                 return (
@@ -309,8 +307,8 @@ function AdmissionHome({
                     <span
                       className={`absolute -left-[2.55rem] top-1 flex h-[26px] w-[26px] items-center justify-center rounded-full border text-[11px] font-bold ${
                         isLast
-                          ? "border-primary bg-primary text-primary-foreground ring-4 ring-primary/10"
-                          : "border-gold bg-card text-primary"
+                          ? "border-foreground bg-gold text-gold-ink"
+                          : "border-foreground bg-card text-foreground"
                       }`}
                     >
                       {i + 1}
@@ -348,15 +346,15 @@ function AdmissionHome({
 
         {/* ── ELIGIBILITY — slim premium banner (checker loaded on demand) ── */}
         <section className="mt-12" style={lazySection}>
-          <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-card shadow-card">
-            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-gold via-gold-strong to-gold" />
+          <div className="relative overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card shadow-[2px_3px_0_hsl(var(--foreground))]">
+            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-foreground" />
             <button
               type="button"
               onClick={() => setShowElig((v) => !v)}
               aria-expanded={showElig}
               className="flex w-full touch-manipulation items-center gap-3 py-3 pl-5 pr-3 text-left active:bg-muted/40"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/85 text-gold ring-2 ring-gold/30">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none border-[1.5px] border-foreground bg-secondary text-foreground">
                 <BadgeCheck className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -365,7 +363,7 @@ function AdmissionHome({
                 </span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">Quick class &amp; age check · under a minute</span>
               </span>
-              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-gold/50 bg-gold/10 pl-3 pr-2 text-[11px] font-bold text-primary">
+              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white pl-3 pr-2 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))]">
                 {showElig ? "Close" : "Start"}
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${showElig ? "rotate-180" : ""}`} />
               </span>
@@ -382,11 +380,11 @@ function AdmissionHome({
 
         {/* ── IMPORTANT INSTRUCTIONS ─────────────────────────────────────── */}
         <section className="mt-12" style={lazySection}>
-          <div className="overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-gold" />
+          <div className="overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card shadow-[2px_3px_0_hsl(var(--foreground))]">
+            <div aria-hidden className="h-1 bg-foreground" />
             <div className="p-4 sm:p-5">
               <div className="mb-4 text-center">
-                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold-strong ring-2 ring-gold/25">
+                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-none border-[1.5px] border-foreground bg-secondary text-foreground">
                   <ListChecks className="h-5 w-5" />
                 </span>
                 <h2 className="text-lg font-bold text-foreground sm:text-xl" style={{ fontFamily: "var(--font-display)" }}>Important Instructions</h2>
@@ -406,7 +404,7 @@ function AdmissionHome({
                     >
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                          danger ? "bg-red-500 text-white" : "bg-primary/10 text-primary"
+                          danger ? "bg-red-500 text-white" : "border border-foreground/30 bg-secondary text-foreground"
                         }`}
                       >
                         {i + 1}
@@ -424,24 +422,24 @@ function AdmissionHome({
         <section className="mt-12" style={lazySection}>
           <SectionTitle kicker="Resources" hint="Printable forms and guides">Downloads</SectionTitle>
 
-          <div className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-gold" />
+          <div className="mx-auto max-w-lg overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-card shadow-[2px_3px_0_hsl(var(--foreground))]">
+            <div aria-hidden className="h-[3px] bg-foreground" />
             <ul className="divide-y divide-border/60">
               <li>
                 <button
                   type="button"
                   disabled={!!downloading}
                   onClick={onDownloadBlank}
-                  className="flex w-full touch-manipulation items-center gap-2.5 bg-gold/5 px-3 py-2.5 text-left active:bg-gold/10 disabled:opacity-60"
+                  className="flex w-full touch-manipulation items-center gap-2.5 bg-secondary/60 px-3 py-2.5 text-left active:bg-secondary disabled:opacity-60"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gold/50 bg-card text-primary">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border-[1.5px] border-foreground bg-white text-foreground">
                     {downloading === "empty_form" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block text-[13px] font-semibold text-foreground">Admission Form</span>
                     <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">Blank form — print, fill by hand and submit at the office</span>
                   </span>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/40 text-primary">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none border border-foreground/40 text-foreground">
                     <FileDown className="h-3.5 w-3.5" />
                   </span>
                 </button>
@@ -454,29 +452,31 @@ function AdmissionHome({
                     onClick={() => onDownloadItem(d.key)}
                     className="flex w-full touch-manipulation items-center gap-2.5 px-3 py-2.5 text-left active:bg-muted/50 disabled:opacity-60"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/30 text-primary">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-foreground/30 bg-secondary text-foreground">
                       {downloading === d.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <d.icon className="h-4 w-4" />}
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block text-[13px] font-semibold text-foreground">{d.title}</span>
                       <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{d.desc}</span>
                     </span>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground">
-                      <FileDown className={`h-3.5 w-3.5 ${hasLibFile(d.key) ? "text-green-600" : ""}`} />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none border border-foreground/30 text-muted-foreground">
+                      <FileDown className={`h-3.5 w-3.5 ${hasLibFile(d.key) ? "text-foreground" : ""}`} />
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
             <div className="border-t border-border/60 bg-muted/20 p-2.5">
-              <button
-                type="button"
-                disabled={!!downloading}
-                onClick={onDownloadAll}
-                className="inline-flex h-8 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full border border-gold/60 bg-card px-4 text-[12px] font-semibold text-primary active:bg-gold/15 disabled:opacity-50"
-              >
-                <FileDown className="h-3.5 w-3.5" /> Download all
-              </button>
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  disabled={!!downloading}
+                  onClick={onDownloadAll}
+                  className="inline-flex h-8 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-6 text-[12px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+                >
+                  <FileDown className="h-3.5 w-3.5" /> Download all
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -500,7 +500,7 @@ function AdmissionHome({
           </div>
           <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
             Need more help? Visit the school office during working hours or{" "}
-            <Link to="/contact" className="font-semibold text-primary underline-offset-2 hover:underline">contact us</Link>.
+            <Link to="/contact" className="font-semibold text-foreground underline underline-offset-2">contact us</Link>.
           </p>
         </section>
 
