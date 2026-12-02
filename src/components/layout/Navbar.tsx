@@ -5,7 +5,7 @@ import {
   Menu, X, GraduationCap, LogIn, UserPlus, ArrowRight,
   LayoutDashboard, LogOut, Shield, Search, ChevronDown, ChevronRight,
   Home, Landmark, Mail, Megaphone,
-  Trophy, Medal, BookOpen, ClipboardList, HelpCircle, Users,
+  Trophy, Medal, BookOpen, ClipboardList, HelpCircle,
   Hash, Timer, Command as CommandIcon,
   FileSignature, type LucideIcon,
 } from "lucide-react";
@@ -123,7 +123,7 @@ const NAV_SECTIONS: NavSection[] = [
     tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80",
     links: [
       { to: "/duties",         label: "Exam Duties",    icon: ClipboardList, desc: "BISE Peshawar supervisory draw", tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80" },
-      { to: "/teachers",       label: "Our Staff",      icon: Users,    desc: "Meet our teachers & faculty",         tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
+      { to: "/admission",      label: "Admission",      icon: FileSignature, desc: "Apply online for admission",     tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
     ],
   },
 ];
