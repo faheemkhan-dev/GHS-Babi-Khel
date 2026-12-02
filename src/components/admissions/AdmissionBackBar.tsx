@@ -18,7 +18,7 @@ export default function AdmissionBackBar({
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="inline-flex h-8 items-center gap-1 rounded-full border border-border/70 bg-card px-3 text-xs font-semibold text-muted-foreground shadow-sm transition-colors hover:border-primary/40 hover:text-foreground"
+      className="inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
     >
       <ChevronLeft className="h-3.5 w-3.5" />
       {label}
