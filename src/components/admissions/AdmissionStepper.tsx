@@ -22,10 +22,10 @@ const STATUS_BADGES: Record<string, { label: string; tone: string }> = {
   interview_scheduled: { label: "Interview Scheduled", tone: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-400" },
   interview_completed: { label: "Interview Done",      tone: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
   waitlisted:          { label: "Waitlisted",          tone: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
-  approved:            { label: "Eligible",            tone: "bg-green-600/15 text-green-700 dark:text-green-400" },
+  approved:            { label: "Eligible",            tone: "border border-foreground/40 bg-secondary text-foreground" },
   merit_listed:        { label: "Merit Listed",        tone: "bg-primary/10 text-primary" },
-  admitted:            { label: "Admitted",            tone: "bg-green-600 text-white" },
-  admit_card_issued:   { label: "Admit Card Issued",   tone: "bg-green-600 text-white" },
+  admitted:            { label: "Admitted",            tone: "bg-foreground text-background" },
+  admit_card_issued:   { label: "Admit Card Issued",   tone: "bg-foreground text-background" },
   rejected:            { label: "Rejected",            tone: "bg-red-500/10 text-red-600 dark:text-red-400" },
 };
 
@@ -176,24 +176,24 @@ export default function AdmissionStepper({
             {i > 0 && (
               <span
                 aria-hidden
-                className={`absolute top-[13px] right-1/2 h-[2px] w-full ${done || active ? "bg-gold/80" : "bg-border"}`}
+                className={`absolute top-[13px] right-1/2 h-[2px] w-full ${done || active ? "bg-foreground/70" : "bg-border"}`}
               />
             )}
             {/* dot */}
             <span
               className={`relative z-10 flex h-[26px] w-[26px] items-center justify-center rounded-full border text-[10px] font-bold transition-colors ${
                 done
-                  ? "border-gold bg-gold text-white"
+                  ? "border-foreground bg-gold text-gold-ink"
                   : active
-                    ? "border-gold bg-card text-primary ring-4 ring-gold/15"
-                    : "border-border bg-card text-muted-foreground"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-foreground/30 bg-card text-muted-foreground"
               }`}
             >
               {done ? <Check className="h-3.5 w-3.5" /> : idx}
             </span>
             <span
               className={`mt-1.5 text-center text-[10px] font-semibold leading-tight ${
-                done ? "text-primary" : active ? "text-foreground" : "text-muted-foreground"
+                done ? "text-foreground" : active ? "text-foreground" : "text-muted-foreground"
               }`}
             >
               {label}
