@@ -127,13 +127,19 @@ export interface CalendarContext {
   className: string;
   examLabel: string;
   siteUrl: string;
+  /** Optional single location override (e.g. the BISE Peshawar exam centre
+   *  on a board slip) — wins over the per-paper hall. */
+  location?: string;
 }
 
 const detailsFor = (p: CalendarPaper, c: CalendarContext) =>
   `${c.examLabel} — Class ${c.className}\nStudent: ${c.studentName}\nExam Roll No: ${c.rollNo}\n` +
   `Bring your Roll No. Slip and reach the exam centre 30 minutes early.\n${c.siteUrl}/roll-no-slip`;
 
-const locationFor = (p: CalendarPaper) => (p.hall ? `${p.hall} — GHS Babi Khel, Mohmand` : "GHS Babi Khel, Mohmand");
+const locationFor = (p: CalendarPaper, c: CalendarContext) =>
+  c.location
+    ? c.location
+    : (p.hall ? `${p.hall} — GHS Babi Khel, Mohmand` : "GHS Babi Khel, Mohmand");
 
 export function buildIcs(papers: CalendarPaper[], reminderIds: string[], c: CalendarContext): string {
   const stamp = utc(new Date());
@@ -153,7 +159,7 @@ export function buildIcs(papers: CalendarPaper[], reminderIds: string[], c: Cale
     L.push(
       `SUMMARY:${esc(`${p.subject} Paper — Class ${c.className}`)}`,
       `DESCRIPTION:${esc(detailsFor(p, c))}`,
-      `LOCATION:${esc(locationFor(p))}`,
+      `LOCATION:${esc(locationFor(p, c))}`,
       "CATEGORIES:Exam", "TRANSP:OPAQUE",
     );
     for (const a of alarms) {
@@ -174,7 +180,7 @@ export function googleCalendarUrl(p: CalendarPaper, c: CalendarContext): string 
     text: `${p.subject} Paper — Class ${c.className}`,
     dates,
     details: detailsFor(p, c),
-    location: locationFor(p),
+    location: locationFor(p, c),
   });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }

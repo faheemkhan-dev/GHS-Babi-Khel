@@ -27,10 +27,13 @@ export interface AddToCalendarSheetProps {
   entries: ExamScheduleEntry[];
   student: { name: string; rollNo: string; className: string };
   examLabel: string;
+  /** Optional location override (e.g. the BISE Peshawar exam centre on a
+   *  board slip) — used as the event location instead of the school. */
+  location?: string;
   onClose: () => void;
 }
 
-export default function AddToCalendarSheet({ entries, student, examLabel, onClose }: AddToCalendarSheetProps) {
+export default function AddToCalendarSheet({ entries, student, examLabel, location, onClose }: AddToCalendarSheetProps) {
   const all = useMemo(() => buildPapers(entries), [entries]);
   const papers = useMemo(() => upcomingPapers(all), [all]);
   const hiddenPast = all.length - papers.length;
@@ -43,7 +46,8 @@ export default function AddToCalendarSheet({ entries, student, examLabel, onClos
   const ctx: CalendarContext = useMemo(() => ({
     studentName: student.name, rollNo: student.rollNo, className: student.className,
     examLabel, siteUrl: typeof window !== "undefined" ? window.location.origin : "",
-  }), [student, examLabel]);
+    location,
+  }), [student, examLabel, location]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;

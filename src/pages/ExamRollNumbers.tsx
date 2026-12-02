@@ -24,7 +24,16 @@
  *        1:1 identical to the office copy. Plus a small Share button.
  *
  *   3. EMPTY  (nothing published / scheduled)
- *        Friendly empty state.
+ *        BISE PESHAWAR FALLBACK — instead of an empty page, the page serves
+ *        the BISE Peshawar HSSC roll-no-slip finder (portal.bisep.edu.pk/
+ *        rno_online_hssc, fetched live through /api/bisep-proxy — the same
+ *        serverless function the BISE results search uses). Our students
+ *        now in Intermediate find their board slip: student particulars,
+ *        exam centre, paper schedule and practicals, with the same
+ *        Download / Share / Add-to-Calendar actions. School slips take over
+ *        automatically the moment admin publishes one; until then this is
+ *        the page's main content, and once school slips exist the BISE
+ *        finder stays available below them (collapsed panel).
  *
  * LEGACY SELF-HEAL: sessions stuck by the old bug (is_published=false with
  * an already-expired publish_at) are treated as LIVE here and healed in the
@@ -54,6 +63,11 @@ import {
 } from "@/hooks/useExamSeating";
 import { SLIP_INSTRUCTIONS, type ExamSession, type RollEntry } from "@/lib/rollSlipTypes";
 import { hasUpcomingPapers } from "@/lib/examCalendar";
+// BISE Peshawar HSSC roll no. slips — the fallback for students now in
+// Intermediate. Lazy like the other rollslip extras: it becomes its own
+// chunk, so the school slip page costs nothing extra until the section
+// actually renders (empty-state fallback) or a student expands it.
+const BisepSlipSection = lazy(() => import("@/components/rollslip/BisepSlipSection"));
 const AddToCalendarSheet = lazy(() => import("@/components/rollslip/AddToCalendarSheet"));
 
 /* ── QR data-URL cache (module scope — survives finder resets) ──────────────
@@ -386,11 +400,15 @@ const ExamRollNumbers = () => {
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10 w-36 rounded-xl" />)}
             </div>
           ) : visible.length === 0 ? (
-            <div className="text-center py-20">
-              <Hash className="w-14 h-14 text-muted-foreground/30 mx-auto mb-4" />
-              <h3 className="font-heading font-semibold text-foreground text-lg">No Roll No. Slips Yet</h3>
-              <p className="text-muted-foreground text-sm mt-1">Exam roll number slips will appear here once published by admin</p>
-            </div>
+            /* ═══ NO SCHOOL SLIPS → BISE PESHAWAR FALLBACK ═══
+               The school's slips stay the primary content the moment any
+               session is published or scheduled; until then this page serves
+               the BISE Peshawar HSSC slip finder (for our students now in
+               Intermediate) so the page is never empty. School slips take
+               over automatically the moment admin publishes them. */
+            <Suspense fallback={<div className="mx-auto max-w-md space-y-2.5">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>}>
+              <BisepSlipSection variant="primary" />
+            </Suspense>
           ) : (
             <>
               {/* Session switcher (only when more than one) */}
@@ -430,6 +448,13 @@ const ExamRollNumbers = () => {
                   schedule={allExamSchedule}
                 />
               ))}
+
+              {/* BISE Peshawar — always connected below the school slips,
+                  collapsed until a student opens it (nothing loads until
+                  then), for our students now in Intermediate (HSSC). */}
+              <Suspense fallback={null}>
+                <BisepSlipSection variant="secondary" />
+              </Suspense>
             </>
           )}
         </div>

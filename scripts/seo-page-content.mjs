@@ -293,14 +293,19 @@ const PAGES = {
   },
 
   "/roll-no-slip": {
-    title: "Roll No. Slip — Exam Admit Card Finder | GHS Babi Khel",
+    title: "Roll No. Slip — School & BISE Peshawar HSSC Admit Card | GHS Babi Khel",
     description:
-      "Exam roll number slips of GHS Babi Khel — students pick their class and type their full name to view, download (PDF with QR code) or share their own slip, with the exam date sheet and exam-day instructions.",
+      "Exam roll number slips — GHS Babi Khel school slips (classes 6–10) plus BISE Peshawar HSSC (Intermediate) roll no slips live from the board: view, download (PDF) or share your slip with the exam date sheet, centre, practicals and exam-day instructions.",
     h1: "Roll No. Slip",
     blocks: [
       {
         p: [
-          "Exam roll number slips are released on this page by the school administration. While a release is scheduled, a live countdown shows exactly when the slips appear, and the page flips automatically the moment the countdown reaches zero. Once live, a student picks their class (6 to 10) and types their full name — only their own slip appears, keeping every other student's slip private. Each slip is an exact replica of the office copy: the school header, the student's information with exam roll number and QR code, the class's exam date sheet and the nine exam-day instructions, and it can be downloaded as a PDF identical to the printed version or shared. Students must bring the slip to every paper — no slip, no entry to the examination hall.",
+          "Exam roll number slips are released on this page by the school administration. While a release is scheduled, a live countdown shows exactly when the slips appear, and the page flips automatically the moment the countdown reaches zero. Once live, a student picks their class (6 to 10) and types their full name — only their own slip appears, keeping every other student's slip private. Each slip is an exact replica of the office copy: the school header, the student's information with exam roll number and QR code, the class's exam date sheet and the exam-day instructions, and it can be downloaded as a PDF identical to the printed version or shared. Students must bring the slip to every paper — no slip, no entry to the examination hall.",
+        ],
+      },
+      {
+        p: [
+          "This page is also connected to BISE Peshawar's official roll number slip portal for the school's students who are now in Intermediate (HSSC). A student finds their board roll no slip by entering their previous (1st-year or old) roll number, or their complete name together with their complete father name. The lookup runs live against BISE Peshawar's portal and shows the student's own slip: name, father name, roll number, registration number, group, exam centre, the paper-by-paper date sheet with days and times, the practical schedule with lab and shift, and the board's instructions. The slip can be downloaded as a PDF, shared as a card, or added straight to the phone's calendar with reminders — and while the school has no slips published, this board lookup is the page's main content, so former students always have a reason to come here.",
         ],
       },
     ],

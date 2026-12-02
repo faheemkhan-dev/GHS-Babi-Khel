@@ -441,9 +441,9 @@ const ROUTE_SEO_META: Record<string, { title: string; description: string }> = {
       "Official merit list of GHS Babi Khel — top position holders of each class and school-wide exam rankings with marks, percentages, grades and pass statistics, published by the school office.",
   },
   "/roll-no-slip": {
-    title: "Roll No. Slip — Exam Admit Card Finder | GHS Babi Khel",
+    title: "Roll No. Slip — School & BISE Peshawar HSSC Admit Card | GHS Babi Khel",
     description:
-      "Exam roll number slips of GHS Babi Khel — students pick their class and type their full name to view, download (PDF with QR code) or share their own slip, with the exam date sheet and exam-day instructions.",
+      "Exam roll number slips — GHS Babi Khel school slips (classes 6–10) plus BISE Peshawar HSSC (Intermediate) roll no slips live from the board: view, download (PDF) or share your slip with the exam date sheet, centre, practicals and exam-day instructions.",
   },
   "/duties": {
     title: "Exam Duties — BISE Peshawar Supervisory Draw | GHS Babi Khel",

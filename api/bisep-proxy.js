@@ -54,6 +54,22 @@
 //   ?mode=current   → current exam announcement
 //   ?roll=<number>  → one student's marksheet after results are announced
 //
+// v8 (Dec 2, 2026) — ROLL NO SLIPS (portal.bisep.edu.pk/rno_online_hssc):
+//   ?slip=search&pr=<previous roll no>        → HSSC slip search by previous
+//                                               (1st-year / old) roll no
+//   ?slip=search&name=<NAME>&fname=<FNAME>    → HSSC slip search by full name
+//                                               + father name
+//   ?slip=get&id=<roll>&key=<seckey>&code=<examcode>
+//                                             → the parsed slip (student info,
+//                                               centre, papers, practicals)
+//   See the "ROLL NO SLIP PORTAL" section below for the transport story:
+//   the search is a plain GET (works over Node h2 like everything else),
+//   but PrintRollNo.php only reads $_POST, and Cloudflare scores POSTs by
+//   TLS fingerprint — Node's ClientHello is challenged while curl's passes
+//   (verified live Dec 2, 2026). The POST therefore rides curl (argv-array
+//   spawn, strictly validated inputs) with the Node transports as backup
+//   and an honest portal-fallback URL for the UI when everything is blocked.
+//
 // WHY v6 (Oct 24, 2026 — REAL rate-limit analysis, not a guess):
 // Direct probing of cloud.bisep.edu.pk confirms the board has NO application-
 // layer rate limit. The PHP script on /ShowResult.php:
@@ -106,6 +122,7 @@ import http2 from "node:http2";
 import https from "node:https";
 import { readFileSync } from "node:fs";
 import { gunzipSync, inflateSync, brotliDecompressSync } from "node:zlib";
+import { spawn } from "node:child_process";
 // Cross-site embedding guard (2026-12): stops third-party websites from
 // using this relay as their own free BISE Peshawar scraper — their pages'
 // JS gets 403 with no CORS headers. Googlebot/AI crawlers/HTTP libraries
@@ -1538,6 +1555,569 @@ function buildMarksheet(roll, r) {
   };
 }
 
+// ─────────────────────── ROLL NO SLIP PORTAL (v8, Dec 2, 2026) ───────────────
+//
+// BISE Peshawar's HSSC roll-no-slip portal lives on a DIFFERENT subdomain
+// from the results system: https://portal.bisep.edu.pk/rno_online_hssc/.
+// Verified live (real requests, Dec 2 2026):
+//
+//   1. The search form is a plain GET on index.php — no session cookie, no
+//      token. Parameters (either one OR the other pair):
+//        ?PRollNo=<previous roll no>            (2nd-year / re-appear / old)
+//        ?Name=<NAME>&FName=<father name>      (both, complete, upper-case)
+//      GETs pass the same Node h2 Chrome fingerprint the results proxy
+//      already uses — the portal does NOT challenge document navigations.
+//
+//   2. Each result row carries a Print form:
+//        action="./PrintRollNo.php?mode=Print&module=OnlineRollNo&ID=<roll>
+//                &SecKey=<32-hex>"
+//        method=POST  body: RollNo=<roll>&ExamCode=<code>
+//      PrintRollNo.php reads ONLY $_POST — the same params as a GET return
+//      the generic 280 KB portal page with no slip, so the POST is required.
+//
+//   3. SecKey is DETERMINISTIC per roll no (the same key for a roll is
+//      served to every client and session — cross-verified h2 vs curl), so
+//      the search step can safely hand it to the slip step.
+//
+//   4. Cloudflare scores POSTs from datacenter IPs by TLS fingerprint:
+//      Node h1/h2/undici POSTs are challenged ("Just a moment…"), while
+//      curl POSTs (both http/1.1 and http/2) pass every time. The slip POST
+//      therefore rides a spawned curl binary (argv array — no shell, every
+//      input pre-validated to digits/hex) with the Node transports layered
+//      behind it for the day the WAF posture changes. When every transport
+//      fails the payload carries `fallback_url` so the UI can send the
+//      student to the portal itself (their real browser passes the
+//      challenge naturally).
+
+const PORTAL_BASE = "https://portal.bisep.edu.pk/rno_online_hssc/";
+const PORTAL_SEARCH_URL = PORTAL_BASE + "index.php";
+const PORTAL_PRINT_URL = PORTAL_BASE + "PrintRollNo.php";
+
+/** curl transport for the slip POST. Returns { status, text, err }.
+ *  SECURITY: every argument is a fixed literal or a pre-validated value —
+ *  the argv array goes to execvp directly, never through a shell. */
+function curlPost(url, body, timeoutMs) {
+  return new Promise((resolve) => {
+    const secs = Math.max(3, Math.ceil(timeoutMs / 1000));
+    const args = [
+      "-sS", "--compressed", "-L", "--max-redirs", "2",
+      "--max-time", String(secs),
+      "-w", "\n__CURL_STATUS__%{http_code}",
+      "-X", "POST",
+      "-H", "User-Agent: " + UA,
+      "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "-H", "Accept-Language: en-PK,en;q=0.9",
+      "-H", "Content-Type: application/x-www-form-urlencoded",
+      "-H", "Referer: " + PORTAL_SEARCH_URL,
+      "--data", body,
+      url,
+    ];
+    let child;
+    try {
+      child = spawn("curl", args, { stdio: ["ignore", "pipe", "pipe"] });
+    } catch {
+      resolve({ status: 0, text: "", err: "spawn failed" });
+      return;
+    }
+    let out = "";
+    let errText = "";
+    let settled = false;
+    const finish = (r) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(r);
+    };
+    const timer = setTimeout(() => {
+      try { child.kill("SIGKILL"); } catch {}
+      finish({ status: 0, text: "", err: "timeout" });
+    }, timeoutMs + 1500);
+    child.stdout.on("data", (c) => { out += c.toString("utf8"); });
+    child.stderr.on("data", (c) => { errText += c.toString("utf8"); });
+    child.on("error", (e) => {
+      // ENOENT (curl not present in this runtime) etc. — caller falls back.
+      finish({ status: 0, text: "", err: e.message });
+    });
+    child.on("close", (code) => {
+      // The -w marker ends the output: "\n__CURL_STATUS__200" → status 200.
+      const m = /__CURL_STATUS__(\d{3})\s*$/.exec(out);
+      if (!m) {
+        finish({ status: 0, text: "", err: "curl exited " + code + (errText ? ": " + errText.slice(0, 120) : "") });
+        return;
+      }
+      const status = parseInt(m[1], 10) || 0;
+      finish({ status, text: out.slice(0, out.length - m[0].length), err: null });
+    });
+  });
+}
+
+/** Node h2 transport for the slip POST (backup layer — Cloudflare currently
+ *  challenges this fingerprint on POST, but the posture is intermittent and
+ *  may flip back, so it always gets one attempt after curl). */
+function h2Post(url, body, timeoutMs, extraHeaders) {
+  return new Promise((resolve) => {
+    let u;
+    try { u = new URL(url); } catch { resolve({ status: 0, text: "", err: "bad url" }); return; }
+    if (u.protocol !== "https:") { resolve({ status: 0, text: "", err: "unsupported protocol" }); return; }
+    const client = http2.connect(u.origin, { settings: { enablePush: false } });
+    let settled = false;
+    const finish = (r) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { client.close(); } catch {}
+      resolve(r);
+    };
+    const timer = setTimeout(() => {
+      try { client.destroy(new Error("timeout")); } catch {}
+      finish({ status: 0, text: "", err: "timeout" });
+    }, Math.max(1000, timeoutMs));
+    client.on("error", (e) => finish({ status: 0, text: "", err: e.message }));
+    let req;
+    try {
+      req = client.request({
+        ":method": "POST",
+        ":path": u.pathname + u.search,
+        ...NAV_HEADERS,
+        "content-type": "application/x-www-form-urlencoded",
+        "content-length": String(Buffer.byteLength(body)),
+        // A real browser submits this form as a same-origin top-level POST.
+        "sec-fetch-site": "same-origin",
+        origin: u.origin,
+        referer: PORTAL_SEARCH_URL,
+        ...(extraHeaders || {}),
+      });
+    } catch (e) { finish({ status: 0, text: "", err: e.message }); return; }
+    req.on("response", (headers) => {
+      const status = headers[":status"] | 0;
+      const chunks = [];
+      req.on("data", (c) => chunks.push(c));
+      req.on("end", () => {
+        const raw = Buffer.concat(chunks);
+        const text = decodeBody(raw, headers["content-encoding"]).toString("utf8");
+        finish({ status, text, err: null, headers });
+      });
+      req.on("error", (e) => finish({ status: 0, text: "", err: e.message }));
+    });
+    req.on("error", (e) => finish({ status: 0, text: "", err: e.message }));
+    req.end(body);
+  });
+}
+
+/** curl → h2 POST chain for the slip document. Never uses relays (they
+ *  cannot forward the POST body) and never takes longer than `deadline`. */
+async function fetchSlipHtml(id, seckey, examCode, deadline) {
+  const url =
+    PORTAL_PRINT_URL +
+    "?mode=Print&module=OnlineRollNo&ID=" + encodeURIComponent(id) +
+    "&SecKey=" + encodeURIComponent(seckey);
+  const body =
+    "RollNo=" + encodeURIComponent(id) +
+    "&ExamCode=" + encodeURIComponent(examCode);
+
+  // 1) curl — the one transport verified to pass Cloudflare on POST.
+  const left1 = deadline - Date.now();
+  if (left1 > 2500) {
+    const r = await curlPost(url, body, Math.min(9000, left1 - 300));
+    if (r.status === 200 && r.text && !isChallenge(r.text))
+      return { status: 200, text: r.text, via: "curl" };
+    if (r.status !== 0 && r.text && !isChallenge(r.text))
+      return { status: r.status, text: r.text, via: "curl" };
+  }
+
+  // 2) Node h2 POST — currently challenged but kept as live insurance.
+  const left2 = deadline - Date.now();
+  if (!h2Disabled() && left2 > 2500) {
+    const r = await h2Post(url, body, Math.min(6000, left2 - 300));
+    if (r.status === 200 && r.text && !isChallenge(r.text))
+      return { status: 200, text: r.text, via: "h2" };
+    if (r.status !== 0 && r.status !== 403 && r.text && !isChallenge(r.text))
+      return { status: r.status, text: r.text, via: "h2" };
+  }
+
+  return { status: 0, text: "", via: "none" };
+}
+
+// ── slip caches (mirrors the roll result caches) ──────────────────────────
+
+const slipSearchCache = new Map();
+const SLIP_SEARCH_TTL = 10 * 60 * 1000; // searches evolve as the board updates
+const slipCache = new Map();
+const slipDocumentCache = new Map();
+const SLIP_TTL = 6 * 60 * 60 * 1000; // a found slip is final for its exam
+const inFlightSlips = new Map();
+
+function mapCacheGet(map, key, maxEntries) {
+  const c = map.get(key);
+  if (c && Date.now() - c.at < c.ttl) return c.payload;
+  if (c) map.delete(key);
+  if (map.size > maxEntries) {
+    const firstKey = map.keys().next().value;
+    map.delete(firstKey);
+  }
+  return null;
+}
+
+// ── slip search parsing ────────────────────────────────────────────────────
+
+/** Parse one <tr>…</tr> into its trimmed <td>/<th> cell texts. */
+function trCells(trHtml) {
+  const cells = [];
+  const tdRe = /<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi;
+  let c;
+  while ((c = tdRe.exec(trHtml)) !== null) cells.push(cleanText(c[1]));
+  return cells;
+}
+
+/**
+ * Parse the portal search page into result rows. Each data row carries a
+ * Print form whose SecKey + ExamCode are extracted per row (verified
+ * deterministic across clients, so they can travel to the slip step).
+ */
+function parseSlipSearch(html) {
+  const rows = [];
+  const trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+  let m;
+  while ((m = trRe.exec(html)) !== null) {
+    const tr = m[1];
+    if (!/PrintRollNo\.php/i.test(tr)) continue;
+    const cells = trCells(tr);
+    if (cells.length < 5) continue;
+    const key = /PrintRollNo\.php\?[^"']*SecKey=([a-f0-9]{16,64})/i.exec(tr);
+    const examCode = /name=["']ExamCode["'][^>]*value=["'](\d{1,3})["']/i.exec(tr);
+    const roll = cells[1];
+    if (!/^\d{3,10}$/.test(roll) || !key) continue;
+    rows.push({
+      roll_no: roll,
+      reg_no: cells[2] || "",
+      name: cells[3] || "",
+      father_name: cells[4] || "",
+      seckey: key[1],
+      exam_code: examCode ? examCode[1] : "",
+    });
+    if (rows.length >= 50) break;
+  }
+  return rows;
+}
+
+// ── slip document parsing ──────────────────────────────────────────────────
+
+/** Cell texts of every <tr> inside the FIRST <table> whose header row
+ *  matches `headerRe`. Used for the papers table ("Paper Date") and the
+ *  practicals table ("Practical Date") — both have recognisable headers. */
+function rowsOfTableWithHeader(html, headerRe) {
+  const tableRe = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
+  let tm;
+  while ((tm = tableRe.exec(html)) !== null) {
+    const inner = tm[1];
+    const trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+    let m;
+    const rows = [];
+    let headerSeen = false;
+    while ((m = trRe.exec(inner)) !== null) {
+      const cells = trCells(m[1]);
+      if (!cells.length) continue;
+      if (!headerSeen) {
+        if (headerRe.test(cells.join(" | "))) headerSeen = true;
+        continue;
+      }
+      rows.push(cells);
+    }
+    if (headerSeen) return rows;
+  }
+  return [];
+}
+
+/** dd-MM-yyyy → yyyy-MM-dd (the board prints "18-11-2026"). */
+function boardDateToIso(t) {
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(t || "").trim());
+  if (!m) return null;
+  return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+
+const SLIP_LABELS = {
+  roll_no: /^roll\s*(?:no|number)\.?$/i,
+  reg_no: /^reg(?:istration)?\s*(?:no|number)?\.?$/i,
+  gender: /^gender$/i,
+  appear_status: /^appear\s*status$/i,
+  group: /^group$/i,
+  address: /^address$/i,
+  center: /^center\s*name:?$/i,
+};
+
+/** Parse the PrintRollNo.php slip document into a structured payload. */
+function parseSlipHtml(html, fallbackRoll) {
+  const lines = htmlToLines(html);
+
+  const name = labelValue(lines, LABELS.name, { raw: false });
+  const father_name = labelValue(lines, LABELS.father_name);
+
+  // Exam title: the underlined heading line, e.g. "HSSC ( PART-II-ANNUAL-II ) Exam-2026".
+  const examTitle = lines.find((l) =>
+    /^(HSSC|SSC)\b.*exam\s*-?\s*\d{4}/i.test(l) && l.length < 80
+  ) || null;
+  // Candidate type sits right after the title: "Private Candidate" / "Regular".
+  const candidateType =
+    lines.find((l) => /^private\s+candidate$/i.test(l)) ||
+    lines.find((l) => /^regular(\s+candidate)?$/i.test(l)) ||
+    null;
+
+  const papers = rowsOfTableWithHeader(html, /^paper\s*date/i)
+    .map((c) => ({
+      date: boardDateToIso(c[0]) || cleanText(c[0]),
+      day: cleanText(c[1]) || "",
+      paper: cleanText(c[2]) || "",
+      cls: cleanText(c[3]) || "",
+      from: cleanText(c[4]) || "",
+      to: cleanText(c[5]) || "",
+    }))
+    .filter((p) => p.paper);
+
+  const practicals = rowsOfTableWithHeader(html, /^practical\s*date/i)
+    .map((c) => ({
+      date: boardDateToIso(c[0]) || cleanText(c[0]),
+      day: cleanText(c[1]) || "",
+      paper: cleanText(c[2]) || "",
+      examiner: cleanText(c[3]) || "",
+      shift: cleanText(c[4]) || "",
+    }))
+    .filter((p) => p.paper);
+
+  // Instructions: bare "1." / "2." marker lines, each followed by the rule
+  // text on its own line (that is how the board's closing table splits).
+  const instructions = [];
+  for (let i = 0; i < lines.length - 1 && instructions.length < 6; i++) {
+    if (!/^\d{1,2}\.$/.test(lines[i])) continue;
+    const next = lines[i + 1];
+    if (next && next.length >= 10 && !/^\d{1,2}\.$/.test(next)) instructions.push(next);
+  }
+
+  const lab = (lines.map((l) => /^Lab\s*:\s*(.+)$/i.exec(l)).find(Boolean) || [])[1] || "";
+  const practicalNote =
+    (lines.map((l) => /^Practical\s*:\s*(.+)$/i.exec(l)).find(Boolean) || [])[1] || "";
+  // "Print Date & Time:" label line, the timestamp on the following line.
+  const printDatetime = (() => {
+    const i = lines.findIndex((l) => /^print\s*date\s*&\s*time\s*:?$/i.test(l));
+    if (i === -1) return "";
+    const next = lines[i + 1] || "";
+    return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(next) ? next : "";
+  })();
+
+  const roll_no = labelValue(lines, SLIP_LABELS.roll_no, { raw: true }) || fallbackRoll || "";
+  const reg_no = labelValue(lines, SLIP_LABELS.reg_no, { raw: true }) || "";
+
+  const looksLikeSlip =
+    (name && (papers.length > 0 || roll_no)) ||
+    papers.length > 0 ||
+    practicals.length > 0;
+
+  if (!looksLikeSlip) return null;
+
+  return {
+    exam_title: examTitle || "",
+    candidate_type: candidateType || "",
+    roll_no: String(roll_no).trim(),
+    reg_no,
+    name: name || "",
+    father_name: father_name || "",
+    gender: labelValue(lines, SLIP_LABELS.gender, { raw: true }) || "",
+    appear_status: labelValue(lines, SLIP_LABELS.appear_status, { raw: true }) || "",
+    group: labelValue(lines, SLIP_LABELS.group, { raw: true }) || "",
+    address: labelValue(lines, SLIP_LABELS.address, { raw: true }) || "",
+    center: labelValue(lines, SLIP_LABELS.center, { raw: true }) || "",
+    papers,
+    practicals,
+    lab,
+    practical_note: practicalNote,
+    instructions,
+    print_datetime: printDatetime,
+  };
+}
+
+/** Strict input validators — these values ride a curl argv and a board URL,
+ *  so each one is reduced to its safest alphabet before anything else. */
+const validSlipRoll = (v) => /^\d{3,10}$/.test(v);
+const validSecKey = (v) => /^[a-f0-9]{16,64}$/i.test(v);
+const validExamCode = (v) => /^\d{1,3}$/.test(v);
+const validPortalName = (v) =>
+  /^[A-Z][A-Z\s.'-]{2,49}$/.test(v) && !/\s{3,}/.test(v);
+
+// ── slip mode handlers ─────────────────────────────────────────────────────
+
+async function handleSlipSearch(res, q, startedAt) {
+  const deadline = startedAt + 9200;
+  const fail = (message, extra) =>
+    res.status(200).json({ ok: false, found: false, error: message, message, ...(extra || {}) });
+
+  const pr = String(q.pr || "").trim();
+  const name = String(q.name || "").trim().toUpperCase();
+  const fname = String(q.fname || "").trim().toUpperCase();
+
+  let searchUrl = null;
+  let cacheKey = null;
+  if (pr) {
+    if (!validSlipRoll(pr) || pr.length > 6)
+      return fail("Previous Roll No must be 3 to 6 digits.");
+    searchUrl = PORTAL_SEARCH_URL + "?PRollNo=" + encodeURIComponent(pr);
+    cacheKey = "pr:" + pr;
+  } else if (name || fname) {
+    if (!validPortalName(name) || !validPortalName(fname))
+      return fail("Please type your complete Name and complete Father Name in CAPITAL letters (letters only).");
+    searchUrl =
+      PORTAL_SEARCH_URL +
+      "?Name=" + encodeURIComponent(name) +
+      "&FName=" + encodeURIComponent(fname);
+    cacheKey = "nm:" + name + "|" + fname;
+  } else {
+    return fail("Missing parameters. Use ?slip=search&pr=<number> or ?slip=search&name=<NAME>&fname=<NAME>.");
+  }
+
+  const cached = mapCacheGet(slipSearchCache, cacheKey, 200);
+  if (cached) {
+    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=240");
+    return res.status(200).json(cached);
+  }
+
+  // The search is a plain document GET — h2 then h1, exactly like the rest
+  // of the proxy (no cookies to lose, so relays may also carry it).
+  const r = await fetchAny(searchUrl, { timeoutMs: 4500, deadline, rollLike: false, allowRelays: true });
+  if (r.status !== 200 || !r.text || isChallenge(r.text)) {
+    res.setHeader("Cache-Control", "no-store");
+    return fail("Could not reach BISE Peshawar's roll slip portal. Please try again in a moment.", {
+      fallback_url: PORTAL_SEARCH_URL,
+    });
+  }
+
+  const rows = parseSlipSearch(r.text);
+  const payload = {
+    ok: true,
+    found: rows.length > 0,
+    count: rows.length,
+    rows,
+    source: "BISE Peshawar",
+    fetched_at: new Date().toISOString(),
+  };
+  slipSearchCache.set(cacheKey, { payload, at: Date.now(), ttl: SLIP_SEARCH_TTL });
+  if (rows.length > 0) {
+    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=240");
+  } else {
+    res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60");
+  }
+  res.status(200).json(payload);
+}
+
+/** Return the original PrintRollNo.php document, unchanged. The browser
+ * renders the board document in its own HTML/CSS; we never rebuild it with
+ * jsPDF or inject the site's visual design into the downloaded file. */
+async function handleSlipDownload(res, q, startedAt) {
+  const deadline = startedAt + 9200;
+  const fail = (message, extra) =>
+    res.status(200).json({ ok: false, found: false, error: message, message, ...(extra || {}) });
+  const id = String(q.id || "").trim();
+  const seckey = String(q.key || "").trim();
+  const examCode = String(q.code || "").trim();
+  if (!validSlipRoll(id)) return fail("Invalid roll number. It must be 3 to 10 digits.");
+  if (!validSecKey(seckey)) return fail("Invalid slip key. Please search again and reopen your slip.");
+  if (!validExamCode(examCode)) return fail("Invalid exam code. Please search again and reopen your slip.");
+
+  const cached = mapCacheGet(slipDocumentCache, id, 300);
+  let r = cached;
+  if (!r) {
+    r = await fetchSlipHtml(id, seckey, examCode, deadline);
+    if (r.via !== "none" && r.text) {
+      const parsed = parseSlipHtml(r.text, id);
+      if (parsed) slipDocumentCache.set(id, { payload: r, at: Date.now(), ttl: SLIP_TTL });
+    }
+  }
+  if (!r || r.via === "none" || !r.text) {
+    res.setHeader("Cache-Control", "no-store");
+    return fail("BISE Peshawar's original slip document is not reachable right now. Please try again.", {
+      retry: true, fallback_url: PORTAL_SEARCH_URL,
+    });
+  }
+  if (r.status !== 200 || !parseSlipHtml(r.text, id)) {
+    res.setHeader("Cache-Control", "no-store");
+    return fail("BISE Peshawar returned an invalid slip document. Please search again.", {
+      retry: true, fallback_url: PORTAL_SEARCH_URL,
+    });
+  }
+
+  // Personal document: deliberately not edge-cacheable.
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="BISE-RollNoSlip-${id}.html"`);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  return res.status(200).send(r.text);
+}
+
+async function handleSlipGet(res, q, startedAt) {
+  const deadline = startedAt + 9200;
+  const fail = (message, extra) =>
+    res.status(200).json({ ok: false, found: false, error: message, message, ...(extra || {}) });
+
+  const id = String(q.id || "").trim();
+  const seckey = String(q.key || "").trim();
+  const examCode = String(q.code || "").trim();
+
+  if (!validSlipRoll(id)) return fail("Invalid roll number. It must be 3 to 10 digits.");
+  if (!validSecKey(seckey)) return fail("Invalid slip key. Please search again and reopen your slip.");
+  if (!validExamCode(examCode)) return fail("Invalid exam code. Please search again and reopen your slip.");
+
+  const cached = mapCacheGet(slipCache, id, 300);
+  if (cached) {
+    res.setHeader("Cache-Control", "public, max-age=120, s-maxage=1800, stale-while-revalidate=3600");
+    return res.status(200).json(cached);
+  }
+
+  const pending = inFlightSlips.get(id);
+  let r;
+  if (pending) {
+    r = await pending;
+  } else {
+    const job = fetchSlipHtml(id, seckey, examCode, deadline);
+    inFlightSlips.set(id, job);
+    try {
+      r = await job;
+    } finally {
+      inFlightSlips.delete(id);
+    }
+  }
+
+  if (r.via === "none" || !r.text) {
+    // Every transport blocked (curl missing AND Node POSTs challenged).
+    // Never cache this — and hand the UI the portal link so the student
+    // can still reach their slip in their own browser.
+    res.setHeader("Cache-Control", "no-store");
+    return fail(
+      "BISE Peshawar's slip server is not reachable right now. Please try again in a moment — or open your slip directly on the BISE portal.",
+      { retry: true, fallback_url: PORTAL_SEARCH_URL }
+    );
+  }
+
+  if (r.status !== 200) {
+    res.setHeader("Cache-Control", "no-store");
+    return fail(
+      "BISE Peshawar's slip service returned an error (" + r.status + "). Please search again in a moment.",
+      { retry: true, fallback_url: PORTAL_SEARCH_URL }
+    );
+  }
+
+  const slip = parseSlipHtml(r.text, id);
+  if (!slip) {
+    res.setHeader("Cache-Control", "no-store");
+    return fail(
+      "BISE Peshawar replied, but the slip could not be read (the board may have changed its slip page). Please try again later or check the slip directly on the BISE portal.",
+      { fallback_url: PORTAL_SEARCH_URL }
+    );
+  }
+
+  const payload = { ok: true, found: true, slip, via: r.via, fetched_at: new Date().toISOString() };
+  slipCache.set(id, { payload, at: Date.now(), ttl: SLIP_TTL });
+  // A found slip is final for its exam — same edge policy as board marksheets.
+  res.setHeader("Cache-Control", "public, max-age=120, s-maxage=1800, stale-while-revalidate=3600");
+  res.status(200).json(payload);
+}
+
 // ─────────────────────────────────── handler ────────────────────────────────
 
 export default async function handler(req, res) {
@@ -1563,6 +2143,7 @@ export default async function handler(req, res) {
 
     const q = req.query || {};
     const mode = String(q.mode || "").toLowerCase();
+    const slipMode = String(q.slip || "").toLowerCase();
     const roll =
       q.roll !== undefined && q.roll !== null ? String(q.roll).trim() : "";
 
@@ -1571,14 +2152,18 @@ export default async function handler(req, res) {
     //     failures are no-store so a hiccup is never pinned to the edge)
     //   ?roll=<n>     → set inside handleRoll per outcome (found marksheets
     //     are final → long; every failure → no-store)
+    //   ?slip=…       → set inside the slip handlers (same per-outcome rules)
 
     if (mode === "current") return await handleCurrent(res, startedAt);
     if (roll) return await handleRoll(res, roll, startedAt);
+    if (slipMode === "search") return await handleSlipSearch(res, q, startedAt);
+    if (slipMode === "get") return await handleSlipGet(res, q, startedAt);
+    if (slipMode === "download") return await handleSlipDownload(res, q, startedAt);
 
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       ok: false,
-      error: "Missing parameters. Use ?mode=current or ?roll=<number>.",
+      error: "Missing parameters. Use ?mode=current, ?roll=<number>, ?slip=search&pr=<number> or ?slip=search&name=<NAME>&fname=<NAME>.",
     });
   } catch (e) {
     return res.status(200).json({
@@ -1615,6 +2200,24 @@ export const __internals = {
   dmcCollectValue,
   buildMarksheet,
   parseSubjects,
+  // v8 roll-slip portal internals (local test harness)
+  curlPost,
+  h2Post,
+  fetchSlipHtml,
+  parseSlipSearch,
+  parseSlipHtml,
+  rowsOfTableWithHeader,
+  boardDateToIso,
+  handleSlipSearch,
+  handleSlipGet,
+  handleSlipDownload,
+  slipSearchCacheRef: () => slipSearchCache,
+  slipCacheRef: () => slipCache,
+  resetSlipCaches() {
+    slipSearchCache.clear();
+    slipCache.clear();
+    inFlightSlips.clear();
+  },
   sessionRef: () => sessionPool[0],
   sessionPoolRef: () => sessionPool,
   resetCaches() {
