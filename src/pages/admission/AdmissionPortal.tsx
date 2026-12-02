@@ -17,7 +17,7 @@ import {
   LogOut, LayoutDashboard, Wallet, BadgeCheck, Search,
   WifiOff, RefreshCw, ClipboardList, Clock,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageLayout from "@/components/layout/PageLayout";
@@ -183,7 +183,7 @@ export default function AdmissionPortal() {
           >
             {/* ── My Application card (GHSS "Your Admission Request") ────── */}
             <Card className="overflow-hidden rounded-2xl border-border/70 shadow-md">
-              <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+              <div aria-hidden className="h-1 bg-foreground" />
               <CardContent className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -195,7 +195,7 @@ export default function AdmissionPortal() {
                   {hasFee ? (
                     <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold ${
                       feePaid
-                        ? "bg-green-500/15 text-green-700 dark:text-green-400"
+                        ? "bg-secondary text-foreground"
                         : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                     }`}>
                       {feePaid ? <BadgeCheck className="h-3.5 w-3.5" /> : <Wallet className="h-3.5 w-3.5" />}
