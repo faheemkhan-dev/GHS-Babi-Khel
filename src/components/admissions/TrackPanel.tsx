@@ -25,9 +25,9 @@ function TrackPanel({ query, onQueryChange, onSubmit, loading, searched, results
   return (
     <section id="track-application" className="scroll-mt-24">
       {/* double-ring card */}
-      <div className="rounded-[28px] border border-gold/40 bg-card/70 p-1.5 shadow-card">
-        <div className="rounded-[22px] border border-border/60 bg-gradient-to-b from-card to-secondary/40 px-4 pb-4 pt-5 text-center">
-          <span className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-full border border-gold/50 bg-gold/10 text-gold-strong">
+      <div className="rounded-[28px] border-[1.5px] border-foreground bg-card p-1.5 shadow-[3px_4px_0_hsl(var(--foreground))]">
+        <div className="rounded-[22px] border border-foreground/20 bg-gradient-to-b from-card to-secondary/40 px-4 pb-4 pt-5 text-center">
+          <span className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-none border-[1.5px] border-foreground bg-secondary text-foreground">
             <Search className="h-5 w-5" strokeWidth={1.6} />
           </span>
           <h2
@@ -40,7 +40,7 @@ function TrackPanel({ query, onQueryChange, onSubmit, loading, searched, results
             Search with your Reference No., B-Form or contact number.
           </p>
 
-          <div className="mt-4 flex h-12 items-center gap-2 rounded-full border border-border/80 bg-card pl-3.5 pr-1 shadow-sm transition-colors focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-gold/20">
+          <div className="mt-4 flex h-12 items-center gap-2 rounded-none border-[1.5px] border-foreground bg-card pl-3.5 pr-1 transition-colors focus-within:ring-2 focus-within:ring-gold/30">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
               id="track-input"
@@ -56,7 +56,7 @@ function TrackPanel({ query, onQueryChange, onSubmit, loading, searched, results
               type="button"
               onClick={onSubmit}
               disabled={!canSearch}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary-dark px-4 text-[12.5px] font-bold text-white shadow-sm ring-1 ring-gold/30 transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12.5px] font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
               Track
