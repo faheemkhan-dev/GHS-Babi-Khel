@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BadgeCheck, XCircle, Search, ShieldCheck, Loader2, QrCode } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Input } from "@/components/ui/input";
 import { useTrackAdmission, type Admission } from "@/hooks/useAdmission";
 import { resolveAdmissionStage } from "@/components/admissions/AdmissionStepper";
@@ -80,13 +80,13 @@ export default function AdmissionVerify() {
           )}
 
           {enabled && !isFetching && result && (
-            <div className="overflow-hidden rounded-2xl border border-green-200 bg-card dark:border-green-900/60">
-              <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+            <div className="overflow-hidden rounded-2xl border border-foreground/40 bg-card">
+              <div aria-hidden className="h-1 bg-foreground" />
               <div className="p-5 text-center">
-                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10 text-green-600">
+                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-foreground">
                   <BadgeCheck className="h-6 w-6" />
                 </span>
-                <p className="text-sm font-bold text-green-700 dark:text-green-400">Genuine application</p>
+                <p className="text-sm font-bold text-foreground">Genuine application</p>
                 <p className="mt-2 font-mono text-lg font-bold text-primary">{result.reference_no}</p>
                 <div className="mt-3 space-y-1 text-sm">
                   <p><span className="text-muted-foreground">Name:</span> <span className="font-semibold">{result.full_name}</span></p>
