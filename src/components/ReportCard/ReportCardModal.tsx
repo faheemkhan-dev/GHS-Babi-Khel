@@ -447,9 +447,13 @@ export default function ReportCardModal({ open, onClose }: Props) {
     "focus:border-primary/60 transition disabled:opacity-50";
   const labelCls = "block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1";
   const primaryBtn =
-    "w-full h-9 px-4 rounded-full text-[13px] font-semibold text-white flex items-center justify-center gap-2 " +
-    "bg-gradient-to-r from-primary-dark to-primary ring-1 ring-gold/40 shadow-[0_8px_18px_-10px_hsl(var(--primary)/0.8)] transition " +
-    "hover:brightness-110 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none";
+    "inline-flex h-9 min-w-[10rem] px-6 items-center justify-center gap-2 rounded-none text-[13px] font-bold " +
+    "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_2px_0_hsl(var(--foreground))] transition-all " +
+    "hover:-translate-y-px active:translate-y-[1px] active:shadow-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none";
+  // White rectangle, black border — secondary actions (Back, Edit, PDF, Excel)
+  const whiteBtn =
+    "inline-flex items-center justify-center gap-1.5 rounded-none bg-white text-[#232323] border-[1.5px] border-foreground " +
+    "shadow-[0_2px_0_hsl(var(--foreground))] font-bold transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50";
 
   // Progress % for the fetching card (single or combined)
   const fetchPct = (() => {
@@ -475,16 +479,14 @@ export default function ReportCardModal({ open, onClose }: Props) {
         className="bg-background w-full max-w-2xl h-full sm:h-auto sm:max-h-[92vh] sm:rounded-3xl shadow-2xl border border-border/70 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ══ Header — compact, dark green, gold hairline ══ */}
+        {/* ══ Header — compact cream bar with black outline ══ */}
         <div
-          className="relative shrink-0 overflow-hidden text-white pt-[max(env(safe-area-inset-top),8px)] sm:pt-0"
-          style={{ background: "linear-gradient(135deg, #6b3320, #8d4426 45%, #232323)" }}
+          className="relative shrink-0 overflow-hidden bg-card text-foreground border-b-[1.5px] border-foreground pt-[max(env(safe-area-inset-top),8px)] sm:pt-0"
         >
-          <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-gold/20 blur-2xl" aria-hidden />
           <div className="relative flex items-center gap-3 px-3 py-2.5 sm:px-5 sm:py-3">
             <button
               onClick={onClose}
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/10 pl-1.5 pr-2.5 text-[11px] font-semibold transition hover:bg-white/20 active:scale-95"
+              className={`${whiteBtn} h-7 shrink-0 pl-1.5 pr-2.5 text-[11px]`}
               aria-label="Back to results"
               title="Back to results"
             >
@@ -500,24 +502,23 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     <span
                       className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
                         i < stepIndex
-                          ? "bg-gold text-[#0B2E19]"
+                          ? "bg-gold text-gold-ink border border-foreground"
                           : i === stepIndex
-                            ? "bg-white text-primary-dark ring-2 ring-gold/70"
-                            : "bg-white/15 text-white/60"
+                            ? "bg-foreground text-background"
+                            : "bg-secondary text-muted-foreground border border-foreground/30"
                       }`}
                     >
                       {i < stepIndex ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
                     </span>
-                    <span className={`whitespace-nowrap text-[10.5px] font-semibold ${i <= stepIndex ? "text-white" : "text-white/50"}`}>{label}</span>
+                    <span className={`whitespace-nowrap text-[10.5px] font-semibold ${i <= stepIndex ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
                   </span>
                   {i < STEPS.length - 1 && (
-                    <span className={`mx-2 h-px flex-1 ${i < stepIndex ? "bg-gold/80" : "bg-white/20"}`} aria-hidden />
+                    <span className={`mx-2 h-px flex-1 ${i < stepIndex ? "bg-foreground/70" : "bg-foreground/20"}`} aria-hidden />
                   )}
                 </li>
               ))}
             </ol>
           </div>
-          <div className="h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
         </div>
 
         {/* ══ Body ══ */}
@@ -562,10 +563,12 @@ export default function ReportCardModal({ open, onClose }: Props) {
                         {passwordError}
                       </p>
                     )}
-                    <button onClick={submitPassword} className={primaryBtn}>
-                      <Lock className="h-3.5 w-3.5" />
-                      Unlock
-                    </button>
+                    <div className="flex justify-center">
+                      <button onClick={submitPassword} className={primaryBtn}>
+                        <Lock className="h-3.5 w-3.5" />
+                        Unlock
+                      </button>
+                    </div>
                   </div>
                   <p className="mt-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">Authorised school staff only</p>
                 </div>
@@ -638,7 +641,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     <button
                       onClick={clearAllRolls}
                       disabled={busy}
-                      className="inline-flex h-7 items-center gap-1 rounded-full border border-destructive/30 px-2.5 text-[11px] font-semibold text-destructive transition hover:bg-destructive/10 active:scale-95 disabled:opacity-50"
+                      className="inline-flex h-7 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025] shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-50"
                     >
                       <Trash2 className="h-3 w-3" />
                       Clear
@@ -662,7 +665,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                   <button
                     onClick={addRolls}
                     disabled={busy || !rollInput.trim()}
-                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-primary-dark to-primary px-4 text-xs font-semibold text-white shadow-sm ring-1 ring-gold/40 transition hover:brightness-110 active:scale-95 disabled:opacity-45"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-45 disabled:shadow-none"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add
@@ -681,13 +684,13 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     {rollEntries.map((entry) => (
                       <span
                         key={entry.roll}
-                        className="inline-flex items-center gap-0.5 rounded-full border border-border bg-card py-0.5 pl-2.5 pr-0.5 font-mono text-[11.5px] shadow-sm"
+                        className="inline-flex items-center gap-0.5 rounded-none border border-foreground/40 bg-card py-0.5 pl-2.5 pr-0.5 font-mono text-[11.5px] shadow-sm"
                       >
                         {entry.roll}
                         <button
                           onClick={() => removeRoll(entry.roll)}
                           disabled={busy}
-                          className="flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                          className="flex h-5 w-5 items-center justify-center rounded-none text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           aria-label={`Remove ${entry.roll}`}
                         >
                           <X className="h-3 w-3" />
@@ -761,7 +764,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                   <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gold/15 blur-2xl" />
                   <div className="relative">
                     <div className="flex items-start gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-strong text-white shadow-sm">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold text-gold-ink border border-foreground">
                         <Layers className="h-4 w-4" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -778,23 +781,25 @@ export default function ReportCardModal({ open, onClose }: Props) {
                       ].map((c) => (
                         <div
                           key={c.name}
-                          className={`flex items-center justify-between rounded-xl border px-3 py-1.5 ${c.n > 0 ? "border-emerald-300/60 bg-emerald-50 dark:border-emerald-800/40 dark:bg-emerald-950/20" : "border-border bg-secondary/40"}`}
+                          className={`flex items-center justify-between rounded-xl border px-3 py-1.5 ${c.n > 0 ? "border-foreground/40 bg-secondary" : "border-border bg-secondary/40"}`}
                         >
                           <p className="text-[11px] font-semibold text-muted-foreground">{c.name}</p>
-                          <p className={`text-[13px] font-bold tabular-nums ${c.n > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+                          <p className={`text-[13px] font-bold tabular-nums ${c.n > 0 ? "text-foreground" : "text-muted-foreground"}`}>
                             {c.n}<span className="ml-0.5 text-[10px] font-semibold opacity-70">roll{c.n === 1 ? "" : "s"}</span>
                           </p>
                         </div>
                       ))}
                     </div>
+                    <div className="mt-2.5 flex justify-center">
                     <button
                       onClick={startCombinedSearch}
                       disabled={!canCombine}
-                      className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-full bg-gold border-[1.5px] border-[#f4efe9] px-4 text-[13px] font-semibold text-gold-ink shadow-[0_3px_0_#f4efe9] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_#f4efe9] active:translate-y-[2px] active:shadow-[0_1px_0_#f4efe9] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+                      className={primaryBtn}
                     >
                       <Layers className="h-3.5 w-3.5" />
                       Download Combined ({countA + countB} rolls)
                     </button>
+                    </div>
                     {!canCombine && (
                       <p className="mt-2 text-center text-[11px] leading-snug text-muted-foreground">
                         Save rolls for both {classDisplayName(pairA)} and {classDisplayName(pairB)} (same exam &amp; year) to enable this.
@@ -826,7 +831,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                 </div>
                 <button
                   onClick={() => setStage("form")}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 text-[11px] font-semibold text-primary shadow-sm transition hover:bg-secondary active:scale-95"
+                  className={`${whiteBtn} h-7 shrink-0 px-3 text-[11px]`}
                 >
                   <ArrowLeft className="h-3 w-3" />
                   Edit
@@ -835,19 +840,19 @@ export default function ReportCardModal({ open, onClose }: Props) {
 
               {/* hero — pass-rate ring + headline numbers */}
               <div
-                className="relative overflow-hidden rounded-2xl p-3.5 text-white shadow-[0_14px_28px_-16px_hsl(var(--primary)/0.8)]"
-                style={{ background: "linear-gradient(135deg, #6b3320, #8d4426 45%, #232323)" }}
+                className="relative overflow-hidden rounded-2xl p-3.5 text-white border-[1.5px] border-foreground"
+                style={{ background: "#232323" }}
               >
                 <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-gold/20 blur-2xl" aria-hidden />
                 <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />
                 <div className="relative flex items-center gap-3.5">
                   <div
                     className="h-[74px] w-[74px] shrink-0 rounded-full p-[5px]"
-                    style={{ background: `conic-gradient(#E3B341 ${passPct * 3.6}deg, rgba(255,255,255,0.18) 0deg)` }}
+                    style={{ background: `conic-gradient(#f45d48 ${passPct * 3.6}deg, rgba(255,255,255,0.18) 0deg)` }}
                     role="img"
                     aria-label={`Pass rate ${stats.passPercentage}%`}
                   >
-                    <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-primary-dark">
+                    <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[#232323]">
                       <span className="font-heading text-[17px] font-bold leading-none tabular-nums">{stats.passPercentage}%</span>
                       <span className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-white/60">Pass</span>
                     </div>
@@ -855,7 +860,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                   <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5 text-center">
                     {[
                       { l: "Total", v: stats.totalStudents, c: "text-white" },
-                      { l: "Passed", v: stats.passCount, c: "text-emerald-300" },
+                      { l: "Passed", v: stats.passCount, c: "text-white" },
                       { l: "Failed", v: stats.failCount, c: "text-red-300" },
                     ].map((t) => (
                       <div key={t.l} className="rounded-xl bg-white/10 px-1 py-2 ring-1 ring-white/10">
@@ -883,7 +888,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
               {/* top scorer */}
               {stats.topScorerName && (
                 <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-r from-gold-soft/80 to-card p-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-strong text-white shadow-md ring-2 ring-white/50">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold text-gold-ink border-[1.5px] border-foreground">
                     <Trophy className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -910,7 +915,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                       <button
                         onClick={retryMissing}
                         disabled={retrying}
-                        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 active:scale-95 disabled:opacity-60"
+                        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-60"
                       >
                         {retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                         {retrying ? `Retrying ${retryProgress.done}/${retryProgress.total}…` : `Retry ${missingCount} missing`}
@@ -930,7 +935,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     <li
                       key={r.roll}
                       className={`flex items-center gap-2.5 border-l-[3px] px-2.5 py-2 ${
-                        !r.found ? "border-l-transparent opacity-80" : r.isFail ? "border-l-red-400" : "border-l-emerald-500"
+                        !r.found ? "border-l-transparent opacity-80" : r.isFail ? "border-l-red-400" : "border-l-foreground"
                       }`}
                     >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold tabular-nums text-muted-foreground">
@@ -965,7 +970,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                               FAIL
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-px text-[9.5px] font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-px text-[9.5px] font-bold text-foreground">
                               <CheckCircle2 className="h-3 w-3" />
                               PASS
                             </span>
@@ -983,34 +988,26 @@ export default function ReportCardModal({ open, onClose }: Props) {
         {/* ══ Sticky footer actions (thin pill buttons) ══ */}
         {(stage === "form" || stage === "fetching") && (
           <div className="shrink-0 border-t border-border bg-card/95 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur sm:px-5">
+            <div className="flex justify-center">
             <button onClick={startSearch} disabled={busy || rollEntries.length === 0} className={primaryBtn}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
               {busy ? "Fetching results…" : `Search ${rollEntries.length} Roll Number${rollEntries.length === 1 ? "" : "s"}`}
             </button>
+            </div>
           </div>
         )}
         {stage === "results" && results && stats && (
           <div className="shrink-0 border-t border-border bg-card/95 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur sm:px-5">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={downloadPDF}
-                className="group flex h-8 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary-dark to-primary pl-1.5 pr-3.5 text-[12.5px] font-semibold text-white shadow-[0_6px_14px_-8px_hsl(var(--primary)/0.9)] ring-1 ring-gold/50 transition hover:brightness-110 active:scale-[0.98]"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
-                  <FileText className="h-3 w-3 text-gold" />
-                </span>
+            <div className="flex justify-center gap-3">
+              <button onClick={downloadPDF} className={`${whiteBtn} h-8 min-w-[7.5rem] px-5 text-[12.5px]`}>
+                <FileText className="h-3.5 w-3.5 text-[#E5252A]" />
                 <span className="tracking-wide">PDF</span>
-                <Download className="h-3 w-3 text-white/70" />
+                <Download className="h-3 w-3" />
               </button>
-              <button
-                onClick={downloadExcel}
-                className="group flex h-8 items-center justify-center gap-2 rounded-full border border-emerald-600/40 bg-card pl-1.5 pr-3.5 text-[12.5px] font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50 active:scale-[0.98] dark:text-emerald-400 dark:hover:bg-emerald-950/30"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600/10 ring-1 ring-emerald-600/25">
-                  <FileSpreadsheet className="h-3 w-3" />
-                </span>
+              <button onClick={downloadExcel} className={`${whiteBtn} h-8 min-w-[7.5rem] px-5 text-[12.5px]`}>
+                <FileSpreadsheet className="h-3.5 w-3.5 text-[#1D6F42]" />
                 <span className="tracking-wide">Excel</span>
-                <Download className="h-3 w-3 opacity-60" />
+                <Download className="h-3 w-3" />
               </button>
             </div>
             <p className="mt-1.5 flex items-center justify-center gap-1 text-[10.5px] leading-snug text-muted-foreground">
@@ -1025,7 +1022,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
   );
 }
 
-// ── Segmented control — one slim track, active option is a raised green pill ──
+// ── Segmented control — one slim track, active option is a raised coral block ──
 function Segmented<T extends string>({
   options,
   value,
@@ -1040,7 +1037,7 @@ function Segmented<T extends string>({
   return (
     <div
       role="radiogroup"
-      className="grid gap-1 rounded-xl border border-border/70 bg-secondary/70 p-1"
+      className="grid gap-1 rounded-none border-[1.5px] border-foreground bg-white p-0.5"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
@@ -1053,10 +1050,10 @@ function Segmented<T extends string>({
             aria-checked={active}
             disabled={disabled}
             onClick={() => onChange(o)}
-            className={`h-7 whitespace-nowrap rounded-lg px-1 text-[12px] font-semibold leading-none transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`h-7 whitespace-nowrap rounded-none px-1 text-[12px] font-semibold leading-none transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${
               active
-                ? "bg-primary-dark text-white shadow-sm ring-1 ring-gold/50"
-                : "text-foreground/70 hover:text-foreground"
+                ? "bg-gold text-gold-ink border border-foreground"
+                : "text-[#232323]/70 hover:text-[#232323]"
             }`}
           >
             {o}
@@ -1087,7 +1084,7 @@ function SectionCard({
       <div className="p-3.5 sm:p-4">
         <div className="mb-3 flex items-center gap-2.5">
           {step !== null && (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-dark to-primary text-[11px] font-bold text-white ring-2 ring-gold/50">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-gold-ink border border-foreground">
               {step}
             </span>
           )}
