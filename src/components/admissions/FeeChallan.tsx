@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { format } from "date-fns";
 import { supabasePublic } from "@/lib/supabase";
 import { type PaymentMethod } from "@/lib/admissionPayment";
@@ -500,9 +500,9 @@ export default function FeeChallan({
     switch (voucher.status) {
       case "paid":
         return {
-          bg: "bg-emerald-100 dark:bg-emerald-900/40",
-          text: "text-emerald-700 dark:text-emerald-300",
-          border: "border-emerald-300 dark:border-emerald-700",
+          bg: "bg-secondary",
+          text: "text-foreground",
+          border: "border-foreground/40",
           label: "PAID ✓"
         };
       case "overdue":
