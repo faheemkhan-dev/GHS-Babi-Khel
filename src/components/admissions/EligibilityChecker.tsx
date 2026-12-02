@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Search, CheckCircle2, XCircle, ArrowRight, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -80,7 +80,7 @@ export default function EligibilityChecker({ onApply }: { onApply: (cls: string,
 
   // Thin, premium form: slim hint, two-up selects, one-line date field, slim button.
   const labelCls = "mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground";
-  const triggerCls = "h-8 rounded-lg border-border/80 bg-background px-2.5 text-[12px]";
+  const triggerCls = "h-8 rounded-none border-[1.5px] border-foreground bg-background px-2.5 text-[12px]";
 
   return (
     <div className="rounded-xl border border-border/70 bg-card p-3">
@@ -119,12 +119,14 @@ export default function EligibilityChecker({ onApply }: { onApply: (cls: string,
 
       <div className="mt-2">
         <Label className={labelCls}>Date of Birth <span className="text-red-500">*</span></Label>
-        <Input type="date" value={dob} onChange={e => { setDob(e.target.value); setResult(null); }} className="h-8 rounded-lg border-border/80 bg-background px-2.5 text-[12px]" />
+        <Input type="date" value={dob} onChange={e => { setDob(e.target.value); setResult(null); }} className="h-8 rounded-none border-[1.5px] border-foreground bg-background px-2.5 text-[12px]" />
       </div>
 
-      <Button onClick={checkEligibility} className="mt-3 h-9 w-full gap-1.5 rounded-md text-[12.5px] font-semibold">
-        <Search className="h-3.5 w-3.5" /> Check Now
-      </Button>
+      <div className="mt-3 flex justify-center">
+        <Button onClick={checkEligibility} className="h-9 min-w-[10rem] gap-1.5 px-6 text-[12.5px]">
+          <Search className="h-3.5 w-3.5" /> Check Now
+        </Button>
+      </div>
 
       {result && (
         <div
@@ -133,7 +135,7 @@ export default function EligibilityChecker({ onApply }: { onApply: (cls: string,
               ? "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/20"
               : result.warnings.length > 0
                 ? "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/20"
-                : "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/20"
+                : "border-foreground/40 bg-secondary"
           }`}>
           {result.boardBlock ? (
             <>
@@ -155,10 +157,10 @@ export default function EligibilityChecker({ onApply }: { onApply: (cls: string,
           ) : (
             <>
               <div className="mb-1 flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
-                <p className="text-[12.5px] font-bold text-green-700 dark:text-green-400">Likely eligible — preliminary result</p>
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground" />
+                <p className="text-[12.5px] font-bold text-foreground">Likely eligible — preliminary result</p>
               </div>
-              <p className="mb-2 text-[11px] leading-snug text-green-700 dark:text-green-400">
+              <p className="mb-2 text-[11px] leading-snug text-foreground/80">
                 No blocking issue for Class {cls} ({admissionType} admission). The school office confirms eligibility after reviewing your documents.
               </p>
               {result.warnings.map((w, i) => (
@@ -166,9 +168,11 @@ export default function EligibilityChecker({ onApply }: { onApply: (cls: string,
                   <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /> {w}
                 </p>
               ))}
-              <Button onClick={() => onApply(cls, admissionType)} className="h-9 w-full gap-1.5 rounded-md text-[12.5px] font-semibold">
-                <ArrowRight className="h-3.5 w-3.5" /> Apply for Class {cls}
-              </Button>
+              <div className="flex justify-center">
+                <Button onClick={() => onApply(cls, admissionType)} className="h-9 min-w-[10rem] gap-1.5 px-6 text-[12.5px]">
+                  <ArrowRight className="h-3.5 w-3.5" /> Apply for Class {cls}
+                </Button>
+              </div>
             </>
           )}
         </div>
