@@ -221,7 +221,7 @@ function AutoMeritDialog({ open, onClose, presetListNo }: { open: boolean; onClo
                     ))}
                   </div>
                   {c.seats === 0 && (
-                    <p className="mt-1.5 text-[10px] font-semibold text-amber-600">
+                    <p className="mt-1.5 text-[10px] font-semibold text-gold-strong">
                       No seats set for this class. Set them in Classes &amp; Seats.
                     </p>
                   )}
@@ -610,7 +610,7 @@ export default function AdminAdmissionMeritLists() {
                               {r.published_at && <span className="mt-0.5 text-[9px] text-muted-foreground">{fmtDate(r.published_at)}</span>}
                             </span>
                           ) : (
-                            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                            <span className="rounded-full border border-gold-soft bg-gold-soft px-2.5 py-0.5 text-[10px] font-bold text-gold-strong dark:border-amber-900 dark:bg-amber-950/30 dark:text-gold">
                               Draft
                             </span>
                           )}
@@ -663,7 +663,7 @@ export default function AdminAdmissionMeritLists() {
                           Published {r.published_at ? fmtDate(r.published_at) : ""}
                         </span>
                       ) : (
-                        <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                        <span className="rounded-full border border-gold-soft bg-gold-soft px-2.5 py-0.5 text-[10px] font-bold text-gold-strong dark:border-amber-900 dark:bg-amber-950/30 dark:text-gold">
                           Draft
                         </span>
                       )}

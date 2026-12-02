@@ -478,7 +478,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
         {/* ══ Header — compact, dark green, gold hairline ══ */}
         <div
           className="relative shrink-0 overflow-hidden text-white pt-[max(env(safe-area-inset-top),8px)] sm:pt-0"
-          style={{ background: "var(--gradient-hero)" }}
+          style={{ background: "linear-gradient(135deg, #065f5f, #087878 45%, #232323)" }}
         >
           <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-gold/20 blur-2xl" aria-hidden />
           <div className="relative flex items-center gap-3 px-3 py-2.5 sm:px-5 sm:py-3">
@@ -790,7 +790,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     <button
                       onClick={startCombinedSearch}
                       disabled={!canCombine}
-                      className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-gold-strong to-[hsl(41_90%_24%)] px-4 text-[13px] font-semibold text-white shadow-[0_8px_18px_-10px_hsl(var(--gold)/0.9)] ring-1 ring-white/20 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none dark:from-gold dark:to-gold-strong dark:text-gold-ink"
+                      className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-full bg-gold border-2 border-[#f4efe9] px-4 text-[13px] font-extrabold uppercase tracking-wide text-gold-ink shadow-[0_4px_0_#f4efe9] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_#f4efe9] active:translate-y-[3px] active:shadow-[0_1px_0_#f4efe9] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
                     >
                       <Layers className="h-3.5 w-3.5" />
                       Download Combined ({countA + countB} rolls)
@@ -836,7 +836,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
               {/* hero — pass-rate ring + headline numbers */}
               <div
                 className="relative overflow-hidden rounded-2xl p-3.5 text-white shadow-[0_14px_28px_-16px_hsl(var(--primary)/0.8)]"
-                style={{ background: "var(--gradient-hero)" }}
+                style={{ background: "linear-gradient(135deg, #065f5f, #087878 45%, #232323)" }}
               >
                 <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-gold/20 blur-2xl" aria-hidden />
                 <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />

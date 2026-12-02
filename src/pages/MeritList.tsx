@@ -1,5 +1,4 @@
 import { memo, useState, useMemo, useEffect, useDeferredValue } from "react";
-import ClientOnly from "@/components/shared/ClientOnly";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { isAfter, format } from "date-fns";
@@ -65,7 +64,7 @@ interface PublishedMeritList {
 }
 
 const ML_THEME_PRESETS: Record<string, { from: string; to: string }> = {
-  gold:    { from: "from-amber-600",  to: "to-amber-700"  },
+  gold:    { from: "from-gold-strong",  to: "to-gold-strong"  },
   royal:   { from: "from-blue-600",   to: "to-indigo-700" },
   emerald: { from: "from-teal-600",   to: "to-teal-800"   },
   rose:    { from: "from-rose-500",   to: "to-pink-700"   },
@@ -282,11 +281,11 @@ function CountdownPanel({ list }: { list: PublishedMeritList }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-4 sm:p-6 text-center shadow-card">
       <MiniClock className="w-11 h-11 mx-auto mb-2" hours={now.getHours()} minutes={now.getMinutes()} seconds={now.getSeconds()} />
-      <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-400">Goes live in</p>
+      <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold-strong dark:text-gold">Goes live in</p>
       <div className="mt-2 flex justify-center gap-2">
         {units.map(([v, l]) => (
           <div key={l} className="min-w-[52px] rounded-xl border border-border bg-card px-2 py-1.5 shadow-sm">
-            <p className="text-2xl font-black tabular-nums leading-none text-red-600 dark:text-red-400">{String(v).padStart(2, "0")}</p>
+            <p className="text-2xl font-black tabular-nums leading-none text-foreground">{String(v).padStart(2, "0")}</p>
             <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-1">{l}</p>
           </div>
         ))}
@@ -304,8 +303,8 @@ function CountdownPanel({ list }: { list: PublishedMeritList }) {
 // ─── Top 3 podium (compact) ──────────────────────────────────────────────────
 const PODIUM = [
   { medal: "🥈", ring: "from-slate-300 to-slate-500", pct: "text-slate-600 dark:text-slate-300", offset: "mt-4" },
-  { medal: "🥇", ring: "from-amber-300 to-yellow-600", pct: "text-amber-600 dark:text-amber-300", offset: "mt-0" },
-  { medal: "🥉", ring: "from-amber-500 to-amber-800", pct: "text-amber-700 dark:text-amber-300", offset: "mt-6" },
+  { medal: "🥇", ring: "from-gold to-gold-strong", pct: "text-gold-strong dark:text-gold", offset: "mt-0" },
+  { medal: "🥉", ring: "from-gold to-gold-ink", pct: "text-gold-strong dark:text-gold", offset: "mt-6" },
 ];
 
 const PodiumTile = memo(function PodiumTile({ entry, slot, showClass }: { entry: MeritStudentEntry | null; slot: 0 | 1 | 2; showClass: boolean }) {
@@ -351,7 +350,7 @@ function Top3Podium({ entries, showClass, onShare, sharing, hiddenState }: {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-2.5 sm:p-4 shadow-card">
       <div className="flex items-center gap-2 mb-2.5 px-0.5">
-        <span className="w-6 h-6 rounded-lg bg-gold/20 text-amber-700 dark:text-amber-300 flex items-center justify-center"><Crown className="w-3.5 h-3.5" /></span>
+        <span className="w-6 h-6 rounded-lg bg-gold/20 text-gold-strong dark:text-gold flex items-center justify-center"><Crown className="w-3.5 h-3.5" /></span>
         <div className="min-w-0 flex-1">
           <h3 className="font-heading font-bold text-[13px] sm:text-sm text-foreground leading-none">Top 3 Achievers</h3>
           <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
@@ -362,7 +361,7 @@ function Top3Podium({ entries, showClass, onShare, sharing, hiddenState }: {
           <button
             type="button" onClick={onShare} disabled={sharing}
             aria-label="Share the Top 3 Achievers"
-            className="shrink-0 inline-flex items-center gap-1 h-7 rounded-full border border-gold/40 bg-gold/10 px-2.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 active:scale-95 transition disabled:opacity-60"
+            className="shrink-0 inline-flex items-center gap-1 h-7 rounded-full border border-gold/40 bg-gold/10 px-2.5 text-[11px] font-bold text-gold-strong dark:text-gold active:scale-95 transition disabled:opacity-60"
           >
             {sharing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Share2 className="w-3 h-3" />} Share
           </button>
@@ -379,14 +378,14 @@ function Top3Podium({ entries, showClass, onShare, sharing, hiddenState }: {
 
 // ─── One ranked row (memoised; same markup for mobile + desktop) ─────────────
 const MEDAL_BG = [
-  "bg-gradient-to-br from-amber-400 to-yellow-600 text-white",
+  "bg-gradient-to-br from-gold to-gold-strong text-white",
   "bg-gradient-to-br from-slate-300 to-slate-500 text-white",
-  "bg-gradient-to-br from-amber-500 to-amber-800 text-white",
+  "bg-gradient-to-br from-gold to-gold-ink text-white",
 ];
 const ROW_TINT = [
-  "bg-gradient-to-r from-amber-100/70 to-transparent dark:from-amber-500/15",
+  "bg-gradient-to-r from-gold-soft/70 to-transparent dark:from-gold/15",
   "bg-gradient-to-r from-slate-100 to-transparent dark:from-slate-500/15",
-  "bg-gradient-to-r from-orange-100/60 to-transparent dark:from-amber-700/15",
+  "bg-gradient-to-r from-orange-100/60 to-transparent dark:from-gold-strong/15",
 ];
 const ROW_STYLE = { contentVisibility: "auto", containIntrinsicSize: "0 62px" } as const;
 
@@ -555,7 +554,7 @@ const MeritListPage = () => {
   const statItems = [
     { icon: Users, label: "Students", value: String(stats.total), tint: "text-blue-600 dark:text-blue-300" },
     { icon: CheckCircle2, label: `Pass · ${stats.passing}`, value: `${stats.passRate}%`, tint: "text-teal-600 dark:text-teal-300" },
-    { icon: TrendingUp, label: "Highest", value: stats.highest != null ? `${stats.highest.toFixed(1)}%` : "—", tint: "text-amber-600 dark:text-amber-300" },
+    { icon: TrendingUp, label: "Highest", value: stats.highest != null ? `${stats.highest.toFixed(1)}%` : "—", tint: "text-gold-strong dark:text-gold" },
     { icon: Target, label: "Average", value: `${stats.avg}%`, tint: "text-violet-600 dark:text-violet-300" },
   ];
 
@@ -563,25 +562,20 @@ const MeritListPage = () => {
     <PageLayout>
       <div className="min-h-screen bg-background">
         {/* ══════════ SMALL BANNER ══════════ */}
-        <section className="relative overflow-hidden gradient-hero">
+        <section className="relative overflow-hidden gradient-hero-ink border-b-2 border-foreground">
           <div className="absolute inset-0 dot-grid opacity-[0.1]" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-          <div className="container mx-auto px-4 relative z-10 py-9 md:py-14 flex items-center gap-3.5 max-w-5xl">
-            <div className="min-w-0 flex-1 text-center">
-              <h1 className="text-[2.6rem] md:text-6xl font-display font-semibold leading-[1.05] tracking-tight text-on-hero">
+          <div className="container mx-auto px-4 relative z-10 py-6 md:py-9 flex items-center gap-3.5 max-w-5xl">
+            <span className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center shrink-0">
+              <Trophy className="w-6 h-6 md:w-7 md:h-7" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[1.7rem] md:text-4xl font-display font-semibold leading-tight text-on-hero">
                 The <span className="italic text-gold">Merit List</span>
               </h1>
-              {/* gold rule + diamond, same ornament as the site's section headers */}
-              <div className="mt-3.5 flex items-center justify-center gap-2" aria-hidden="true">
-                <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold/80" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-                <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/80" />
-              </div>
-              <p className="mt-3.5 mx-auto max-w-xl text-[15px] md:text-xl font-light leading-snug tracking-wide text-on-hero-soft">
-                Official examination rankings from the school office
-              </p>
+              <p className="text-xs md:text-sm text-on-hero-soft leading-snug mt-1">Official examination rankings from the school office</p>
             </div>
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero absolute right-4 top-4">
+            <span className="hidden xs:inline-flex sm:inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-on-hero shrink-0">
               <ShieldCheck className="w-3 h-3 text-gold" /> Verified
             </span>
           </div>
@@ -597,7 +591,7 @@ const MeritListPage = () => {
               </div>
             ) : publishedLists.length === 0 ? (
               <div className="bg-card rounded-2xl border border-border p-8 text-center shadow-card">
-                <span className="w-12 h-12 rounded-2xl bg-gold/15 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto mb-3"><Trophy className="w-6 h-6" /></span>
+                <span className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-strong dark:text-gold flex items-center justify-center mx-auto mb-3"><Trophy className="w-6 h-6" /></span>
                 <h2 className="text-base md:text-lg font-heading font-bold text-foreground">No merit list published yet</h2>
                 <p className="text-xs text-muted-foreground mt-1.5 max-w-sm mx-auto leading-relaxed">
                   When the school office publishes the next merit list, it will appear here instantly.
@@ -624,7 +618,7 @@ const MeritListPage = () => {
                           {ml.scope === "school" ? <School className="w-3 h-3" /> : ml.scope === "school-bise" ? <Trophy className="w-3 h-3" /> : <BookOpen className="w-3 h-3" />}
                           {ml.scope === "school" ? "School" : ml.scope === "school-bise" ? "BISE" : `Class ${ml.class}`}
                           <span className="font-medium opacity-70">· {ml.year}</span>
-                          {soon && <span className="text-[9px] font-extrabold text-amber-600 dark:text-amber-400">SOON</span>}
+                          {soon && <span className="text-[9px] font-extrabold text-gold-strong dark:text-gold">SOON</span>}
                         </button>
                       );
                     })}
@@ -737,7 +731,7 @@ const MeritListPage = () => {
                             <div className="flex items-center justify-center gap-2 p-3 border-t border-border/60">
                               <button
                                 type="button" onClick={() => setVisible((v) => v + 50)}
-                                className="inline-flex items-center gap-1 h-8 rounded-full border border-gold/40 bg-gold/10 px-4 text-xs font-bold text-amber-700 dark:text-amber-300 active:scale-95 transition"
+                                className="inline-flex items-center gap-1 h-8 rounded-full border border-gold/40 bg-gold/10 px-4 text-xs font-bold text-gold-strong dark:text-gold active:scale-95 transition"
                               >
                                 <ChevronDown className="w-3.5 h-3.5" /> Show more ({filtered.length - visible})
                               </button>
@@ -754,7 +748,7 @@ const MeritListPage = () => {
                     )}
                   </div>
                 ) : (
-                  selectedList.publish_at && <ClientOnly><CountdownPanel list={selectedList} /></ClientOnly>
+                  selectedList.publish_at && <CountdownPanel list={selectedList} />
                 ))}
               </div>
             )}

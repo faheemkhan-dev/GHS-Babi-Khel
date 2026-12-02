@@ -127,7 +127,7 @@ export const PushOptIn = ({
       : (text && text.length <= 48 ? text : ctx.shortText);
     return (
       <div role="region" aria-label="Notification alerts"
-        className={`relative overflow-hidden rounded-2xl border border-black/5 bg-white text-[#0b2e1f] shadow-[0_14px_32px_-14px_rgba(11,46,31,0.35),0_1px_4px_rgba(11,46,31,0.08)] ring-1 ring-gold/30 dark:border-border dark:bg-card dark:text-foreground ${className}`}>
+        className={`relative overflow-hidden rounded-2xl border border-black/5 bg-white text-[hsl(var(--foreground))] shadow-[0_14px_32px_-14px_rgba(11,46,31,0.35),0_1px_4px_rgba(11,46,31,0.08)] ring-1 ring-gold/30 dark:border-border dark:bg-card dark:text-foreground ${className}`}>
         {/* gold accent rail + hairline */}
         <span className="pointer-events-none absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-gradient-to-b from-gold to-gold-strong" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" aria-hidden="true" />
@@ -143,7 +143,7 @@ export const PushOptIn = ({
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate font-heading text-[13px] font-bold tracking-tight">{sTitle}</p>
-            <p className="mt-px truncate text-[11px] font-medium text-[#0b2e1f]/60 dark:text-muted-foreground">{sText}</p>
+            <p className="mt-px truncate text-[11px] font-medium text-[hsl(var(--foreground))]/60 dark:text-muted-foreground">{sText}</p>
           </div>
           {off && (
             <button
@@ -155,7 +155,7 @@ export const PushOptIn = ({
             </button>
           )}
           {onDismiss && (
-            <button onClick={onDismiss} aria-label="Dismiss" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0b2e1f]/5 text-[#0b2e1f]/55 transition-colors hover:bg-[#0b2e1f]/10 hover:text-[#0b2e1f] dark:bg-secondary dark:text-muted-foreground dark:hover:text-foreground">
+            <button onClick={onDismiss} aria-label="Dismiss" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--foreground))]/5 text-[hsl(var(--foreground))]/55 transition-colors hover:bg-[hsl(var(--foreground))]/10 hover:text-[hsl(var(--foreground))] dark:bg-secondary dark:text-muted-foreground dark:hover:text-foreground">
               <X className="h-3.5 w-3.5" />
             </button>
           )}
@@ -165,7 +165,7 @@ export const PushOptIn = ({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl gradient-hero text-white p-4 sm:p-5 shadow-elevated ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl gradient-hero-ink text-white border-2 border-foreground p-4 sm:p-5 shadow-[5px_6px_0_hsl(var(--foreground))] ${className}`}>
       <div className="orb orb-gold w-40 h-40 -top-16 -right-10 opacity-70" aria-hidden="true" />
       <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" aria-hidden="true" />
       {onDismiss && (

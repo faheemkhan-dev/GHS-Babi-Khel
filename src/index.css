@@ -29,17 +29,26 @@
 
    Do not re-add the @import here. ─────────────────────────────────────────── */
 
-/* Self-hosted variable fonts (Inter UI/body + Playfair Display headings).
+/* Self-hosted fonts (Inter UI/body + Big Shoulders Display headings).
    Served from our own origin — no third-party request, so text styles
    correctly even on networks where Google Fonts is slow or blocked.
-   Playfair italic + Noto Nastaliq (Urdu) still come from the async Google
-   stylesheet in index.html. */
+   Noto Nastaliq (Urdu) still comes from the async Google stylesheet in
+   index.html. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/inter-var.woff2') format('woff2');
+}
+/* Big Shoulders 800 — the tall condensed UPPERCASE display face of the
+   Vellm-style design language (hero titles, buttons, section headings). */
+@font-face {
+  font-family: 'Big Shoulders';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/big-shoulders-800-latin.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Playfair Display';
@@ -51,13 +60,21 @@
 
 /* PERF (CLS): metric-matched local fallbacks. While the self-hosted woff2
    loads, text is laid out with these (size-adjust / ascent / descent tuned to
-   Inter and Playfair Display), so the swap does not move anything. */
+   Inter and Big Shoulders), so the swap does not move anything. */
 @font-face {
   font-family: 'Inter Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Roboto');
   size-adjust: 107.4%;
   ascent-override: 90.2%;
   descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Big Shoulders Fallback';
+  src: local('Arial Narrow'), local('Arial'), local('Helvetica Neue');
+  size-adjust: 62%;
+  ascent-override: 92%;
+  descent-override: 24%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -106,137 +123,137 @@
 @tailwind utilities;
 
 @layer base {
-  /* ─── GREEN & GOLD — Deep Forest Green + Heritage Gold ───
-     Institutional design language: soft green-tinted paper instead of stark
-     white, deep forest-green primary for buttons and active states, and
-     heritage-gold accents for honour moments — kickers, highlights, framed
-     details and hero CTAs. Neutrals are green-tinted, never pure grey;
-     everything is tuned for long reading comfort on low-end phones. */
+  /* ─── PAPER & INK — Vellm-style soft neo-brutalism ───
+     Institutional design language: warm paper cream (#f8f5f2) instead of
+     stark white, soft-ink (#232323) text / 2px borders / hard offset
+     shadows, coral (#f45d48) for primary CTAs and honour moments, teal
+     (#087878) for badges and info accents, blush (#f7e9e1) tints.
+     Every shadow is a HARD offset (zero blur) — the signature of the
+     style. Neutrals are warm-tinted, never pure grey. */
   :root {
     color-scheme: light;
-    --background: 90 60% 98%;
-    --foreground: 144 28% 14%;
+    --background: 30 33% 96%;        /* #f8f5f2 warm paper */
+    --foreground: 0 0% 14%;          /* #232323 soft ink */
 
-    --card: 0 0% 100%;
-    --card-foreground: 144 28% 14%;
+    --card: 40 43% 99%;              /* #fffdf9 milk card */
+    --card-foreground: 0 0% 14%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 144 28% 14%;
+    --popover: 40 43% 99%;
+    --popover-foreground: 0 0% 14%;
 
-    --primary: 144 61% 20%;
-    --primary-foreground: 90 60% 98%;
+    --primary: 7.3 88.7% 62%;            /* #f45d48 coral CTA */
+    --primary-foreground: 0 0% 14%;  /* ink text on coral */
 
-    --primary-dark: 144 62% 14%;
-    --primary-light: 150 51% 35%;
-    --primary-glow: 146 33% 62%;
+    --primary-dark: 7 84% 52%;
+    --primary-light: 7 89% 70%;
+    --primary-glow: 7 89% 74%;
 
-    --secondary: 129 30% 95%;
-    --secondary-foreground: 144 61% 20%;
+    --secondary: 24 65% 93%;         /* #f7e9e1 blush */
+    --secondary-foreground: 0 0% 14%;
 
-    --muted: 129 30% 95%;
-    --muted-foreground: 135 8% 39%;
+    --muted: 28 25% 92%;             /* #ebe6df warm sand */
+    --muted-foreground: 12 6% 36%;   /* #555150 warm grey */
 
-    --accent: 129 30% 95%;
-    --accent-foreground: 144 61% 20%;
+    --accent: 24 65% 93%;
+    --accent-foreground: 0 0% 14%;
 
-    --destructive: 0 74% 42%;
+    --destructive: 0 74% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 129 21% 87%;
-    --input: 129 21% 87%;
-    --ring: 43 89% 38%;
+    --border: 0 0% 14%;              /* #232323 ink borders */
+    --input: 0 0% 14%;
+    --ring: 174 88% 25%;             /* #087878 teal ring */
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
-    --success: 142 72% 29%;
-    --warning: 26 90% 37%;
+    --success: 174 88% 25%;          /* teal = success in this system */
+    --warning: 32 92% 50%;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 144 28% 14%;
-    --sidebar-primary: 144 61% 20%;
-    --sidebar-primary-foreground: 90 60% 98%;
-    --sidebar-accent: 129 30% 95%;
-    --sidebar-accent-foreground: 144 61% 20%;
-    --sidebar-border: 129 21% 87%;
-    --sidebar-ring: 43 89% 38%;
+    --sidebar-background: 40 43% 99%;
+    --sidebar-foreground: 0 0% 14%;
+    --sidebar-primary: 5 89% 62%;
+    --sidebar-primary-foreground: 0 0% 14%;
+    --sidebar-accent: 24 65% 93%;
+    --sidebar-accent-foreground: 0 0% 14%;
+    --sidebar-border: 0 0% 14%;
+    --sidebar-ring: 174 88% 25%;
 
-    --font-heading: 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif;
+    --font-heading: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif;
     --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-    --font-display: 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif;
+    --font-display: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif;
     --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
 
-    /* Heritage-gold signature accent — the honour tone of the Green & Gold
-       system (eyebrow labels, framed details, ticker, gradient text).
-       Deliberately distinct from the deep-green --primary so framed
-       elements (e.g. gold hexagon around a green-filled logo) keep their
-       separation. Does not replace --accent, which is used elsewhere. */
-    --gold: 43 89% 38%;
-    --gold-soft: 42 71% 86%;
-    --gold-strong: 41 87% 29%;   /* hover / pressed gold */
-    --gold-ink: 144 28% 14%;     /* text ON a solid gold fill (deep green ink) */
-    --primary-strong: 144 62% 14%;
+    /* Coral signature accent — the honour tone of the Paper & Ink system
+       (eyebrow labels, framed details, ticker, gradient text). Deliberately
+       distinct from the teal --ring so framed elements keep separation.
+       Does not replace --accent, which is used elsewhere. */
+    --gold: 7.3 88.7% 62%;               /* coral — legacy name kept so every utility works */
+    --gold-soft: 24 65% 93%;         /* blush */
+    --gold-strong: 7 84% 52%;        /* hover / pressed coral */
+    --gold-ink: 0 0% 14%;            /* text ON a solid coral fill (ink) */
+    --primary-strong: 7 84% 52%;
 
-    /* Institutional green (kept on the legacy --azure name so every existing
-       utility keeps working) — the calm counterpoint used for links, nav
-       active states, info chips and icon accents, so the site reads scholarly
-       while CTAs and honour details stay gold. */
-    --azure: 150 51% 35%;
-    --azure-strong: 144 61% 20%;
-    --azure-soft: 129 30% 95%;
+    /* Teal institutional accent (kept on the legacy --azure name so every
+       existing utility keeps working) — used for links, nav active states,
+       info chips and icon accents, so the site reads scholarly while CTAs
+       and honour details stay coral. */
+    --azure: 174 88% 25%;            /* #087878 */
+    --azure-strong: 175 91% 18%;     /* #066464 */
+    --azure-soft: 178 45% 92%;       /* #e2f0f0 */
 
-    --gradient-hero: linear-gradient(135deg, hsl(144 62% 14%), hsl(147 55% 18%), hsl(150 45% 24%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(129 30% 97%));
-    --gradient-accent: linear-gradient(135deg, hsl(43 89% 38%), hsl(40 85% 47%));
-    --shadow-card: 0 8px 24px -12px hsl(144 60% 15% / 0.16);
-    --shadow-elevated: 0 20px 46px -20px hsl(144 60% 15% / 0.24);
+    --gradient-hero: linear-gradient(135deg, #f8f5f2, #f7e9e1 55%, #f4dfd4);
+    --gradient-card: linear-gradient(145deg, #fffdf9, #faf6f1);
+    --gradient-accent: linear-gradient(135deg, #f45d48, #f0764f);
+    --shadow-card: 3px 4px 0 #232323;
+    --shadow-elevated: 5px 6px 0 #232323;
   }
 
-  /* ─── GREEN & GOLD DARK — deep green-black, never heavy grey ─── */
+  /* ─── PAPER & INK DARK — warm ink-black, never heavy grey ─── */
   .dark {
     color-scheme: dark;
-    --background: 147 48% 8%;
-    --foreground: 138 39% 94%;
-    --card: 143 39% 12%;
-    --card-foreground: 138 39% 94%;
-    --popover: 143 39% 12%;
-    --popover-foreground: 138 39% 94%;
-    --primary: 146 40% 56%;
-    --primary-foreground: 147 48% 8%;
-    --primary-dark: 148 60% 24%;
-    --primary-light: 146 36% 66%;
-    --primary-glow: 146 36% 66%;
-    --secondary: 147 34% 15%;
-    --secondary-foreground: 138 39% 94%;
-    --muted: 147 34% 15%;
-    --muted-foreground: 140 11% 62%;
-    --accent: 147 34% 15%;
-    --accent-foreground: 138 39% 94%;
-    --gold: 43 74% 66%;
-    --gold-soft: 43 49% 15%;
-    --gold-strong: 43 84% 74%;
-    --gold-ink: 147 48% 8%;
-    --primary-strong: 148 55% 30%;
-    --azure: 146 40% 56%;
-    --azure-strong: 148 55% 30%;
-    --azure-soft: 147 34% 15%;
+    --background: 20 12% 10%;        /* #1d1a18 warm ink-black */
+    --foreground: 30 25% 93%;        /* #f4efe9 warm paper text */
+    --card: 20 11% 14%;              /* #262220 */
+    --card-foreground: 30 25% 93%;
+    --popover: 20 11% 14%;
+    --popover-foreground: 30 25% 93%;
+    --primary: 7.3 88.7% 64%;            /* coral stays vivid on dark */
+    --primary-foreground: 20 12% 10%;
+    --primary-dark: 7 84% 52%;
+    --primary-light: 7 89% 72%;
+    --primary-glow: 7 89% 72%;
+    --secondary: 20 9% 18%;          /* #2e2926 */
+    --secondary-foreground: 30 25% 93%;
+    --muted: 20 9% 18%;
+    --muted-foreground: 25 10% 66%;
+    --accent: 20 9% 18%;
+    --accent-foreground: 30 25% 93%;
+    --gold: 7.3 88.7% 64%;
+    --gold-soft: 5 45% 20%;
+    --gold-strong: 7 92% 72%;
+    --gold-ink: 20 12% 10%;
+    --primary-strong: 7 84% 58%;
+    --azure: 174 70% 55%;
+    --azure-strong: 174 80% 45%;
+    --azure-soft: 175 30% 16%;
     --destructive: 0 91% 71%;
-    --destructive-foreground: 147 48% 8%;
-    --border: 141 28% 20%;
-    --input: 141 28% 20%;
-    --ring: 43 74% 66%;
-    --sidebar-background: 143 39% 12%;
-    --sidebar-foreground: 138 39% 94%;
-    --sidebar-primary: 146 40% 56%;
-    --sidebar-primary-foreground: 147 48% 8%;
-    --sidebar-accent: 147 34% 15%;
-    --sidebar-accent-foreground: 138 39% 94%;
-    --sidebar-border: 141 28% 20%;
-    --sidebar-ring: 43 74% 66%;
-    --gradient-hero: linear-gradient(135deg, hsl(147 48% 8%), hsl(147 42% 12%), hsl(150 35% 16%));
-    --gradient-card: linear-gradient(145deg, hsl(143 39% 13%), hsl(147 34% 10%));
-    --gradient-accent: linear-gradient(135deg, hsl(43 74% 55%), hsl(45 84% 62%));
-    --shadow-card: 0 4px 20px -4px hsl(150 60% 3% / 0.45);
-    --shadow-elevated: 0 12px 40px -8px hsl(150 60% 3% / 0.6);
+    --destructive-foreground: 20 12% 10%;
+    --border: 25 8% 85%;             /* paper-bright borders on dark */
+    --input: 25 8% 85%;
+    --ring: 174 70% 55%;
+    --sidebar-background: 20 11% 14%;
+    --sidebar-foreground: 30 25% 93%;
+    --sidebar-primary: 5 89% 64%;
+    --sidebar-primary-foreground: 20 12% 10%;
+    --sidebar-accent: 20 9% 18%;
+    --sidebar-accent-foreground: 30 25% 93%;
+    --sidebar-border: 25 8% 85%;
+    --sidebar-ring: 174 70% 55%;
+    --gradient-hero: linear-gradient(135deg, #1d1a18, #262220 55%, #2e2926);
+    --gradient-card: linear-gradient(145deg, #262220, #211d1b);
+    --gradient-accent: linear-gradient(135deg, #f45d48, #e04e3a);
+    --shadow-card: 3px 4px 0 hsl(30 25% 93% / 0.9);
+    --shadow-elevated: 5px 6px 0 hsl(30 25% 93% / 0.9);
   }
 
 
@@ -272,7 +289,10 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    @apply font-bold tracking-tight;
+    @apply font-extrabold tracking-tight;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
   }
 }
 
@@ -301,18 +321,27 @@
     background: var(--gradient-hero);
   }
 
+  /* Dark ink hero — deep teal → ink gradient for sections that keep WHITE
+     text (About/Contact/FAQ closing CTAs, auth screens, push opt-in).
+     The regular .gradient-hero is now light paper in light mode, so any
+     white-text banner must use this variant instead. */
+  .gradient-hero-ink {
+    background: linear-gradient(135deg, #065f5f, #087878 45%, #232323);
+  }
+  .dark .gradient-hero-ink {
+    background: linear-gradient(135deg, #1d1a18, #23201d 50%, #2a2622);
+  }
+
   /* Result Card header only — a translucent deep-forest-green glass look,
      matching the Green & Gold brand (nav banners and other hero sections use
      the site-wide .gradient-hero). Scoped so it never affects any other
      page. */
   .result-hero-blue {
     background: linear-gradient(135deg,
-      rgba(14, 59, 32, 0.96),
-      rgba(20, 83, 45, 0.93) 45%,
-      rgba(43, 134, 89, 0.90)
+      hsl(var(--azure-strong)),
+      hsl(var(--azure)) 55%,
+      hsl(174 80% 32%)
     );
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
 
   .gradient-card {
@@ -335,13 +364,44 @@
     @apply bg-card/80 backdrop-blur-lg;
   }
 
-  /* Signature selection highlight — heritage gold in every theme, so
-     selected words always read as a brand moment. */
+  /* Signature selection highlight — coral in every theme, so selected
+     words always read as a brand moment. */
   ::selection {
     background: hsl(var(--gold) / 0.30);
   }
   .dark ::selection {
     background: hsl(var(--gold) / 0.38);
+  }
+
+  /* ─── Hard-shadow button system (Vellm-style) ─────────────────────────
+     Every raised control gets: 2px ink border, hard 0-blur offset shadow,
+     lift on hover (shadow grows, element rises), press on active (shadow
+     collapses, element drops). Pure compositor properties. */
+  .btn-hard {
+    border: 2px solid hsl(var(--foreground));
+    box-shadow: 0 4px 0 hsl(var(--foreground));
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .btn-hard:hover {
+    box-shadow: 0 6px 0 hsl(var(--foreground));
+    transform: translateY(-2px);
+  }
+  .btn-hard:active {
+    box-shadow: 0 1px 0 hsl(var(--foreground));
+    transform: translateY(3px);
+  }
+
+  /* Hard-shadow card — 2px ink border + hard offset shadow (no blur). */
+  .card-hard {
+    border: 2px solid hsl(var(--foreground));
+    box-shadow: var(--shadow-card);
+  }
+  .card-hard-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-hard-hover:hover {
+    box-shadow: var(--shadow-elevated);
+    transform: translate(-2px, -2px);
   }
 
   /* Shimmer skeleton animation — GPU-safe for Android Chrome.
@@ -357,14 +417,13 @@
     50%       { opacity: 0.45; }
   }
 
-  /* Premium hover card effect — gentle lift, whisper-soft shadow */
+  /* Premium hover card effect — hard-shadow lift (Vellm-style) */
   .hover-card-premium {
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .hover-card-premium:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 14px 30px -10px hsl(var(--primary) / 0.14);
-    border-color: hsl(var(--primary) / 0.45);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-elevated);
   }
 
   /* 3D tilt parent */
@@ -374,14 +433,16 @@
 
   /* Primary button glow — softened: a hint of warmth, not a halo */
   .btn-glow {
-    transition: all 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 0 hsl(var(--foreground));
   }
   .btn-glow:hover {
-    transform: scale(1.02);
-    box-shadow: 0 6px 18px -6px hsl(var(--primary) / 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 hsl(var(--foreground));
   }
   .btn-glow:active {
-    transform: scale(0.97);
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 hsl(var(--foreground));
   }
 
   /* Notice row hover */
@@ -423,43 +484,43 @@
 
   /* ─── Unified premium card style ─── */
   .card-premium {
-    @apply bg-card rounded-2xl border border-border/80 shadow-card transition-all duration-300;
+    @apply bg-card rounded-2xl border-2 border-foreground shadow-card transition-all duration-300;
   }
   .card-premium:hover {
-    @apply shadow-elevated border-azure/35;
-    transform: translateY(-3px);
+    @apply shadow-elevated;
+    transform: translate(-2px, -2px);
   }
 
-  /* ─── Unified premium icon tile (replaces rainbow gradients) ───
-     Soft sapphire-blue gradient — the professional accent that keeps
-     feature icons calm and corporate while CTAs stay tangerine. */
+  /* ─── Unified premium icon tile — coral fill, ink border, hard shadow ─── */
   .icon-tile {
-    @apply rounded-2xl flex items-center justify-center shadow-sm transition-transform duration-300;
-    background: linear-gradient(135deg, hsl(var(--azure-strong)), hsl(var(--azure)));
-    color: #ffffff;
+    @apply rounded-2xl flex items-center justify-center transition-transform duration-300;
+    background: hsl(var(--gold));
+    color: hsl(var(--gold-ink));
+    border: 2px solid hsl(var(--foreground));
+    box-shadow: 3px 4px 0 hsl(var(--foreground));
   }
   .group:hover .icon-tile {
     transform: scale(1.06);
   }
 
-  /* ─── Section eyebrow label (unified) — heritage gold, institutional ─── */
+  /* ─── Section eyebrow label (unified) — teal, institutional ─── */
   .eyebrow {
-    @apply text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-gold-strong dark:text-gold;
+    @apply text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-azure dark:text-gold;
   }
 
   /* ─── Section heading (unified hierarchy) ─── */
   .section-title {
-    @apply mt-3 text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight leading-tight;
+    @apply mt-3 text-3xl md:text-4xl lg:text-5xl font-heading font-extrabold text-foreground tracking-tight leading-[0.95];
   }
   .section-subtitle {
     @apply mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed;
   }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar — ink thumb on paper track */
 ::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: hsl(var(--secondary)); }
-::-webkit-scrollbar-thumb { background: hsl(var(--gold) / 0.65); border-radius: 3px; }
+::-webkit-scrollbar-track { background: hsl(var(--muted)); }
+::-webkit-scrollbar-thumb { background: hsl(var(--foreground) / 0.65); border-radius: 3px; }
 
 /* ✅ Reduce motion for users who prefer it — improves perf & accessibility */
 @media (prefers-reduced-motion: reduce) {
@@ -524,13 +585,13 @@
   line-height: 1.7;
 }
 
-/* Editorial paper-grain texture — used as the masthead background so it
-   reads as printed parchment instead of a flat cream box. */
+/* Editorial paper texture — used as the masthead background so it reads as
+   warm paper with a whisper of coral + teal instead of a flat cream box. */
 .paper-grain {
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(20, 83, 45, 0.035) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(184, 134, 11, 0.03) 0%, transparent 50%),
-    linear-gradient(160deg, hsl(120 40% 97%) 0%, hsl(129 30% 95%) 55%, hsl(135 25% 91%) 100%);
+    radial-gradient(circle at 20% 30%, rgba(244, 93, 72, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(8, 120, 120, 0.04) 0%, transparent 50%),
+    linear-gradient(160deg, #faf7f4 0%, #f8f5f2 55%, #f4dfd4 100%);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -746,6 +807,7 @@
     hsl(var(--gold)) 0%,
     hsl(var(--gold) / 0.55) 50%,
     hsl(var(--gold)) 100%);
+  /* coral underline (token-driven) */
   transform: translateX(-50%) scaleX(0);
   transform-origin: center;
   transition: transform 0.22s ease-out;
@@ -882,14 +944,14 @@
 }
 .orb-gold {
   background: radial-gradient(circle at 35% 35%,
-    hsl(var(--gold) / 0.14) 0%,
-    hsl(var(--gold) / 0.05) 45%,
+    hsl(var(--gold) / 0.16) 0%,
+    hsl(var(--gold) / 0.06) 45%,
     transparent 70%);
 }
 .orb-primary {
   background: radial-gradient(circle at 35% 35%,
-    hsl(var(--primary-light) / 0.12) 0%,
-    hsl(var(--primary) / 0.05) 50%,
+    hsl(var(--azure) / 0.13) 0%,
+    hsl(var(--azure) / 0.05) 50%,
     transparent 72%);
 }
 .orb-light {
@@ -901,7 +963,7 @@
 
 /* ── 5. Decorative hero dot-grid (static, pure CSS background) ── */
 .dot-grid {
-  background-image: radial-gradient(hsl(var(--gold) / 0.35) 1px, transparent 1.5px);
+  background-image: radial-gradient(hsl(var(--foreground) / 0.14) 1px, transparent 1.5px);
   background-size: 22px 22px;
 }
 
@@ -929,10 +991,10 @@
 
 /* ── 404 sky — a pale Peshawar dawn for the kite page (theme-aware) ── */
 .sky-dawn {
-  background: linear-gradient(180deg, #f8efdc 0%, #f3e0bc 48%, #eccf9f 100%);
+  background: linear-gradient(180deg, #f8f5f2 0%, #f7e9e1 48%, #f4dfd4 100%);
 }
 .dark .sky-dawn {
-  background: linear-gradient(180deg, #1b1510 0%, #241a12 55%, #2c2014 100%);
+  background: linear-gradient(180deg, #1d1a18 0%, #23201d 55%, #2a2622 100%);
 }
 .sky-cloud {
   background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
@@ -992,13 +1054,13 @@
   body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
   /* Balanced, tidy multi-line headings (graceful no-op where unsupported) */
   h1, h2, h3 { text-wrap: balance; }
-  /* WCAG 2.2 visible heritage-gold keyboard focus ring */
-  :focus-visible { outline: 2px solid hsl(var(--gold)); outline-offset: 2px; }
+  /* WCAG 2.2 visible teal keyboard focus ring */
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
   input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
 }
 
 @layer utilities {
-  /* Gold underline flourish under a heading */
+  /* Coral underline flourish under a heading */
   .gold-underline { position: relative; display: inline-block; }
   .gold-underline::after {
     content: "";
@@ -1010,29 +1072,35 @@
     border-radius: 999px;
     background: linear-gradient(90deg, hsl(var(--gold)), hsl(var(--gold) / 0.45));
   }
-  /* Small gold section kicker */
+  /* Small teal section kicker */
   .kicker {
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: hsl(var(--gold));
+    color: hsl(var(--azure));
   }
-  /* Solid gold call-to-action: gold fill, deep-green ink, stronger gold on hover */
+  /* Solid coral call-to-action: coral fill, ink text, hard offset shadow,
+     lift on hover / press on active (the Vellm button behaviour). */
   .btn-gold {
     background: hsl(var(--gold));
     color: hsl(var(--gold-ink));
-    box-shadow: 0 6px 16px -8px hsl(var(--gold) / 0.7);
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    border: 2px solid hsl(var(--foreground));
+    box-shadow: 0 4px 0 hsl(var(--foreground));
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   }
   .btn-gold:hover {
     background: hsl(var(--gold-strong));
-    box-shadow: 0 10px 22px -10px hsl(var(--gold) / 0.8);
+    box-shadow: 0 6px 0 hsl(var(--foreground));
+    transform: translateY(-2px);
   }
-  :root:not(.dark) .btn-gold:hover { color: #fff; }
+  .btn-gold:active {
+    box-shadow: 0 1px 0 hsl(var(--foreground));
+    transform: translateY(3px);
+  }
 }
 
-/* Mobile bottom dock — gold indicator tab above the active icon */
+/* Mobile bottom dock — coral indicator tab above the active icon */
 .dock-bar a[data-active] { position: relative; }
 .dock-bar a[data-active]::before {
   content: "";
@@ -1046,7 +1114,7 @@
   background: hsl(var(--gold));
   pointer-events: none;
 }
-.dock-bar { box-shadow: 0 -8px 24px -16px hsl(var(--primary) / 0.28); }
+.dock-bar { box-shadow: 0 -3px 0 hsl(var(--foreground)); }
 .dock-item, .admin-dock-item { transition: color 0.2s ease, transform 0.2s ease; }
 .dock-item:active, .admin-dock-item:active { transform: scale(0.94); }
 
@@ -1087,21 +1155,22 @@ main .admin-thin-shadow-none { box-shadow: none !important; }
 }
 
 
-/* ─── DARK THEME: calm, deep greens (matches the news ticker) ─────────────
+/* ─── DARK THEME: calm deep tones (matches the news ticker) ─────────────
    Tailwind's stock emerald/green shades are neon on the near-black dark
-   background. In dark mode only, map the bright solid shades to the same
-   deep greens the ticker uses; text shades become a soft sage that stays
-   clearly readable. Light theme is untouched. Opacity variants such as
-   bg-emerald-500/10 are separate classes and keep working as before. */
+   background. In dark mode only, map the bright solid shades to muted
+   institutional tones; text shades become soft and readable. Light theme
+   is untouched. Opacity variants such as bg-emerald-500/10 are separate
+   classes and keep working as before. */
 .dark .bg-emerald-400, .dark .bg-emerald-500, .dark .bg-green-400, .dark .bg-green-500,
-.dark .dark\:bg-emerald-400, .dark .dark\:bg-emerald-500 { background-color: hsl(148 55% 30%); }
-.dark .bg-emerald-600, .dark .bg-green-600 { background-color: hsl(148 60% 26%); }
+.dark .dark\:bg-emerald-400, .dark .dark\:bg-emerald-500 { background-color: hsl(174 45% 32%); }
+.dark .bg-emerald-600, .dark .bg-green-600 { background-color: hsl(175 50% 26%); }
 .dark .text-emerald-300, .dark .text-emerald-400, .dark .text-emerald-500,
 .dark .text-green-300, .dark .text-green-400, .dark .text-green-500,
 .dark .dark\:text-emerald-300, .dark .dark\:text-emerald-400,
-.dark .dark\:text-green-300, .dark .dark\:text-green-400 { color: hsl(146 36% 64%); }
-.dark .border-emerald-400, .dark .border-emerald-500, .dark .border-green-500 { border-color: hsl(148 45% 34%); }
+.dark .dark\:text-green-300, .dark .dark\:text-green-400 { color: hsl(172 45% 62%); }
+.dark .border-emerald-400, .dark .border-emerald-500, .dark .border-green-500 { border-color: hsl(174 40% 36%); }
 
-/* Exam Duties page — luxe serif heading face */
-:root { --font-luxe: 'Cormorant Garamond', 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif; }
-.font-luxe { font-family: var(--font-luxe); letter-spacing: -0.015em; }
+/* Exam Duties / admission pages — display headings follow the site-wide
+   Big Shoulders display face (unified style; the old luxe serif is gone). */
+:root { --font-luxe: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif; }
+.font-luxe { font-family: var(--font-luxe); letter-spacing: 0.01em; text-transform: uppercase; }

@@ -118,7 +118,7 @@ const SearchPage = () => {
   const groups = [
     { key: "pages",    label: "Pages",    icon: Compass,    items: results.pages,    color: "text-primary"        },
     { key: "notices",  label: "Notices",  icon: Bell,       items: results.notices,  color: "text-red-500"        },
-    { key: "teachers", label: "Teachers", icon: Users,      items: results.teachers, color: "text-emerald-500"    },
+    { key: "teachers", label: "Teachers", icon: Users,      items: results.teachers, color: "text-azure"    },
   ];
 
   return (

@@ -90,7 +90,7 @@ function StatTile({ icon: Icon, label, value }: {
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-card px-2 py-3 text-center shadow-card">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-gold" />
       <Icon className="mx-auto h-4 w-4 text-primary" />
       <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       <p className="mt-0.5 break-words text-[15px] font-bold leading-tight text-foreground sm:text-lg" style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}>{value}</p>
@@ -300,7 +300,7 @@ function AdmissionHome({
         <section className="mt-10" style={lazySection}>
           <SectionTitle kicker="Process">How to Apply</SectionTitle>
           <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-gold" />
             <ol className="relative ml-8 space-y-3 border-l-2 border-gold/30 py-5 pl-6 pr-4 sm:ml-10">
               {STEPS.map((s, i) => {
                 const isLast = i === STEPS.length - 1;
@@ -383,7 +383,7 @@ function AdmissionHome({
         {/* ── IMPORTANT INSTRUCTIONS ─────────────────────────────────────── */}
         <section className="mt-12" style={lazySection}>
           <div className="overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+            <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-gold" />
             <div className="p-4 sm:p-5">
               <div className="mb-4 text-center">
                 <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold-strong ring-2 ring-gold/25">
@@ -425,7 +425,7 @@ function AdmissionHome({
           <SectionTitle kicker="Resources" hint="Printable forms and guides">Downloads</SectionTitle>
 
           <div className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-            <div aria-hidden className="h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+            <div aria-hidden className="h-[3px] bg-gradient-to-r from-primary via-emerald-500 to-gold" />
             <ul className="divide-y divide-border/60">
               <li>
                 <button

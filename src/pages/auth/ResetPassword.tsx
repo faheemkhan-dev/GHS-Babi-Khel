@@ -93,7 +93,7 @@ const ResetPassword = () => {
   // Show spinner while waiting for Supabase to exchange the recovery code
   if (pageState === "loading") {
     return (
-      <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
+      <div className="min-h-screen bg-secondary/60 flex items-center justify-center p-4">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-on-hero mx-auto mb-3" />
           <p className="text-sm text-on-hero-soft">Verifying reset link…</p>
@@ -105,7 +105,7 @@ const ResetPassword = () => {
   // Invalid / expired link
   if (pageState === "invalid") {
     return (
-      <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
+      <div className="min-h-screen bg-secondary/60 flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -132,7 +132,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
+    <div className="min-h-screen bg-secondary/60 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}

@@ -66,7 +66,7 @@ const medalLabel = (pos: number) =>
 
 // Visual theme presets — admin picks one at publish time, student view inherits
 const THEME_PRESETS = [
-  { id: "gold",    label: "Royal Gold",    from: "from-amber-500",  to: "to-yellow-600",  accent: "text-amber-600",  ring: "ring-amber-400/40"  },
+  { id: "gold",    label: "Royal Gold",    from: "from-gold",  to: "to-gold-strong",  accent: "text-gold-strong",  ring: "ring-gold/40"  },
   { id: "royal",   label: "Royal Blue",    from: "from-blue-600",   to: "to-indigo-700",  accent: "text-blue-600",   ring: "ring-blue-400/40"   },
   { id: "emerald", label: "Emerald Pride", from: "from-emerald-500",to: "to-teal-700",    accent: "text-emerald-600",ring: "ring-emerald-400/40"},
   { id: "rose",    label: "Rose Honour",   from: "from-rose-500",   to: "to-pink-700",    accent: "text-rose-600",   ring: "ring-rose-400/40"   },
@@ -665,7 +665,7 @@ function CountdownBadge({ publishAt }: { publishAt: string }) {
       ? `${hours}h ${mins}m ${secs}s`
       : `${mins}m ${secs}s`;
   return (
-    <Badge className="bg-amber-100 text-amber-800 gap-1 animate-pulse">
+    <Badge className="bg-gold-soft text-gold-ink gap-1 animate-pulse">
       <Clock className="w-3 h-3" /> {label}
     </Badge>
   );
@@ -701,7 +701,7 @@ function StatsRow({ entries }: { entries: MeritEntry[] }) {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       <StatCard icon={Users}        label="Total Students" value={entries.length}           accent="bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300" />
       <StatCard icon={CheckCircle2} label="Pass Rate"      value={`${passRate}%`} sub={`${passing.length} passed`} accent="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300" />
-      <StatCard icon={TrendingUp}   label="Highest %"      value={`${highest.toFixed(1)}%`} accent="bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300" />
+      <StatCard icon={TrendingUp}   label="Highest %"      value={`${highest.toFixed(1)}%`} accent="bg-gold-soft dark:bg-amber-900/40 text-gold-strong dark:text-gold" />
       <StatCard icon={Target}       label="Average %"      value={`${avg}%`}                accent="bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-300" />
     </div>
   );
@@ -716,18 +716,18 @@ function Top3Podium({ entries, showClass = false }: { entries: MeritEntry[]; sho
   const heights = ["h-14 sm:h-24", "h-20 sm:h-32", "h-11 sm:h-20"]; // 2nd, 1st, 3rd — shorter on mobile so the card doesn't overflow
   const medalColors = [
     "from-gray-300 to-gray-400",   // 2nd - silver
-    "from-amber-400 to-yellow-500", // 1st - gold
-    "from-orange-400 to-amber-600", // 3rd - bronze
+    "from-gold to-yellow-500", // 1st - gold
+    "from-orange-400 to-gold-strong", // 3rd - bronze
   ];
   const medalEmojis = ["🥈", "🥇", "🥉"];
   const podiumRanks = [2, 1, 3];
 
   return (
-    <div className="rounded-2xl border border-amber-200/70 dark:border-amber-800/40 bg-gradient-to-br from-amber-50/70 via-card to-yellow-50/40 dark:from-amber-950/20 dark:to-yellow-950/10 p-3.5 sm:p-5 overflow-hidden shadow-sm">
+    <div className="rounded-2xl border border-gold-soft/70 dark:border-gold-ink/40 bg-gradient-to-br from-gold-soft/70 via-card to-yellow-50/40 dark:from-amber-950/20 dark:to-yellow-950/10 p-3.5 sm:p-5 overflow-hidden shadow-sm">
       <div className="flex items-center gap-2 mb-3 sm:mb-4">
-        <Crown className="w-4 h-4 text-amber-500" />
+        <Crown className="w-4 h-4 text-gold" />
         <h3 className="text-sm font-bold">Top 3 Achievers</h3>
-        <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+        <Sparkles className="w-3.5 h-3.5 text-gold animate-pulse" />
       </div>
       <div className="flex items-end justify-center gap-1.5 sm:gap-6">
         {order.map((entry, idx) => {
@@ -750,14 +750,14 @@ function Top3Podium({ entries, showClass = false }: { entries: MeritEntry[]; sho
                 </span>
               </div>
               {/* Name & details */}
-              <p className={`text-[11px] sm:text-sm font-bold leading-tight line-clamp-2 break-words w-full px-0.5 ${isFirst ? "text-amber-700 dark:text-amber-300" : ""}`}>
+              <p className={`text-[11px] sm:text-sm font-bold leading-tight line-clamp-2 break-words w-full px-0.5 ${isFirst ? "text-gold-strong dark:text-gold" : ""}`}>
                 {entry.full_name}
               </p>
               <div className="flex items-center gap-1 mt-0.5 flex-wrap justify-center">
                 {showClass && <span className="text-[9px] sm:text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded whitespace-nowrap">Cls {entry.class}</span>}
                 <span className="text-[9px] sm:text-[10px] text-muted-foreground font-mono truncate">{entry.roll_number}</span>
               </div>
-              <p className={`text-xs sm:text-base font-black tabular-nums mt-1 ${isFirst ? "text-amber-600" : "text-foreground"}`}>
+              <p className={`text-xs sm:text-base font-black tabular-nums mt-1 ${isFirst ? "text-gold-strong" : "text-foreground"}`}>
                 {Number(entry.percentage).toFixed(1)}%
               </p>
               {/* Podium pillar */}
@@ -774,14 +774,14 @@ function Top3Podium({ entries, showClass = false }: { entries: MeritEntry[]; sho
 
 // ─── Merit Table UI (mobile ranking cards + desktop table) ───────────────────
 const rankStyle = (i: number) =>
-  i === 0 ? "bg-gradient-to-br from-amber-300 to-yellow-500 text-amber-950"
+  i === 0 ? "bg-gradient-to-br from-gold to-yellow-500 text-amber-950"
   : i === 1 ? "bg-gradient-to-br from-gray-200 to-gray-400 text-gray-800"
-  : i === 2 ? "bg-gradient-to-br from-orange-300 to-amber-500 text-orange-950"
+  : i === 2 ? "bg-gradient-to-br from-orange-300 to-gold text-orange-950"
   : "bg-secondary text-muted-foreground";
 
 function PassPill({ pass }: { pass: boolean }) {
   return (
-    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border ${
+    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
       pass
         ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800"
         : "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800"
@@ -820,7 +820,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Medal className="w-4 h-4 text-amber-500" /> Ranking
+          <Medal className="w-4 h-4 text-gold" /> Ranking
           <span className="text-[11px] font-normal text-muted-foreground">({entries.length})</span>
         </h3>
       </div>
@@ -832,7 +832,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Search name, roll no${showClass ? " or class" : ""}`}
-          className="pl-10 h-10 text-sm rounded-[3px] border-border/60 bg-card shadow-none"
+          className="pl-10 h-10 text-sm rounded-full border-border/60 bg-card shadow-none"
         />
         {search && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
@@ -846,7 +846,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
         {filtered.map((e, i) => {
           const idx = entries.indexOf(e);
           return (
-            <div key={`${e.student_id}-${i}`} className={`rounded-2xl border bg-card p-3 shadow-sm ${idx < 3 ? "border-amber-300/60" : "border-border/60"}`}>
+            <div key={`${e.student_id}-${i}`} className={`rounded-2xl border bg-card p-3 shadow-sm ${idx < 3 ? "border-gold/60" : "border-border/60"}`}>
               <div className="flex items-center gap-3">
                 <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${rankStyle(idx)}`}>{idx + 1}</span>
                 <MeritAvatar e={e} />
@@ -866,7 +866,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
                 <div className="h-1.5 flex-1 rounded-full bg-secondary overflow-hidden">
                   <div className={`h-full rounded-full ${e.is_pass ? "bg-emerald-500" : "bg-red-400"}`} style={{ width: `${Math.max(0, Math.min(100, Number(e.percentage)))}%` }} />
                 </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border border-border/60 bg-muted/60 text-foreground">{e.grade}</span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border/60 bg-muted/60 text-foreground">{e.grade}</span>
                 <PassPill pass={e.is_pass} />
               </div>
             </div>
@@ -897,11 +897,11 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
               {filtered.map((e, i) => {
                 const idx = entries.indexOf(e);
                 return (
-                  <tr key={`${e.student_id}-${i}`} className={`border-t border-border/50 transition-colors ${idx < 3 ? "bg-amber-50/50 dark:bg-amber-900/10" : "hover:bg-primary/5"}`}>
+                  <tr key={`${e.student_id}-${i}`} className={`border-t border-border/50 transition-colors ${idx < 3 ? "bg-gold-soft/50 dark:bg-amber-900/10" : "hover:bg-primary/5"}`}>
                     <td className="px-3 py-2 text-center">
                       <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${rankStyle(idx)}`}>{idx + 1}</span>
                     </td>
-                    {showClass && <td className="px-3 py-2"><span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-[3px] whitespace-nowrap">Class {e.class}</span></td>}
+                    {showClass && <td className="px-3 py-2"><span className="text-[11px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full whitespace-nowrap">Class {e.class}</span></td>}
                     <td className="px-3 py-2 text-muted-foreground font-mono text-xs">{e.roll_number}</td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2.5">
@@ -911,7 +911,7 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
                     </td>
                     <td className="px-3 py-2 text-center text-xs font-mono text-muted-foreground whitespace-nowrap">{e.obtained_marks}/{e.total_marks}</td>
                     <td className="px-3 py-2 text-center font-bold tabular-nums">{Number(e.percentage).toFixed(1)}%</td>
-                    <td className="px-3 py-2 text-center"><span className="text-[10px] font-semibold px-2 py-0.5 rounded-[3px] border border-border/60 bg-muted/60">{e.grade}</span></td>
+                    <td className="px-3 py-2 text-center"><span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border/60 bg-muted/60">{e.grade}</span></td>
                     <td className="px-3 py-2 text-center"><PassPill pass={e.is_pass} /></td>
                   </tr>
                 );
@@ -1098,8 +1098,8 @@ function PublishDialog({
 
   const selectedTheme = THEME_PRESETS.find(t => t.id === theme) || THEME_PRESETS[0];
   const sectionLabel = "mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
-  const chip = "inline-flex items-center gap-1.5 rounded-[3px] border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
-  const quick = "inline-flex items-center gap-1.5 rounded-[3px] border border-border/70 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted";
+  const chip = "inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
+  const quick = "inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
@@ -1124,7 +1124,7 @@ function PublishDialog({
               <span className={chip}>{year}</span>
               <span className={chip}><Users className="h-3 w-3" /> {visibleCount} of {totalStudents} visible</span>
               {hiddenIds.size > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/70 bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-gold-strong dark:border-gold-strong/60 dark:bg-amber-950/30 dark:text-gold">
                   <EyeOff className="h-3 w-3" /> {hiddenIds.size} hidden
                 </span>
               )}
@@ -1133,7 +1133,7 @@ function PublishDialog({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1149,7 +1149,7 @@ function PublishDialog({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. 1st Semester 2026 Toppers"
-                className="h-11 rounded-[3px] text-sm"
+                className="h-11 rounded-xl text-sm"
               />
             </div>
             <div>
@@ -1158,7 +1158,7 @@ function PublishDialog({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="A short message shown above the list"
-                className="min-h-[68px] rounded-[3px] text-sm"
+                className="min-h-[68px] rounded-xl text-sm"
               />
             </div>
           </div>
@@ -1172,7 +1172,7 @@ function PublishDialog({
                   key={t.id}
                   onClick={() => setTheme(t.id)}
                   aria-pressed={theme === t.id}
-                  className={`inline-flex items-center gap-2 rounded-[3px] border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold transition-all ${
                     theme === t.id
                       ? "border-foreground/70 bg-foreground/5 text-foreground"
                       : "border-border/70 text-muted-foreground hover:border-foreground/30"
@@ -1192,7 +1192,7 @@ function PublishDialog({
             <div className="overflow-hidden rounded-2xl border border-border/70">
               <div className="space-y-3 border-b border-border/60 bg-muted/30 p-4">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold-strong dark:bg-amber-900/40 dark:text-gold">
                     <ShieldCheck className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
@@ -1205,11 +1205,11 @@ function PublishDialog({
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <button onClick={() => hideTopNOverall(3)} className={quick}>
-                    <Crown className="h-3.5 w-3.5 text-amber-600" /> Hide top 3
+                    <Crown className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3
                   </button>
                   {isMultiClass && (
                     <button onClick={() => hideTopNPerClass(3)} className={quick}>
-                      <ListFilter className="h-3.5 w-3.5 text-amber-600" /> Hide top 3 per class
+                      <ListFilter className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3 per class
                     </button>
                   )}
                   {hiddenIds.size > 0 && (
@@ -1224,7 +1224,7 @@ function PublishDialog({
                     value={visSearch}
                     onChange={(e) => setVisSearch(e.target.value)}
                     placeholder="Search name, roll number or class"
-                    className="h-9 rounded-[3px] bg-card pl-8 text-xs shadow-none"
+                    className="h-9 rounded-full bg-card pl-8 text-xs shadow-none"
                   />
                 </div>
               </div>
@@ -1247,7 +1247,7 @@ function PublishDialog({
                         onChange={() => toggleOne(e.student_id)}
                         className="h-4 w-4 shrink-0 cursor-pointer rounded accent-primary"
                       />
-                      <span className={`w-8 shrink-0 text-center text-xs font-bold tabular-nums ${e.position <= 3 ? "text-amber-600" : "text-muted-foreground"}`}>
+                      <span className={`w-8 shrink-0 text-center text-xs font-bold tabular-nums ${e.position <= 3 ? "text-gold-strong" : "text-muted-foreground"}`}>
                         {e.position}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -1261,7 +1261,7 @@ function PublishDialog({
                           <EyeOff className="h-3 w-3" /> Hidden
                         </span>
                       ) : e.position <= 3 ? (
-                        <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                        <Crown className="h-3.5 w-3.5 shrink-0 text-gold" />
                       ) : null}
                     </label>
                   );
@@ -1273,7 +1273,7 @@ function PublishDialog({
           {/* Release */}
           <div>
             <Label className={sectionLabel}>Release</Label>
-            <div className="grid grid-cols-2 gap-1 rounded-[3px] border border-border/70 bg-muted/40 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
               {([
                 ["now", "Publish now", Send],
                 ["schedule", "Schedule", Clock],
@@ -1282,7 +1282,7 @@ function PublishDialog({
                   key={mode}
                   onClick={() => setPublishMode(mode)}
                   aria-pressed={publishMode === mode}
-                  className={`flex items-center justify-center gap-2 rounded-[3px] py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
                     publishMode === mode
                       ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
                       : "text-muted-foreground hover:text-foreground"
@@ -1298,7 +1298,7 @@ function PublishDialog({
                   type="datetime-local"
                   value={scheduleAt}
                   onChange={(e) => setScheduleAt(e.target.value)}
-                  className="h-9 rounded-[3px] bg-card text-sm"
+                  className="h-11 rounded-xl bg-card text-sm"
                 />
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -1311,8 +1311,8 @@ function PublishDialog({
 
         {/* Footer */}
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border/60 bg-card px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-          <Button variant="outline" onClick={onClose} className="h-9 w-full rounded-[3px] px-5 text-sm font-semibold shadow-none sm:w-auto">Cancel</Button>
-          <Button onClick={handleSave} disabled={saveMut.isPending} className="h-9 w-full gap-2 rounded-[3px] px-6 text-sm font-semibold shadow-none sm:w-auto">
+          <Button variant="outline" onClick={onClose} className="h-10 w-full rounded-full px-5 text-sm font-semibold shadow-none sm:w-auto">Cancel</Button>
+          <Button onClick={handleSave} disabled={saveMut.isPending} className="h-10 w-full gap-2 rounded-full px-6 text-sm font-semibold shadow-none sm:w-auto">
             {saveMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : publishMode === "now" ? <Send className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
             {publishMode === "now" ? "Publish" : "Schedule"}
           </Button>
@@ -1398,7 +1398,7 @@ function PublishedList({ records }: { records: MeritListRow[] }) {
                         )
                       )}
                       {hasHiddenStudents && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 font-semibold">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-gold-soft text-gold-strong dark:bg-amber-900/30 dark:text-gold font-semibold">
                           <EyeOff className="w-3 h-3" /> {hiddenCount} hidden
                         </span>
                       )}
@@ -1411,7 +1411,7 @@ function PublishedList({ records }: { records: MeritListRow[] }) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 rounded-[3px] shadow-none text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                  className="h-8 w-8 rounded-full shadow-none text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
                   onClick={async () => {
                     if (!confirm("Delete this merit list? Students will no longer see it.")) return;
                     try {
@@ -1516,12 +1516,12 @@ function SchoolMeritTab() {
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Year</Label>
             <Input type="number" value={yearInput} onChange={e => setYearInput(e.target.value)}
               placeholder="2025" min={2000} max={2099}
-              className={`h-9 text-sm rounded-[3px] ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
+              className={`h-9 text-sm rounded-xl ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
           </div>
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">View Mode</Label>
             <Select value={viewMode} onValueChange={v => setViewMode(v as any)}>
-              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="combined">All Combined</SelectItem>
                 <SelectItem value="class">Single Class</SelectItem>
@@ -1532,7 +1532,7 @@ function SchoolMeritTab() {
             <div className="col-span-2">
               <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Class</Label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {sortedClasses.map(c => <SelectItem key={c} value={c}>Class {c} ({byClass[c]?.length || 0} students)</SelectItem>)}
                 </SelectContent>
@@ -1546,24 +1546,24 @@ function SchoolMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update Merit List" : "Publish Merit List"}
             </Button>
             {existing && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-[3px] border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3" />
                 {existing.publish_at && isAfter(new Date(existing.publish_at), new Date()) ? "Scheduled" : "Published"}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{totalStudents} students</span>
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{passing.length} passed</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{totalStudents} students</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{passing.length} passed</span>
           </div>
         </div>
       )}
@@ -1660,12 +1660,12 @@ function BiseMeritTab() {
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Year</Label>
             <Input type="number" value={yearInput} onChange={e => setYearInput(e.target.value)}
               placeholder="2025" min={2000} max={2099}
-              className={`h-9 text-sm rounded-[3px] ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
+              className={`h-9 text-sm rounded-xl ${!validYear && yearInput.length > 0 ? "border-destructive" : ""}`} />
           </div>
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">BISE Exam Type</Label>
             <Select value={examType} onValueChange={setExamType}>
-              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Annual-I">{biseExamTypeLabel("Annual-I")}</SelectItem>
                 <SelectItem value="Annual-II">{biseExamTypeLabel("Annual-II")}</SelectItem>
@@ -1675,7 +1675,7 @@ function BiseMeritTab() {
           <div>
             <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">View Mode</Label>
             <Select value={viewMode} onValueChange={v => setViewMode(v as any)}>
-              <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="combined">9th + 10th Combined</SelectItem>
                 <SelectItem value="class">Single Class</SelectItem>
@@ -1686,7 +1686,7 @@ function BiseMeritTab() {
             <div className="col-span-2">
               <Label className="text-[11px] font-medium text-muted-foreground mb-1 block">Class</Label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="h-9 text-sm rounded-[3px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 text-sm rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {sortedClasses.map(c => <SelectItem key={c} value={c}>Class {c} ({biseByClass[c]?.length || 0} students)</SelectItem>)}
                 </SelectContent>
@@ -1706,15 +1706,15 @@ function BiseMeritTab() {
           </p>
         )}
         {!isLoading && !isFetching && meta && meta.missingRolls.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
-            <p className="text-xs text-amber-800 flex-1 min-w-[200px]">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-gold bg-gold-soft px-3 py-2">
+            <p className="text-xs text-gold-ink flex-1 min-w-[200px]">
               ⚠️ {meta.resolvedRolls} of {meta.savedRolls} saved roll numbers fetched. {meta.missingRolls.length} still missing
               ({meta.missingRolls.map(m => m.roll).join(", ")}) — this is usually a temporary BISE server hiccup, not a real gap.
             </p>
             <Button
               size="sm"
               variant="outline"
-              className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-950/30 shrink-0"
+              className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-gold text-gold-strong hover:bg-gold-soft dark:border-gold/40 dark:text-gold dark:hover:bg-amber-950/30 shrink-0"
               onClick={async () => {
                 setIsRetryingMissing(true);
                 try {
@@ -1742,24 +1742,24 @@ function BiseMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update BISE Merit List" : "Publish BISE Merit List"}
             </Button>
             {existing && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-[3px] border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3" />
                 {existing.publish_at && isAfter(new Date(existing.publish_at), new Date()) ? "Scheduled" : "Published"}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{totalStudents} students</span>
-            <span className="px-2 py-0.5 rounded-[3px] bg-muted/50 border border-border/60">{passing.length} passed</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{sortedClasses.length} class{sortedClasses.length === 1 ? "" : "es"}</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{totalStudents} students</span>
+            <span className="px-2 py-0.5 rounded-full bg-muted/50 border border-border/60">{passing.length} passed</span>
           </div>
         </div>
       )}
@@ -1802,7 +1802,7 @@ function BiseMeritTab() {
 // ─── Main Component ────────────────────────────────────────────────────────────
 const AdminMeritList = () => {
   const { data: records = [] } = useMeritListRecords();
-  const tabCls = "h-8 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm";
+  const tabCls = "h-8 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm";
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
       <HeroBanner
@@ -1812,7 +1812,7 @@ const AdminMeritList = () => {
 
       <Tabs defaultValue="school">
         <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <TabsList className="grid h-10 w-full grid-cols-3 gap-1 rounded-[3px] border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto">
+          <TabsList className="grid h-10 w-full grid-cols-3 gap-1 rounded-full border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto">
             <TabsTrigger value="school" className={tabCls}><School className="w-3.5 h-3.5 shrink-0" /> School</TabsTrigger>
             <TabsTrigger value="bise" className={tabCls}><Trophy className="w-3.5 h-3.5 shrink-0" /> BISE</TabsTrigger>
             <TabsTrigger value="published" className={tabCls}><Calendar className="w-3.5 h-3.5 shrink-0" /> Published ({records.length})</TabsTrigger>

@@ -45,7 +45,7 @@ const Footer = () => {
     : null;
 
   const school = settings?.school_name || "GHS Babi Khel";
-  const gold = "text-[hsl(43_74%_66%)]";
+  const gold = "text-gold";
 
   const Heading = ({ children }: { children: string }) => (
     <h3 className={`mb-2.5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] ${gold}`}>
@@ -54,15 +54,15 @@ const Footer = () => {
     </h3>
   );
 
-  const linkCls = "block py-[3px] text-[12.5px] text-white/70 transition-colors hover:text-[hsl(43_74%_66%)]";
+  const linkCls = "block py-[3px] text-[12.5px] text-[#f4efe9]/70 transition-colors hover:text-gold";
 
   const contactRow = "flex items-center gap-2.5 text-[12px] text-white/75";
-  const chip = "grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/[0.07] text-[hsl(43_74%_66%)]";
+  const chip = "grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/10 text-gold";
 
   return (
-    <footer className="border-t border-white/10 bg-[hsl(144_62%_14%)] text-[#E8F5EC] dark:bg-[hsl(146_41%_7%)]">
+    <footer className="border-t-[3px] border-foreground bg-[#232323] dark:bg-[#141210] text-[#f4efe9]">
       {/* Signature brand hairline — forest green flowing into heritage gold */}
-      <div className="h-px bg-gradient-to-r from-primary via-gold to-primary" aria-hidden="true" />
+      <div className="h-[5px] bg-gold" aria-hidden="true" />
 
       <div className="container mx-auto px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-7 lg:pb-4">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-12 md:gap-x-8">
@@ -77,7 +77,7 @@ const Footer = () => {
                     alt={`${school} logo`}
                     width={44}
                     height={44}
-                    className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-[hsl(43_74%_66%/0.5)] ring-offset-2 ring-offset-[hsl(144_62%_14%)] dark:ring-offset-[hsl(146_41%_7%)]"
+                    className="h-11 w-11 shrink-0 rounded-xl border-2 border-[#f4efe9] object-cover"
                     loading="lazy"
                     decoding="async"
                     onError={() => setLogoFailed(true)}

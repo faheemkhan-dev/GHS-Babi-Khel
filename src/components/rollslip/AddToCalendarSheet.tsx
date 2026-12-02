@@ -93,7 +93,7 @@ export default function AddToCalendarSheet({ entries, student, examLabel, onClos
       <div className="rs-sheet-in relative flex max-h-[88dvh] w-full flex-col rounded-t-3xl border border-gold/30 bg-background shadow-2xl sm:max-w-md sm:rounded-3xl">
         {/* header */}
         <div className="flex items-start gap-3 border-b border-border px-4 pb-3 pt-4">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl gradient-hero text-gold">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-foreground bg-gold text-gold-ink">
             <CalendarPlus className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">

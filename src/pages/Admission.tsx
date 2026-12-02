@@ -1027,7 +1027,7 @@ const Admission = () => {
                                   </p>
                                 )}
                                 {form.previously_enrolled === "yes" && (
-                                  <p className="mt-1.5 text-[10.5px] leading-snug text-amber-700 dark:text-amber-400">
+                                  <p className="mt-1.5 text-[10.5px] leading-snug text-gold-strong dark:text-gold">
                                     BISE Peshawar requires a Migration Certificate first. Our school (the receiving school) applies for the migration on the board portal after your documents are checked.
                                   </p>
                                 )}
@@ -1092,7 +1092,7 @@ const Admission = () => {
                                   </Label>
                                   <Input value={form.migration_cert_no} onChange={set("migration_cert_no")}
                                     placeholder="Migration certificate number" className="h-9 rounded-lg border-border/80 bg-background px-3 text-[13px]" />
-                                  <p className="mt-1 text-[10.5px] leading-snug text-amber-700 dark:text-amber-400">
+                                  <p className="mt-1 text-[10.5px] leading-snug text-gold-strong dark:text-gold">
                                     Students from another board must bring the original Migration Certificate and the verified 9th result card within a fortnight (BISE Peshawar rule).
                                   </p>
                                 </div>
@@ -1266,9 +1266,9 @@ const Admission = () => {
           <div className="container mx-auto px-4 pt-8 max-w-md">
             <div className="space-y-4">
               {/* Green success strip (GHSS) */}
-              <div className="rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950/25">
-                <p className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-green-800 dark:text-green-300">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+              <div className="rounded-2xl border border-secondary bg-azure-soft p-4 dark:border-foreground dark:bg-foreground/25">
+                <p className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-azure-strong dark:text-azure-soft">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-azure" />
                   <span><b>Submitted successfully</b> — keep your Reference Number safe. Use it to track
                   your application any time.</span>
                 </p>
@@ -1304,7 +1304,7 @@ const Admission = () => {
                     },
                     { label: "Amount", value: `Rs ${Number(settings?.processing_fee).toLocaleString("en-PK")}` },
                     { label: "Pay Before", value: payBefore ? formatDeadline(payBefore) : "See Fee Challan" },
-                    { label: "Fee Status", value: <span className="text-amber-600">Pending</span> },
+                    { label: "Fee Status", value: <span className="text-gold-strong">Pending</span> },
                   ]}
                 />
               ) : null}

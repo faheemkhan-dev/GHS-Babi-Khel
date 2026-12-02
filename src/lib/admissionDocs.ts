@@ -114,11 +114,11 @@ export async function downloadAdmissionDoc(item: DownloadItem, libFile: { url: s
     // rather than a single generic template reused four times.
     const ACCENTS: Record<string, { main: string; dark: string; soft: string; text: string }> = {
       prospectus:         { main: "#3b82f6", dark: "#1d4ed8", soft: "#eff6ff", text: "#1e40af" },
-      fee_structure:       { main: "#15803D", dark: "#14532D", soft: "#F0F7F1", text: "#14532D" },
+      fee_structure:       { main: "#15803D", dark: "#232323", soft: "#F0F7F1", text: "#232323" },
       migration_template:  { main: "#f59e0b", dark: "#b45309", soft: "#fffbeb", text: "#92400e" },
       rules:               { main: "#ef4444", dark: "#b91c1c", soft: "#fef2f2", text: "#991b1b" },
     };
-    const accent = ACCENTS[item.key] || { main: "#B8860B", dark: "#8A6508", soft: "#F5E6C4", text: "#14532D" };
+    const accent = ACCENTS[item.key] || { main: "#B8860B", dark: "#8A6508", soft: "#F5E6C4", text: "#232323" };
 
     const sectionsHtml = item.pdfSections.map((s, i) => `
       <div style="margin-bottom:18px;page-break-inside:avoid;">
@@ -209,7 +209,7 @@ export function generateFilledForm(school: SchoolLike, form: Record<string, any>
     // Checkbox that renders filled/checked when it matches the applicant's selection
     const checkbox = (labelText: string, checked = false) => `
       <span style="display:inline-flex;align-items:center;gap:7px;margin:0 20px 10px 0;font-size:12px;color:#1e293b;font-weight:500;">
-        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1.6px solid #0E3B20;border-radius:4px;flex-shrink:0;background:${checked ? "#0E3B20" : "transparent"};color:#fff;font-size:11px;font-weight:800;line-height:1;">${checked ? "✓" : ""}</span>${labelText}
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1.6px solid #0E3B20;border-radius:4px;flex-shrink:0;background:${checked ? "#1d1a18" : "transparent"};color:#fff;font-size:11px;font-weight:800;line-height:1;">${checked ? "✓" : ""}</span>${labelText}
       </span>`;
 
     const docChecklist = [

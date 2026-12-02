@@ -35,6 +35,71 @@ export interface ConflictInfo {
   existing_subject: string;
 }
 
+export interface TimetableRoom {
+  id: string;
+  name: string;
+  capacity: number;
+  room_type: string;
+  is_available: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export function useRooms() {
+  return useQuery<TimetableRoom[]>({
+    queryKey: ["timetable-rooms"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("rooms")
+        .select("id, name, capacity, room_type, is_available, created_at, updated_at")
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as TimetableRoom[];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSaveRoom() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (room: Partial<TimetableRoom> & { name: string }) => {
+      const payload = {
+        name: room.name.trim(),
+        capacity: room.capacity ?? 40,
+        room_type: room.room_type ?? "classroom",
+        is_available: room.is_available ?? true,
+      };
+      const query = room.id
+        ? supabase.from("rooms").update(payload).eq("id", room.id)
+        : supabase.from("rooms").insert(payload);
+      const { data, error } = await query.select().single();
+      if (error) throw error;
+      return data as TimetableRoom;
+    },
+    onSuccess: (_data, room) => {
+      qc.invalidateQueries({ queryKey: ["timetable-rooms"] });
+      toast.success(room.id ? "Room updated" : "Room added");
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to save room"),
+  });
+}
+
+export function useDeleteRoom() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("rooms").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["timetable-rooms"] });
+      toast.success("Room deleted");
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to delete room"),
+  });
+}
+
 // ─── 2.1 Period Names from Supabase ────────────────────────────────────────
 
 export function useTimetableSettings(classLevel: string) {

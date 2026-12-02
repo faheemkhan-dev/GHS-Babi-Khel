@@ -18,12 +18,12 @@ export default {
         800: "800ms",
       },
       fontFamily: {
-        // Green & Gold type system — Playfair Display for headings/display
-        // (scholarly serif), Inter for UI/body, Nastaliq for Urdu script.
-        heading: ['Playfair Display', 'Playfair Fallback', 'ui-serif', 'Georgia', 'serif'],
+        // Paper & Ink type system — Big Shoulders (tall condensed uppercase)
+        // for headings/display, Inter for UI/body, Nastaliq for Urdu script.
+        heading: ['Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', 'sans-serif'],
         body: ['Inter', 'Inter Fallback', 'system-ui', 'sans-serif'],
-        luxe: ['Cormorant Garamond', 'Playfair Display', 'Playfair Fallback', 'ui-serif', 'Georgia', 'serif'],
-        display: ['Playfair Display', 'Playfair Fallback', 'ui-serif', 'Georgia', 'serif'],
+        luxe: ['Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', 'sans-serif'],
+        display: ['Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', 'sans-serif'],
       },
       colors: {
         gold: {

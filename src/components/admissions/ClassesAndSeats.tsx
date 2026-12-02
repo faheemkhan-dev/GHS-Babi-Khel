@@ -37,7 +37,7 @@ function ClassesAndSeatsBase({ processingFee }: { processingFee?: number | null 
         </div>
       ) : (
         <div className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
-          <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+          <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-gold" />
 
           {/* column headers — centred */}
           <div className="grid grid-cols-3 items-center gap-2 border-b border-border/70 bg-muted/40 px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">

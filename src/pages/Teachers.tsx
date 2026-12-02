@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /* Soft, light tones — rotated per card so the grid feels lively, never heavy. */
 const TONES = [
   { band: "from-sky-100 to-indigo-100 dark:from-sky-500/20 dark:to-indigo-500/20",     chip: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",         avatar: "from-sky-400 to-indigo-400" },
-  { band: "from-amber-100 to-orange-100 dark:from-amber-500/20 dark:to-orange-500/20", chip: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", avatar: "from-amber-400 to-orange-400" },
+  { band: "from-gold-soft to-orange-100 dark:from-gold/20 dark:to-orange-500/20", chip: "bg-gold-soft text-gold-strong dark:bg-gold/15 dark:text-gold", avatar: "from-gold to-orange-400" },
   { band: "from-rose-100 to-pink-100 dark:from-rose-500/20 dark:to-pink-500/20",       chip: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",     avatar: "from-rose-400 to-pink-400" },
   { band: "from-violet-100 to-fuchsia-100 dark:from-violet-500/20 dark:to-fuchsia-500/20", chip: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300", avatar: "from-violet-400 to-fuchsia-400" },
   { band: "from-teal-100 to-cyan-100 dark:from-teal-500/20 dark:to-cyan-500/20",       chip: "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",     avatar: "from-teal-400 to-cyan-400" },
@@ -73,8 +73,8 @@ const Teachers = () => {
   return (
     <PageLayout>
       {/* ── Light header ───────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-amber-50 via-background to-sky-50 dark:from-amber-500/5 dark:via-background dark:to-sky-500/5">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl dark:bg-amber-500/10" />
+      <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-gold-soft via-background to-sky-50 dark:from-gold/5 dark:via-background dark:to-sky-500/5">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-gold-soft/40 blur-3xl dark:bg-gold/10" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-sky-200/40 blur-3xl dark:bg-sky-500/10" />
         <div className="container relative mx-auto px-4 py-10 text-center sm:py-14">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">Our Staff</p>

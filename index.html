@@ -14,20 +14,6 @@
     <!-- SEO meta tags are injected by React Helmet via SEO.tsx + SiteSchema.tsx + RouteSEOInjector.tsx -->
     <title>GHS Babi Khel — Government High School, District Mohmand KPK</title>
 
-    <!-- CANONICAL (added 2026-11-30): the SPA shell previously shipped with NO
-         canonical link — the only HTML on the whole site without one. Any crawl
-         path that ends on the shell (renderer timeout before the middleware
-         patch existed, direct /index.html-style hits, non-JS readers) therefore
-         presented Google a canonical-less duplicate of the homepage, which is
-         exactly what Search Console reports as "Duplicate without
-         user-selected canonical" / "Google chose different canonical than
-         user". The shell now self-canonicalises to the homepage URL. For any
-         OTHER route, middleware.ts serveSeoShellFallback() REPLACES this tag
-         with that route's own canonical before the shell reaches a crawler,
-         and react-helmet-async (SEO.tsx) replaces it again per-route in the
-         browser. og:url below matches this URL. -->
-    <link rel="canonical" href="https://ghsbabikhel.dpdns.org/" />
-
     <!-- Static description/OG fallback — React Helmet overwrites these per
          route once JS runs, so a real visitor never sees this version; it
          only exists for the first HTML byte that non-JS crawlers read. -->
@@ -36,21 +22,6 @@
     <meta property="og:description" content="Government High School Babi Khel — a government high school in District Mohmand, Khyber Pakhtunkhwa, Pakistan, established 2018, classes 6–10, affiliated with BISE Peshawar." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ghsbabikhel.dpdns.org/" />
-    <!-- og:image / twitter:card (added 2026-11-30): the real image file is
-         /og-image.jpg (1200×630). The whole stack previously referenced
-         /og-image.png, which does NOT exist — it served the SPA shell HTML
-         with a 200 (a soft-404), so every social/AI preview that read these
-         tags from the shell showed a broken image. vercel.json now 308s
-         /og-image.png → /og-image.jpg as well, which repairs every cached
-         reference. -->
-    <meta property="og:image" content="https://ghsbabikhel.dpdns.org/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Government High School Babi Khel — District Mohmand, KPK" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GHS Babi Khel — Government High School, District Mohmand KPK" />
-    <meta name="twitter:description" content="Government High School Babi Khel — a government high school in District Mohmand, Khyber Pakhtunkhwa, Pakistan, established 2018, classes 6–10, affiliated with BISE Peshawar." />
-    <meta name="twitter:image" content="https://ghsbabikhel.dpdns.org/og-image.jpg" />
 
     <!-- Machine-readable discovery — read by crawlers/AI fetchers that only 
          read the first HTML byte and never execute JavaScript (many "weak"
@@ -86,8 +57,6 @@
           "description": "Government High School Babi Khel — quality education and excellence since 2018, District Mohmand, KPK Pakistan.",
           "foundingDate": "2018",
           "identifier": "EMIS 60673",
-          "logo": "https://ghsbabikhel.dpdns.org/apple-touch-icon.png",
-          "image": "https://ghsbabikhel.dpdns.org/og-image.jpg",
           "telephone": "+92-346-9898295",
           "email": "ghsbabikhel@gmail.com",
           "address": {
@@ -174,7 +143,7 @@
 
     <!-- Self-hosted fonts: preloaded so headings/body paint in the right face immediately -->
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/big-shoulders-800-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Preconnect -->
     <link rel="dns-prefetch" href="https://supabase.co" />
@@ -243,9 +212,9 @@
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         margin: 0;
-        background: hsl(90, 60%, 98%);
+        background: #f8f5f2;
       }
-      html.dark body { background: hsl(147, 48%, 8%); }
+      html.dark body { background: #1d1a18; }
       #root { min-height: 100vh; }
     </style>
 

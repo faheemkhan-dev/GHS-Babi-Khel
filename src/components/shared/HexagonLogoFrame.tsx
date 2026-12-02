@@ -14,7 +14,7 @@ export function HexagonLogoFrame({
 
   return (
     <div
-      className="relative shrink-0 overflow-hidden bg-primary flex items-center justify-center"
+      className="relative shrink-0 overflow-hidden bg-gold flex items-center justify-center"
       style={{ width: size, height: size, clipPath }}
     >
       {children}

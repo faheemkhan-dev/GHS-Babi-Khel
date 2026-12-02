@@ -290,7 +290,7 @@ const Contact = () => {
     <PageLayout>
 
       {/* ══════════ PREMIUM HERO ══════════ */}
-      <section className="relative overflow-hidden gradient-hero">
+      <section className="relative overflow-hidden gradient-hero-ink border-b-2 border-foreground">
         {/* Decorative layers — static, GPU-safe */}
         <div className="orb orb-gold w-[420px] h-[420px] -top-44 -left-24 opacity-70" />
         <div className="orb orb-light w-[320px] h-[320px] -bottom-32 -right-20" />
@@ -416,7 +416,7 @@ const Contact = () => {
                 </div>
                 <h2 className="text-xl font-heading font-bold text-foreground">Send a Message</h2>
                 <span title="Secure form with validation" className="inline-flex">
-                  <Shield className="w-5 h-5 text-green-600" />
+                  <Shield className="w-5 h-5 text-azure-strong" />
                 </span>
               </div>
               <div className="mb-5" />
@@ -430,7 +430,7 @@ const Contact = () => {
                 >
                   <div className="relative">
                     <div className="absolute -inset-2 rounded-full bg-green-500/15" />
-                    <CheckCircle2 className="relative w-14 h-14 text-green-500" />
+                    <CheckCircle2 className="relative w-14 h-14 text-azure" />
                   </div>
                   <p className="font-heading font-bold text-lg text-foreground">
                     {sentViaMail ? "Message ready to send!" : "Message sent!"}

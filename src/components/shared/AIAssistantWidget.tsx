@@ -724,12 +724,12 @@ const AIAssistantWidget = () => {
         transition={{ delay: 0.8, type: "spring", stiffness: 300, damping: 24 }}
         whileTap={{ scale: 0.94 }}
         style={{ background: "linear-gradient(145deg,#14532d 0%,#0e3b20 100%)" }}
-        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[44px] min-w-[44px] lg:px-3.5 flex items-center justify-center gap-1.5 rounded-full text-white ring-[1.5px] ring-[#d4a93a]/70 shadow-[0_6px_18px_-6px_rgba(14,59,32,0.5)] hover:ring-[#e9c46a] transition-shadow bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[44px] min-w-[44px] lg:px-3.5 flex items-center justify-center gap-1.5 rounded-full text-white ring-[1.5px] ring-[hsl(var(--gold-strong))]/70 shadow-[0_6px_18px_-6px_rgba(14,59,32,0.5)] hover:ring-[hsl(var(--gold))] transition-shadow bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         {open ? (
-          <X className="w-[18px] h-[18px] text-[#e9c46a]" />
+          <X className="w-[18px] h-[18px] text-[hsl(var(--gold))]" />
         ) : (
-          <AiSparkleIcon size={21} className="text-[#e9c46a]" />
+          <AiSparkleIcon size={21} className="text-[hsl(var(--gold))]" />
         )}
         {!open && (
           <span className="hidden lg:inline text-[13px] font-semibold tracking-wide text-white">
@@ -757,13 +757,13 @@ const AIAssistantWidget = () => {
             >
               <span
                 className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center ring-2 ring-white/20"
-                style={{ background: "linear-gradient(145deg,#f0d27a 0%,#d4a93a 100%)" }}
+                style={{ background: "linear-gradient(145deg,#f0d27a 0%,hsl(var(--gold-strong)) 100%)" }}
               >
                 <AiSparkleIcon size={22} className="text-[#0e3b20]" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-[15px] font-semibold leading-tight truncate">
-                  GHS Babi Khel <span className="text-[#e9c46a]">AI Assistant</span>
+                  GHS Babi Khel <span className="text-[hsl(var(--gold))]">AI Assistant</span>
                 </p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-tight text-white/75">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -780,7 +780,7 @@ const AIAssistantWidget = () => {
               </button>
               <span
                 className="absolute bottom-0 inset-x-0 h-[2px]"
-                style={{ background: "linear-gradient(90deg,transparent,#d4a93a,transparent)" }}
+                style={{ background: "linear-gradient(90deg,transparent,hsl(var(--gold-strong)),transparent)" }}
                 aria-hidden="true"
               />
             </div>
@@ -801,7 +801,7 @@ const AIAssistantWidget = () => {
                     </p>
                   </div>
                   <div>
-                    <p className="px-1 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6508] dark:text-[#e9c46a]">
+                    <p className="px-1 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6508] dark:text-[hsl(var(--gold))]">
                       Popular questions
                     </p>
                     <div className="grid grid-cols-1 gap-2">
@@ -810,9 +810,9 @@ const AIAssistantWidget = () => {
                           key={text}
                           type="button"
                           onClick={() => sendMessage(text)}
-                          className="group flex items-center gap-3 text-left text-[13px] px-3 py-2.5 rounded-xl bg-card hover:bg-secondary border border-border hover:border-[#d4a93a]/70 text-foreground transition-colors"
+                          className="group flex items-center gap-3 text-left text-[13px] px-3 py-2.5 rounded-xl bg-card hover:bg-secondary border border-border hover:border-[hsl(var(--gold-strong))]/70 text-foreground transition-colors"
                         >
-                          <span className="shrink-0 w-8 h-8 rounded-lg bg-secondary text-primary dark:text-primary flex items-center justify-center group-hover:bg-[#f5e6c4] group-hover:text-[#8a6508] dark:group-hover:bg-[#e9c46a]/15 dark:group-hover:text-[#e9c46a] transition-colors">
+                          <span className="shrink-0 w-8 h-8 rounded-lg bg-secondary text-primary dark:text-primary flex items-center justify-center group-hover:bg-[#f5e6c4] group-hover:text-[#8a6508] dark:group-hover:bg-[hsl(var(--gold))]/15 dark:group-hover:text-[hsl(var(--gold))] transition-colors">
                             <Icon className="w-4 h-4" />
                           </span>
                           <span className="leading-snug">{text}</span>
@@ -863,7 +863,7 @@ const AIAssistantWidget = () => {
                             type="button"
                             onClick={saveEdit}
                             disabled={!editDraft.trim()}
-                            className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#e9c46a] text-[#0e3b20] hover:bg-[#f0d27a] disabled:opacity-40 transition-colors"
+                            className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[hsl(var(--gold))] text-[#0e3b20] hover:bg-[#f0d27a] disabled:opacity-40 transition-colors"
                           >
                             Save
                           </button>
@@ -940,7 +940,7 @@ const AIAssistantWidget = () => {
                     <div className="flex items-start gap-2 max-w-[94%]">
                       <span
                         className="shrink-0 mt-0.5 w-7 h-7 rounded-full flex items-center justify-center"
-                        style={{ background: "linear-gradient(145deg,#f0d27a 0%,#d4a93a 100%)" }}
+                        style={{ background: "linear-gradient(145deg,#f0d27a 0%,hsl(var(--gold-strong)) 100%)" }}
                         aria-hidden="true"
                       >
                         <AiSparkleIcon size={15} className="text-[#0e3b20]" />
@@ -995,7 +995,7 @@ const AIAssistantWidget = () => {
                     <button
                       type="button"
                       onClick={retryLast}
-                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#d4a93a] px-3 text-[11px] font-bold text-[#0e3b20] active:scale-95 transition-transform"
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[hsl(var(--gold-strong))] px-3 text-[11px] font-bold text-[#0e3b20] active:scale-95 transition-transform"
                     >
                       <RotateCcw className="w-3 h-3" /> Retry
                     </button>
@@ -1014,13 +1014,13 @@ const AIAssistantWidget = () => {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about results, admission, notices…"
                   disabled={loading}
-                  className="flex-1 min-w-0 text-sm px-3.5 py-2.5 rounded-xl bg-secondary/60 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#d4a93a]/40 focus:border-[#d4a93a]/70 disabled:opacity-60"
+                  className="flex-1 min-w-0 text-sm px-3.5 py-2.5 rounded-xl bg-secondary/60 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--gold-strong))]/40 focus:border-[hsl(var(--gold-strong))]/70 disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Send message"
-                  className="shrink-0 w-10 h-10 rounded-xl bg-[#d4a93a] hover:bg-[#e9c46a] text-[#0e3b20] flex items-center justify-center disabled:opacity-40 transition-colors"
+                  className="shrink-0 w-10 h-10 rounded-xl bg-[hsl(var(--gold-strong))] hover:bg-[hsl(var(--gold))] text-[#0e3b20] flex items-center justify-center disabled:opacity-40 transition-colors"
                 >
                   <Send className="w-4 h-4" />
                 </button>

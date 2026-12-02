@@ -130,25 +130,25 @@ export type ShareOutcome =
 
 const C = {
   bgTop: "#0A2E1A",
-  bgBottom: "#14532D",
+  bgBottom: "#232323",
   card: "#FDFCF7",
-  headerTop: "#0E3B20",
-  headerMid: "#14532D",
+  headerTop: "#1d1a18",
+  headerMid: "#262220",
   headerBottom: "#2B8659",
-  navy: "#0E3B20",
-  navyBottom: "#14532D",
-  ink: "#14281B",
+  navy: "#232323",
+  navyBottom: "#087878",
+  ink: "#232323",
   sub: "#4A5F52",
   label: "#667A6C",
   line: "#DDE8DF",
   track: "#E4EEE5",
   tile: "#F3F8F2",
   gold: "#D4A017",
-  goldBright: "#E8BB45",
+  goldBright: "#f45d48",
   goldDark: "#8F6508",
   goldBg: "#FBF5E0",
   goldBorder: "#EBD592",
-  blue: "#14532D",
+  blue: "#087878",
   blueBg: "#EEF6F0",
   blueBorder: "#BFDCC8",
   green: "#15803D",
@@ -365,8 +365,8 @@ const HEADER_H = 300;
 // Marks Certificate): warm off-white header, dark serif-weight ink text,
 // a restrained gold hairline instead of a photographic gradient or seal.
 const HEADER_TONES = {
-  blue:  { top: "#F7F5EF", mid: "#F3F0E7", bottom: "#EFEBDF" },
-  green: { top: "#F7F5EF", mid: "#F3F0E7", bottom: "#EFEBDF" },
+  blue:  { top: "#f8f5f2", mid: "#f4dfd4", bottom: "#f7e9e1" },
+  green: { top: "#f8f5f2", mid: "#f4dfd4", bottom: "#f7e9e1" },
 } as const;
 
 function drawHeader(ctx: Ctx, o: HeaderOpts) {
@@ -413,7 +413,7 @@ function drawHeader(ctx: Ctx, o: HeaderOpts) {
   ctx.strokeStyle = "rgba(255,255,255,0.7)";
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = "#14281B";
+  ctx.fillStyle = "#232323";
   ctx.textBaseline = "middle";
   ctx.fillText(pillText, px + pw / 2, py + ph / 2 + 1);
   ctx.textBaseline = "alphabetic";
@@ -634,7 +634,7 @@ function buildSchoolCanvas(d: SchoolResultShareData, photo: HTMLImageElement | n
       const pct = s.total > 0 ? Math.min(Math.max(s.obtained / s.total, 0), 1) : 0;
       if (pct > 0) {
         const fg = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
-        if (pct >= 0.5) { fg.addColorStop(0, "#14532D"); fg.addColorStop(1, "#4CAF7A"); }
+        if (pct >= 0.5) { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
         else if (pct >= 0.33) { fg.addColorStop(0, "#B7860B"); fg.addColorStop(1, "#E8BB45"); }
         else { fg.addColorStop(0, "#DC2626"); fg.addColorStop(1, "#F87171"); }
         rr(ctx, trackX, cy - 3, Math.max(trackW * pct, 6), 6, 3);
@@ -784,7 +784,7 @@ function buildBiseCanvas(d: BiseResultShareData): HTMLCanvasElement | null {
         const fw = Math.max(barW * frac, bh);
         const fg = ctx.createLinearGradient(barX, 0, barX + barW, 0);
         if (failed) { fg.addColorStop(0, "#DC2626"); fg.addColorStop(1, "#F87171"); }
-        else { fg.addColorStop(0, "#14532D"); fg.addColorStop(1, "#4CAF7A"); }
+        else { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
         rr(ctx, barX, by, fw, bh, bh / 2);
         ctx.fillStyle = fg;
         ctx.fill();
@@ -886,7 +886,7 @@ function drawMedallion(ctx: Ctx, cx: number, cy: number, position: number) {
   // gold ring (gradient rim → keeps it alive without extra colours)
   const rim = ctx.createLinearGradient(cx - 92, cy - 92, cx + 92, cy + 92);
   rim.addColorStop(0, C.goldBright);
-  rim.addColorStop(1, "#C6912A");
+  rim.addColorStop(1, "#f45d48");
   ctx.beginPath(); ctx.arc(cx, cy, 92, 0, Math.PI * 2);
   ctx.fillStyle = rim; ctx.fill();
   ctx.beginPath(); ctx.arc(cx, cy, 79, 0, Math.PI * 2);
@@ -1154,7 +1154,7 @@ function buildTop3Canvas(d: Top3ShareData, photos: (HTMLImageElement | null)[]):
 
   const cols: [string, string][] = [
     ["#CBD5E1", "#94A3B8"], // silver
-    [C.goldBright, "#C6912A"], // gold
+    [C.goldBright, "#f45d48"], // gold
     ["#FCD9A8", "#C2703D"], // bronze
   ];
   const emojis = ["🥈", "🥇", "🥉"];
@@ -1627,7 +1627,7 @@ export function buildComparisonCanvas(d: ComparisonShareData): HTMLCanvasElement
         const fg = ctx.createLinearGradient(leftX, 0, leftX + barW, 0);
         if (fail) { fg.addColorStop(0, FAIL_RED); fg.addColorStop(1, "#EF4444"); }
         else if (win) { fg.addColorStop(0, "#15803D"); fg.addColorStop(1, "#4CAF7A"); }
-        else if (sideA) { fg.addColorStop(0, "#14532D"); fg.addColorStop(1, "#4CAF7A"); }
+        else if (sideA) { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
         else { fg.addColorStop(0, "#B7860B"); fg.addColorStop(1, "#E8BB45"); }
         rr(ctx, leftX, yTop, Math.max(barW * frac, barH), barH, barH / 2);
         ctx.fillStyle = fg;

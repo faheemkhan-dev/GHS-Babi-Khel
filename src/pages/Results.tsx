@@ -372,16 +372,12 @@ function CountdownCard({ item }: { item: { publish_at: string; exam_type: string
 function ScheduledResultsBanner() {
   const { data: scheduled = [] } = useScheduledPublishes();
   if (!scheduled.length) return null;
-  // Countdowns depend on the visitor's clock + live schedule data, so they are
-  // client-only (stripped from the prerendered snapshot) — no hydration mismatch.
   return (
-    <ClientOnly>
-      <div className="mb-6 space-y-4">
-        {scheduled.map((item, i) => (
-          <CountdownCard key={`${item.publish_at}-${i}`} item={item} />
-        ))}
-      </div>
-    </ClientOnly>
+    <div className="mb-6 space-y-4">
+      {scheduled.map((item, i) => (
+        <CountdownCard key={`${item.publish_at}-${i}`} item={item} />
+      ))}
+    </div>
   );
 }
 
@@ -390,7 +386,6 @@ import { motion } from "framer-motion";
 import { Search, Trophy, ExternalLink, AlertCircle, Share2, Hash, RotateCcw, ShieldCheck, Zap, Lock } from "lucide-react";
 import PageLayout from "@/components/layout/PageLayout";
 import PageBanner from "@/components/shared/PageBanner";
-import ClientOnly from "@/components/shared/ClientOnly";
 import { supabase } from "@/lib/supabase";
 import { useTypingPresence } from "@/hooks/useTypingPresence";
 import { cachedOrDirect } from "@/lib/publicData";
@@ -588,7 +583,7 @@ function PremiumSearchCard({
                 <button
                   key={c} type="button" onClick={() => onClsChange(c)} aria-pressed={cls === c}
                   className={`h-9 w-9 shrink-0 rounded-md border text-sm font-semibold transition-all active:scale-[0.97] ${
-                    cls === c ? "gradient-hero text-white border-gold/50 shadow-sm" : "bg-background text-foreground border-border"}`}
+                    cls === c ? "bg-gold text-gold-ink border-2 border-foreground shadow-[2px_3px_0_hsl(var(--foreground))]" : "bg-card text-foreground border-2 border-foreground/50"}`}
                 >{c}</button>
               ))}
             </div>
@@ -626,7 +621,7 @@ function PremiumSearchCard({
           <button
             onClick={onSearch}
             disabled={searching}
-            className="h-9 min-w-0 rounded-[3px] gradient-hero text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 border border-gold/40 shadow-sm active:scale-[0.98] transition-all disabled:opacity-70"
+            className="h-9 min-w-0 rounded-full bg-gold text-gold-ink text-[13px] font-extrabold uppercase tracking-wide inline-flex items-center justify-center gap-1.5 border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all disabled:opacity-70"
           >
             {searching ? (
               <><Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /><span className="truncate">{hint || "Searching..."}</span></>
@@ -833,7 +828,7 @@ function ResultActionBar({
   return (
     <div className="grid grid-cols-3 gap-2">
       <button onClick={onShare} disabled={sharing} aria-label="Share result card"
-        className={`${base} bg-gradient-to-r from-emerald-800 to-emerald-600 text-white ring-1 ring-inset ring-[#E3B341]/60`}>
+        className={`${base} bg-gold text-gold-ink border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))]`}>
         {sharing ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Share2 className="w-3.5 h-3.5 shrink-0 text-[#FDE68A]" />}
         <span>Share</span>
       </button>
@@ -843,7 +838,7 @@ function ResultActionBar({
         <span>Save</span>
       </button>
       <button onClick={onCompare} aria-label="Compare results"
-        className={`${base} border border-[#E3B341]/70 bg-[#E3B341]/10 text-[#8a6508] dark:text-[#E3B341] hover:bg-[#E3B341]/20`}>
+        className={`${base} border border-gold/70 bg-gold/10 text-[#8a6508] dark:text-gold hover:bg-gold/20`}>
         <GitCompare className="w-3.5 h-3.5 shrink-0" />
         <span>Compare</span>
       </button>
@@ -1075,12 +1070,12 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
   return (
     <div id={`school-result-card-${r.id}`} className="w-full bg-card rounded-2xl shadow-elevated overflow-hidden border border-border">
       <div className="result-hero-blue relative overflow-hidden px-4 py-4 text-center text-white">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-gold to-transparent" />
         <h3 className="font-heading text-lg font-semibold leading-tight tracking-wide">Student Result Details</h3>
         <div className="mx-auto mt-2 flex items-center justify-center gap-2">
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#E3B341]" />
-          <span className="h-1 w-1 rotate-45 bg-[#E3B341]" />
-          <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E3B341]" />
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-gold" />
+          <span className="h-1 w-1 rotate-45 bg-gold" />
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-gold" />
         </div>
         <p className="mt-2">
           <span className="inline-block max-w-full rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.1em] leading-tight">
@@ -1090,15 +1085,15 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
       </div>
       <div className="px-4 py-4 border-b border-border">
         <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-[#E3B341]" />
-          <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-[#E3B341]">Candidate Information</p>
-          <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-[#E3B341]" />
+          <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-gold" />
+          <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-gold">Candidate Information</p>
+          <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-gold" />
         </div>
         <div className="relative rounded-xl border border-border bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-2.5">
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent" />
           <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Student Name:</p>
           <p className="mt-0.5 text-center font-heading text-lg font-semibold leading-snug text-emerald-900 dark:text-emerald-200 break-words">{r.students?.full_name || "—"}</p>
-          <div className="my-1.5 h-px bg-gradient-to-r from-transparent via-[#E3B341]/60 to-transparent" />
+          <div className="my-1.5 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
           <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Father Name:</p>
           <p className="mt-0.5 text-center font-heading text-sm font-medium leading-snug text-foreground break-words">{r.students?.father_name || "—"}</p>
         </div>
@@ -1107,7 +1102,7 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
             { l: "Roll Number", v: String(rollNumber), cls: "text-foreground" },
             { l: "Marks", v: `${r.obtained_marks} / ${r.total_marks}`, cls: "text-orange-600 dark:text-orange-400" },
             { l: "Percentage", v: `${Number(r.percentage ?? 0).toFixed(2)}%`, cls: r.is_pass ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400" },
-            { l: "Grade", v: String(grade), cls: "text-[#B8860B] dark:text-[#E3B341]" },
+            { l: "Grade", v: String(grade), cls: "text-[#B8860B] dark:text-gold" },
           ].map((t) => (
             <div key={t.l} className="rounded-lg border border-border bg-secondary/30 px-2 py-2 text-center min-w-0">
               <p className="text-[8.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{t.l}</p>
@@ -1115,7 +1110,7 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
             </div>
           ))}
         </div>
-        <div className="mt-2 rounded-lg border border-dashed border-[#E3B341]/60 bg-[#E3B341]/10 px-3 py-2">
+        <div className="mt-2 rounded-lg border border-dashed border-gold/60 bg-gold/10 px-3 py-2">
           <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Remarks:</p>
           <p className="mt-0.5 text-center font-heading text-xs italic font-medium leading-snug text-foreground break-words">{r.remarks || (r.is_pass ? "Passed" : "Needs improvement")}</p>
         </div>
@@ -1123,9 +1118,9 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
       {subjectEntries.length > 0 ? (
         <div className="px-4 py-4">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-[#E3B341]" />
-            <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-[#E3B341]">Subject Wise Marks</p>
-            <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-[#E3B341]" />
+            <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-gold" />
+            <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-gold">Subject Wise Marks</p>
+            <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-gold" />
           </div>
           <div className="rounded-xl border border-border overflow-hidden">
             <table className="w-full table-fixed text-center">
@@ -1178,7 +1173,7 @@ const SchoolResultCard = React.memo(function SchoolResultCard({ result: r, onSha
           <p className={`mt-1.5 leading-none font-heading text-base font-semibold ${r.is_pass ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{r.is_pass ? "PASS" : "FAIL"}</p>
         </div>
       </div>
-      <div data-capture-exclude="true" className="border-t border-[#E3B341]/40 bg-secondary/20 px-4 py-3">
+      <div data-capture-exclude="true" className="border-t border-gold/40 bg-secondary/20 px-4 py-3">
         <ResultActionBar onShare={() => onShare(r)} onSave={() => onSave(r)} onCompare={() => onCompare(r)} sharing={sharing} saving={saving} />
       </div>
     </div>
@@ -1981,7 +1976,7 @@ const ComparisonModal = ({
           >
             {/* Header — same green & gold identity as the result card */}
             <div className="result-hero-blue relative px-4 py-3.5 text-white">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-gold to-transparent" />
               <div className="flex items-center justify-between gap-2">
                 <span className="w-8 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 text-center">
@@ -2011,7 +2006,7 @@ const ComparisonModal = ({
                   const slot = side === "a" ? a : b;
                   const cls = side === "a" ? clsA : clsB;
                   const chip = side === "a" ? "bg-emerald-800" : "bg-[#B8860B]";
-                  const ring = side === "a" ? "focus:ring-emerald-500/40" : "focus:ring-[#E3B341]/50";
+                  const ring = side === "a" ? "focus:ring-azure/40" : "focus:ring-gold/50";
                   const node = (
                     <div key={side} className="min-w-0">
                       <label className="flex items-center gap-1 text-[9px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
@@ -2046,7 +2041,7 @@ const ComparisonModal = ({
                     </div>
                   );
                   return idx === 0
-                    ? [node, <span key="vs" className={`${byClass ? "mb-2.5" : "mb-2.5"} font-heading text-[11px] font-semibold tracking-widest text-[#B8860B] dark:text-[#E3B341]`}>VS</span>]
+                    ? [node, <span key="vs" className={`${byClass ? "mb-2.5" : "mb-2.5"} font-heading text-[11px] font-semibold tracking-widest text-[#B8860B] dark:text-gold`}>VS</span>]
                     : node;
                 })}
               </div>
@@ -2054,7 +2049,7 @@ const ComparisonModal = ({
               <button
                 onClick={runComparison}
                 disabled={busy}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-[3px] bg-gradient-to-r from-emerald-800 to-emerald-600 font-heading text-sm font-semibold tracking-wide text-white ring-1 ring-inset ring-[#E3B341]/60 transition-transform active:scale-[0.98] disabled:opacity-60"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-full border-2 border-foreground bg-gold font-heading text-sm font-extrabold uppercase tracking-wide text-gold-ink shadow-[0_4px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60"
               >
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching results…</> : <><Search className="w-4 h-4" /> Compare</>}
               </button>
@@ -2076,14 +2071,14 @@ const ComparisonModal = ({
                       const delta = c.pct != null && c.avg ? c.pct - c.avg.pct : null;
                       const failCount = c.side.subjects.filter(sj => sj.fail).length;
                       return (
-                        <div key={c.key} className={`relative rounded-xl border px-2.5 py-3 text-center ${c.isLeader ? "border-[#E3B341]/70 bg-[#E3B341]/10" : "border-border bg-secondary/30"}`}>
+                        <div key={c.key} className={`relative rounded-xl border px-2.5 py-3 text-center ${c.isLeader ? "border-gold/70 bg-gold/10" : "border-border bg-secondary/30"}`}>
                           <span className={`absolute top-2 left-2 flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-semibold ${CMP_COLORS[c.key].chip}`}>{c.key.toUpperCase()}</span>
-                          {c.isLeader && <Trophy className="absolute top-2 right-2 h-4 w-4 text-[#B8860B] dark:text-[#E3B341]" aria-label="Leading" />}
+                          {c.isLeader && <Trophy className="absolute top-2 right-2 h-4 w-4 text-[#B8860B] dark:text-gold" aria-label="Leading" />}
                           <p className="mt-4 font-heading text-[15px] font-semibold leading-snug text-foreground break-words line-clamp-2" title={c.name}>{c.name}</p>
                           <p className="mt-0.5 text-[10px] text-muted-foreground lining-nums">
                             Roll {c.slot.roll}{c.side.cls ? ` · Class ${c.side.cls}` : ""}
                           </p>
-                          <div className="mx-auto my-1.5 h-px w-10 bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+                          <div className="mx-auto my-1.5 h-px w-10 bg-gradient-to-r from-transparent via-gold to-transparent" />
                           <p className={`font-heading text-xl font-semibold leading-none lining-nums tabular-nums ${c.side.failed ? "text-red-600 dark:text-red-400" : "text-emerald-800 dark:text-emerald-300"}`}>
                             {c.pct != null ? `${c.pct}%` : c.side.marks || "—"}
                           </p>
@@ -2105,7 +2100,7 @@ const ComparisonModal = ({
                   </div>
 
                   {/* Verdict + subject split */}
-                  <div className="rounded-xl border border-[#E3B341]/50 bg-[#E3B341]/10 p-3 space-y-2">
+                  <div className="rounded-xl border border-gold/50 bg-gold/10 p-3 space-y-2">
                     <p className="text-center font-heading text-[13px] font-medium text-foreground">
                       {leader === "tie"
                         ? "Both students are tied overall."
@@ -2859,7 +2854,7 @@ const BiseResultSearch = () => {
             nears zero), this block disappears and the search card appears
             automatically — no page refresh needed. */
         <div className="bg-card rounded-2xl shadow-elevated p-8 mb-6 border border-border text-center">
-          <ClientOnly><BisepClockAndCountdown targetDate={countdownDate} /></ClientOnly>
+          <BisepClockAndCountdown targetDate={countdownDate} />
           {countdownText && (
             <p className="text-xs text-muted-foreground mt-4">{countdownText}</p>
           )}
@@ -2877,11 +2872,11 @@ const BiseResultSearch = () => {
           </p>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => { void refetchBise(); }} disabled={bisepFetching}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-800 to-emerald-600 px-4 font-heading text-sm font-semibold text-white ring-1 ring-inset ring-[#E3B341]/60 active:scale-[0.98] disabled:opacity-60">
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-foreground bg-gold px-4 font-heading text-sm font-extrabold uppercase tracking-wide text-gold-ink shadow-[0_4px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60">
               {bisepFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Check again
             </button>
             <a href={BISEP_PORTAL_URL} target="_blank" rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#E3B341]/70 bg-[#E3B341]/10 px-4 font-heading text-sm font-semibold text-[#8a6508] dark:text-[#E3B341] active:scale-[0.98]">
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-gold/70 bg-gold/10 px-4 font-heading text-sm font-semibold text-[#8a6508] dark:text-gold active:scale-[0.98]">
               <ExternalLink className="h-4 w-4" /> BISE Peshawar portal
             </a>
           </div>
@@ -2933,12 +2928,12 @@ const BiseResultSearch = () => {
                 <div ref={fullCardRef} className="w-full bg-card rounded-2xl shadow-elevated overflow-hidden border border-border">
 
                 <div className="result-hero-blue relative overflow-hidden px-4 py-4 text-center text-white">
-                  <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+                  <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-gold to-transparent" />
                   <h3 className="font-heading text-lg font-semibold leading-tight tracking-wide">Student Result Details</h3>
                   <div className="mx-auto mt-2 flex items-center justify-center gap-2">
-                    <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#E3B341]" />
-                    <span className="h-1 w-1 rotate-45 bg-[#E3B341]" />
-                    <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#E3B341]" />
+                    <span className="h-px w-8 bg-gradient-to-r from-transparent to-gold" />
+                    <span className="h-1 w-1 rotate-45 bg-gold" />
+                    <span className="h-px w-8 bg-gradient-to-l from-transparent to-gold" />
                   </div>
                   <p className="mt-2">
                     <span className="inline-block max-w-full rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.1em] leading-tight">
@@ -2951,15 +2946,15 @@ const BiseResultSearch = () => {
                     school result card (no percentage: BISE doesn't supply one). */}
                 <div className="px-4 py-4 border-b border-border">
                   <div className="flex items-center justify-center gap-2 mb-3">
-                    <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-[#E3B341]" />
-                    <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-[#E3B341]">Candidate Information</p>
-                    <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-[#E3B341]" />
+                    <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-gold" />
+                    <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-gold">Candidate Information</p>
+                    <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-gold" />
                   </div>
                   <div className="relative rounded-xl border border-border bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-2.5">
-                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E3B341] to-transparent" />
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent" />
                     <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Student Name:</p>
                     <p className="mt-0.5 text-center font-heading text-lg font-semibold leading-snug text-emerald-900 dark:text-emerald-200 break-words">{result.name || "—"}</p>
-                    <div className="my-1.5 h-px bg-gradient-to-r from-transparent via-[#E3B341]/60 to-transparent" />
+                    <div className="my-1.5 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
                     <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Father Name:</p>
                     <p className="mt-0.5 text-center font-heading text-sm font-medium leading-snug text-foreground break-words">{result.father_name || "—"}</p>
                   </div>
@@ -2977,7 +2972,7 @@ const BiseResultSearch = () => {
                       return [
                         { l: "Roll Number", v: (result.roll_no || "—") as React.ReactNode, cls: "text-foreground" },
                         { l: "Marks", v: marksNode, cls: "text-orange-600 dark:text-orange-400" },
-                        { l: "Grade", v: (result.grade || "—") as React.ReactNode, cls: "text-[#B8860B] dark:text-[#E3B341]" },
+                        { l: "Grade", v: (result.grade || "—") as React.ReactNode, cls: "text-[#B8860B] dark:text-gold" },
                       ];
                     })().map((t) => (
                       <div key={String(t.l)} className="rounded-lg border border-border bg-secondary/30 px-1.5 py-2 text-center min-w-0">
@@ -2986,7 +2981,7 @@ const BiseResultSearch = () => {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-2 rounded-lg border border-dashed border-[#E3B341]/60 bg-[#E3B341]/10 px-3 py-2">
+                  <div className="mt-2 rounded-lg border border-dashed border-gold/60 bg-gold/10 px-3 py-2">
                     <p className="text-left text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Remarks:</p>
                     <p className="mt-0.5 text-center font-heading text-xs italic font-medium leading-snug text-foreground break-words">{result.remarks || "—"}</p>
                   </div>
@@ -3001,9 +2996,9 @@ const BiseResultSearch = () => {
                 {result.subjects.length > 0 ? (
                   <div className="px-4 py-4">
                     <div className="flex items-center justify-center gap-2 mb-3">
-                      <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-[#E3B341]" />
-                      <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-[#E3B341]">Subject Wise Marks</p>
-                      <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-[#E3B341]" />
+                      <span className="h-px w-6 shrink-0 bg-gradient-to-r from-transparent to-gold" />
+                      <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap text-[#B8860B] dark:text-gold">Subject Wise Marks</p>
+                      <span className="h-px w-6 shrink-0 bg-gradient-to-l from-transparent to-gold" />
                     </div>
                     <div className="rounded-xl border border-border overflow-hidden">
                       <table className="w-full table-fixed text-center">
@@ -3062,7 +3057,7 @@ const BiseResultSearch = () => {
                     data-capture-exclude: stripped out by the Save/Share DOM
                     capture (captureNodeAsPngFile's filter) so buttons never
                     show up baked into the saved/shared image. */}
-                <div data-capture-exclude="true" className="border-t border-[#E3B341]/40 bg-secondary/20 px-4 py-3">
+                <div data-capture-exclude="true" className="border-t border-gold/40 bg-secondary/20 px-4 py-3">
                   <ResultActionBar onShare={handleShareBiseResult} onSave={handleSaveBiseResult} onCompare={() => setComparisonOpen(true)} sharing={sharingBise} saving={savingBise} />
                 </div>
                 </div>

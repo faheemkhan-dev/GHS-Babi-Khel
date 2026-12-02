@@ -82,7 +82,7 @@ const About = () => {
           so search engines and screen readers still get the plain text. */}
       <ParticleManifesto />
 
-      <section className="relative overflow-hidden gradient-hero">
+      <section className="relative overflow-hidden gradient-hero-ink border-b-2 border-foreground">
         <div className="orb orb-gold w-[420px] h-[420px] -top-40 -right-24 opacity-70" />
         <div className="orb orb-light w-[300px] h-[300px] -bottom-28 -left-16" />
         <div className="absolute inset-0 dot-grid opacity-[0.12]" />
@@ -229,7 +229,7 @@ const About = () => {
       </section>
 
       {/* ══════════ GRADIENT STATS BAND ══════════ */}
-      <section className="relative gradient-hero overflow-hidden">
+      <section className="relative gradient-hero-ink overflow-hidden border-b-2 border-foreground">
         <div className="orb orb-gold w-72 h-72 -top-24 left-[12%] opacity-50" />
         <div className="orb orb-light w-64 h-64 -bottom-24 right-[8%]" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
@@ -465,7 +465,7 @@ const About = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="relative gradient-hero rounded-3xl overflow-hidden px-6 py-12 md:px-14 md:py-16 text-center shadow-elevated"
+            className="relative gradient-hero-ink rounded-3xl overflow-hidden border-2 border-foreground px-6 py-12 md:px-14 md:py-16 text-center shadow-[5px_6px_0_hsl(var(--foreground))]"
           >
             <div className="orb orb-gold w-80 h-80 -top-32 right-10 opacity-60" />
             <div className="orb orb-light w-56 h-56 -bottom-20 left-6" />

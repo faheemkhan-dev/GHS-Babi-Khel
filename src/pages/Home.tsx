@@ -28,7 +28,6 @@ import { armAutoPublish } from "@/lib/autoPublish";
 import DailyQuoteCard from "@/components/shared/DailyQuoteCard";
 import { useAdmissionSettings } from "@/hooks/useAdmission";
 import Deferred from "@/components/shared/Deferred";
-import { fallbackEntryForDate, todayKeyPKT } from "@/data/wordOfDayFallback";
 
 // PERF (homepage chunk diet): the AI assistant is a ~1,000-line widget that
 // most visitors never open, yet it used to be statically bundled into the
@@ -273,32 +272,13 @@ function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Pr
   return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
-const WOD_CACHE_KEY = "ghs-word-of-day-v1";
-
-function readCachedWord(): DictEntry | null {
-  try {
-    const raw = window.localStorage.getItem(WOD_CACHE_KEY);
-    if (!raw) return null;
-    const c = JSON.parse(raw) as { date?: string; entry?: DictEntry };
-    // Only reuse a copy saved TODAY (PKT) — a stale day's word is not "today's".
-    if (c?.date === todayKeyPKT() && c.entry?.word && Array.isArray(c.entry.meanings)) return c.entry;
-  } catch { /* ignore */ }
-  return null;
-}
-
-function writeCachedWord(entry: DictEntry) {
-  try {
-    window.localStorage.setItem(WOD_CACHE_KEY, JSON.stringify({ date: todayKeyPKT(), entry }));
-  } catch { /* ignore quota */ }
-}
-
-async function fetchTodayFromApi(): Promise<DictEntry | null> {
+async function getTodayEntry(): Promise<DictEntry | null> {
   try {
     const res = await fetchWithTimeout(
       "/api/word-of-day",
       { method: "GET", headers: { Accept: "application/json" } },
-      // 6s cap — if the server is slow/down we switch to the offline list.
-      6000
+      // 10s client-side cap so the UI never hangs forever.
+      10000
     );
     if (!res.ok) {
       console.error(`[WordOfDay] /api/word-of-day returned HTTP ${res.status}`);
@@ -309,22 +289,13 @@ async function fetchTodayFromApi(): Promise<DictEntry | null> {
       console.error("[WordOfDay] /api/word-of-day returned an empty/invalid body:", data);
       return null;
     }
+    // The API returns the same shape as DictEntry (`word`, `phonetics`,
+    // `meanings`) so the rest of the component needs no changes.
     return data as DictEntry;
   } catch (err) {
     console.error("[WordOfDay] /api/word-of-day fetch failed:", err);
     return null;
   }
-}
-
-/** Server word → today's saved copy → built-in offline word list.
- *  Never returns null, so the card can no longer show the error state. */
-async function getTodayEntry(): Promise<DictEntry> {
-  const live = await fetchTodayFromApi();
-  if (live) {
-    writeCachedWord(live);
-    return live;
-  }
-  return readCachedWord() ?? (fallbackEntryForDate() as DictEntry);
 }
 
 /** Look up a word's definition via our /api/word-of-day?word=... proxy.
@@ -602,13 +573,13 @@ function WordOfDaySection() {
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <div className="max-w-2xl mx-auto">
-              <div className="bg-card border border-gold/40 rounded-3xl overflow-hidden shadow-card">
-                <div className="bg-gradient-to-r from-primary via-primary to-primary/80 px-5 py-8">
+              <div className="bg-card border-2 border-foreground rounded-3xl overflow-hidden shadow-card">
+                <div className="bg-secondary/60 border-b-2 border-foreground/15 px-5 py-8">
                   <div className="flex flex-col items-center justify-center gap-3">
-                    <span className="text-white/80 text-sm font-medium">Could not load today's word. Please check your connection.</span>
+                    <span className="text-muted-foreground text-sm font-medium">Could not load today's word. Please check your connection.</span>
                     <button
                       onClick={fetchEntry}
-                      className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/35 text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors"
+                      className="inline-flex items-center gap-2 border-2 border-foreground bg-card text-foreground px-4 py-2 rounded-xl text-sm font-bold shadow-[2px_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))]"
                     >
                       <RefreshCw className="w-4 h-4" /> Retry
                     </button>
@@ -658,25 +629,22 @@ function WordOfDaySection() {
 
         <ScrollReveal delay={0.1}>
           <div className="max-w-2xl mx-auto">
-            {/* Gold hairline frame */}
-            <div className="rounded-[28px] bg-gradient-to-br from-[#E3B341] via-[#E3B341]/30 to-[#E3B341]/80 p-px shadow-card">
-              <div className="overflow-hidden rounded-[27px] bg-card">
+            {/* Ink frame */}
+            <div className="rounded-[28px] border-2 border-foreground bg-card shadow-[5px_6px_0_hsl(var(--foreground))]">
+              <div className="overflow-hidden rounded-[26px] bg-card">
 
                 {/* ── Hero ── */}
-                <div
-                  className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6 text-white"
-                  style={{ background: "radial-gradient(120% 90% at 100% 0%, rgba(227,179,65,0.28) 0%, rgba(227,179,65,0) 55%), linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%)" }}
-                >
+                <div className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6 text-foreground bg-secondary/60 border-b-2 border-foreground/15">
                   {/* oversized watermark letter */}
-                  <span aria-hidden className="pointer-events-none absolute -right-2 -bottom-10 select-none font-heading italic text-[9rem] sm:text-[11rem] leading-none text-white/[0.06]">
+                  <span aria-hidden className="pointer-events-none absolute -right-2 -bottom-10 select-none font-heading text-[9rem] sm:text-[11rem] leading-none text-foreground/[0.06]">
                     {todayEntry.word.charAt(0).toUpperCase()}
                   </span>
 
                   <div className="relative flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3B341]/50 bg-black/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#FDE68A]">
-                      <span className="h-1.5 w-1.5 rotate-45 bg-[#E3B341]" /> Today
+                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-gold px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold-ink">
+                      <span className="h-1.5 w-1.5 rounded-full bg-foreground" /> Today
                     </span>
-                    <span className="text-[11px] font-semibold tracking-wide text-white/80">{todayLabel}</span>
+                    <span className="text-[11px] font-semibold tracking-wide text-muted-foreground">{todayLabel}</span>
                   </div>
 
                   <div className="relative mt-5 flex items-center gap-4">
@@ -684,15 +652,15 @@ function WordOfDaySection() {
                       onClick={speakWord}
                       aria-label="Hear pronunciation"
                       title="Tap to hear pronunciation"
-                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FDE68A] to-[#E3B341] text-emerald-900 shadow-lg shadow-black/25 transition-transform active:scale-95 ${speaking ? "ring-4 ring-[#E3B341]/40" : ""}`}
+                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-azure text-white shadow-[3px_4px_0_hsl(var(--foreground))] transition-transform active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] ${speaking ? "ring-4 ring-azure/40" : ""}`}
                     >
-                      {speaking && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[#E3B341]/40" />}
+                      {speaking && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-azure/40" />}
                       <Volume2 className={`relative h-6 w-6 ${speaking ? "animate-pulse" : ""}`} />
                     </button>
 
                     <div className="min-w-0 flex-1">
                       <h3
-                        className={`font-heading italic font-bold capitalize leading-[1.05] tracking-tight break-words text-white ${
+                        className={`font-heading font-extrabold uppercase leading-[0.95] tracking-tight break-words text-foreground ${
                           todayEntry.word.length > 12 ? "text-3xl sm:text-4xl"
                           : todayEntry.word.length > 8 ? "text-4xl sm:text-5xl"
                           : "text-5xl sm:text-6xl"
@@ -701,9 +669,9 @@ function WordOfDaySection() {
                         {todayEntry.word}
                       </h3>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        {phonetic && <span className="font-heading text-[15px] italic text-[#FDE68A]">{phonetic}</span>}
+                        {phonetic && <span className="text-[15px] italic text-azure">{phonetic}</span>}
                         {meaning?.partOfSpeech && (
-                          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/90">{meaning.partOfSpeech}</span>
+                          <span className="rounded-full border-2 border-foreground bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground">{meaning.partOfSpeech}</span>
                         )}
                       </div>
                     </div>
@@ -717,10 +685,10 @@ function WordOfDaySection() {
                       <button
                         key={i}
                         onClick={() => setActiveMeaning(i)}
-                        className={`rounded-full border px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                        className={`rounded-full border-2 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider transition-colors ${
                           activeMeaning === i
-                            ? "border-emerald-700 bg-emerald-800 text-white"
-                            : "border-border bg-background text-muted-foreground hover:border-[#E3B341]/60"
+                            ? "border-foreground bg-gold text-gold-ink"
+                            : "border-foreground/60 bg-background text-muted-foreground hover:border-foreground"
                         }`}
                       >
                         {m.partOfSpeech}
@@ -735,18 +703,18 @@ function WordOfDaySection() {
                     {meaning.definitions.slice(0, 3).map((def, i) => (
                       <div key={i} className={i > 0 ? "border-t border-border/60 pt-4" : ""}>
                         <div className="flex gap-3">
-                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3B341]/15 font-heading text-[12px] font-bold text-[#8a6508] dark:text-[#E3B341]">{i + 1}</span>
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-gold text-[11px] font-extrabold text-gold-ink">{i + 1}</span>
                           <div className="min-w-0 flex-1 space-y-2">
                             <p className="text-[15px] leading-relaxed text-foreground">{def.definition}</p>
                             {def.example && (
-                              <p className="border-l-2 border-[#E3B341] pl-3 font-heading text-[14px] italic leading-relaxed text-muted-foreground">
+                              <p className="border-l-4 border-gold pl-3 text-[14px] italic leading-relaxed text-muted-foreground">
                                 “{def.example}”
                               </p>
                             )}
                             {def.synonyms?.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 pt-0.5">
                                 {def.synonyms.slice(0, 4).map((syn) => (
-                                  <span key={syn} className="rounded-full border border-emerald-600/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">{syn}</span>
+                                  <span key={syn} className="rounded-full border-2 border-foreground/70 bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-foreground">{syn}</span>
                                 ))}
                               </div>
                             )}
@@ -759,7 +727,7 @@ function WordOfDaySection() {
 
                 {/* ── Footer ── */}
                 <div className="flex items-center gap-2 border-t border-border/60 bg-muted/30 px-5 py-3 sm:px-7">
-                  <BookMarked className="h-4 w-4 shrink-0 text-[#B8860B]" />
+                  <BookMarked className="h-4 w-4 shrink-0 text-azure" />
                   <p className="text-[11px] leading-snug text-muted-foreground">
                     <span className="font-semibold text-foreground">Tip:</span> double-click any English word on this site to see its meaning. A new word every day.
                   </p>
@@ -1110,7 +1078,7 @@ const Home = () => {
         {/* ── Background: soft green-paper gradient with a whisper of gold
              (light) / deep green-black gradient (dark) — the Green & Gold
              hero. Dark: variant keeps hero text tokens readable ── */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(90,60%,98%)] via-[hsl(129,30%,96%)] to-[hsl(42,71%,92%)] dark:from-[hsl(147,48%,8%)] dark:via-[hsl(147,42%,12%)] dark:to-[hsl(150,35%,16%)]" />
+        <div className="gradient-hero absolute inset-0" />
         {/* Premium decoration — static radial gradients only (cheap on phones) */}
         <div className="orb orb-gold w-[520px] h-[520px] -top-48 -right-40 opacity-90" />
         <div className="orb orb-primary w-[460px] h-[460px] -bottom-48 -left-32" />
@@ -1127,8 +1095,8 @@ const Home = () => {
 
               {/* Est. badge — thin premium pill: gold left hairline + soft gold wash */}
               <m.div variants={stagger.child}>
-                <span className="inline-flex items-center gap-2.5 rounded-full border border-gold/35 bg-gold/[0.07] dark:bg-gold/10 pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.1em] uppercase text-foreground/90 shadow-[inset_3px_0_0_0_hsl(var(--gold))]">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-gold to-gold-strong text-white shrink-0"><Award className="w-3 h-3" /></span>
+                <span className="inline-flex items-center gap-2.5 rounded-full border-2 border-foreground bg-card pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-bold tracking-[0.1em] uppercase text-foreground shadow-[2px_3px_0_hsl(var(--foreground))]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-azure text-white shrink-0"><Award className="w-3 h-3" /></span>
                   <span className="whitespace-nowrap">Est. {settings?.established_year || 2018} · EMIS {settings?.emis_code || "60673"}</span>
                 </span>
               </m.div>
@@ -1144,13 +1112,13 @@ const Home = () => {
               <m.div variants={stagger.child} className="mt-6 sm:mt-7 flex flex-row flex-nowrap items-center justify-start gap-2.5">
                 <Link to="/results">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full bg-gradient-to-r from-gold-strong to-[hsl(41_90%_24%)] dark:from-gold dark:to-gold-strong text-white dark:text-gold-ink text-sm font-semibold px-6 shadow-[0_6px_16px_-8px_hsl(var(--gold)/0.55)] hover:shadow-[0_8px_20px_-8px_hsl(var(--gold)/0.7)] transition-shadow duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full border-2 border-foreground bg-gold text-gold-ink text-sm font-extrabold uppercase tracking-wide px-6 shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
                     View Results <ArrowRight className="w-4 h-4" />
                   </m.button>
                 </Link>
                 <Link to="/about" aria-label="About our school">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full border border-primary/25 hover:border-gold/60 hover:text-primary text-foreground text-sm font-medium px-6 bg-transparent transition-colors duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full border-2 border-foreground bg-card text-foreground text-sm font-bold px-6 shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] hover:bg-secondary active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
                     About School
                   </m.button>
                 </Link>
@@ -1166,8 +1134,8 @@ const Home = () => {
       <m.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={sectionFadeUp} className="relative z-20 -mt-10">
         <div className="container mx-auto px-4">
           <ScrollStage variant="zoom">
-          <div className="relative overflow-hidden bg-card rounded-3xl shadow-elevated border border-gold/30 p-3 md:p-5">
-            <div className="absolute inset-x-6 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent" />
+          <div className="relative overflow-hidden bg-card rounded-3xl border-2 border-foreground p-3 md:p-5 shadow-[5px_6px_0_hsl(var(--foreground))]">
+            <div className="absolute inset-x-6 top-0 h-[5px] bg-gold" />
             <div className="orb orb-gold w-56 h-56 -top-24 -right-16 opacity-70" />
             <div className="relative grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-3">
               {settingsLoading ? Array.from({ length: 5 }).map((_, i) => (
@@ -1188,7 +1156,7 @@ const Home = () => {
       </m.section>
 
       {/* ══ 4. SUBJECTS MARQUEE ══ */}
-      <section className="py-5 bg-gradient-to-b from-secondary/40 to-background overflow-hidden border-y border-gold/20 mt-16" style={{ contain: "layout paint" }}>
+      <section className="py-5 bg-secondary/50 overflow-hidden border-y-2 border-foreground mt-16" style={{ contain: "layout paint" }}>
         <div className="relative flex overflow-hidden">
           {/* PERF: translate3d + will-change promote this to a GPU-composited
               layer so the marquee never hits the main thread (Lighthouse
@@ -1209,7 +1177,7 @@ const Home = () => {
               .map((s, i) => {
                 const [emoji, ...rest] = s.split(" ");
                 return (
-                  <div key={i} className="flex items-center gap-2 shrink-0 pl-2 pr-4 py-1 rounded-full bg-card border border-border/80 shadow-sm">
+                  <div key={i} className="flex items-center gap-2 shrink-0 pl-2 pr-4 py-1 rounded-full bg-card border-2 border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
                     <span className="text-lg">{emoji}</span>
                     <span className="text-sm font-semibold text-foreground whitespace-nowrap">{rest.join(" ")}</span>
                   </div>
@@ -1235,7 +1203,7 @@ const Home = () => {
           className="container mx-auto px-4 mt-10 md:mt-14"
         >
           <ScrollStage variant="zoom">
-          <div className="relative w-full h-[15rem] sm:h-[18rem] md:h-[22rem] overflow-hidden rounded-2xl border border-gold/50 shadow-elevated">
+          <div className="relative w-full h-[15rem] sm:h-[18rem] md:h-[22rem] overflow-hidden rounded-2xl border-2 border-foreground shadow-[5px_6px_0_hsl(var(--foreground))]">
             <img
               src={bannerUsingOriginal
                 ? settings.banner_url
@@ -1270,10 +1238,10 @@ const Home = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-end">
               <div className="px-5 sm:px-7 md:px-10 pb-6 md:pb-9">
-                <span className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/30 px-3.5 py-1 text-gold text-[10px] md:text-xs font-bold uppercase tracking-[0.22em] mb-3">
+                <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#f8f5f2] bg-gold px-3.5 py-1 text-gold-ink text-[10px] md:text-xs font-extrabold uppercase tracking-[0.22em] mb-3 shadow-[2px_3px_0_rgba(248,245,242,0.9)]">
                   <MapPin className="w-3 h-3" /> Campus · Mohmand
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-medium text-white leading-tight max-w-2xl">
+                <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold uppercase text-white leading-[1] max-w-2xl">
                   A place shaped by mountains, made for learners.
                 </h2>
               </div>
@@ -1292,10 +1260,10 @@ const Home = () => {
             {features.map((f, idx) => (
               <ScrollReveal key={f.title} delay={idx * 0.08}>
                 <m.div variants={stagger.child} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }}
-                  className="group relative overflow-hidden bg-card rounded-2xl p-6 shadow-card hover:shadow-elevated transition-all duration-300 border border-border/80 hover:border-gold/60 h-full">
+                  className="group relative overflow-hidden bg-card rounded-2xl p-6 border-2 border-foreground shadow-card hover:shadow-elevated transition-all duration-300 h-full">
                   <div className="orb orb-gold w-44 h-44 -top-16 -right-16 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <span aria-hidden="true" className="absolute top-4 right-5 font-heading text-4xl font-bold text-gold/20 select-none">0{idx + 1}</span>
-                  <div className="relative w-12 h-12 rounded-xl gradient-hero text-gold flex items-center justify-center mb-4 shadow-card">
+                  <div className="relative w-12 h-12 rounded-xl border-2 border-foreground bg-gold text-gold-ink flex items-center justify-center mb-4 shadow-[3px_4px_0_hsl(var(--foreground))]">
                     <f.icon className="w-6 h-6" />
                   </div>
                   <h3 className="relative font-heading font-bold text-foreground text-lg">{f.title}</h3>
@@ -1412,8 +1380,8 @@ const Home = () => {
           {admLoading ? (
             <div className="mx-auto max-w-4xl h-56 rounded-[28px] border border-border bg-card animate-pulse" />
           ) : (
-            <div className="relative mx-auto max-w-4xl rounded-[28px] p-px bg-gradient-to-br from-gold/80 via-white/10 to-gold/40 shadow-[0_32px_64px_-28px_hsl(var(--primary)/0.6)]">
-              <div className="relative overflow-hidden rounded-[27px] gradient-hero text-white px-5 py-8 sm:px-12 sm:py-12">
+            <div className="relative mx-auto max-w-4xl rounded-[28px] border-2 border-foreground bg-card shadow-[5px_6px_0_hsl(var(--foreground))]">
+              <div className="relative overflow-hidden rounded-[27px] gradient-hero-ink text-white border-2 border-foreground px-5 py-8 sm:px-12 sm:py-12 shadow-[5px_6px_0_hsl(var(--foreground))]">
                 <div className="orb orb-gold w-72 h-72 -top-32 -right-24 opacity-80" />
                 <div className="absolute inset-0 dot-grid opacity-[0.08]" />
                 {/* concentric gold rings — soft decorative depth */}
