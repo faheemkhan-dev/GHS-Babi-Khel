@@ -127,7 +127,7 @@ export default function TrackResult({ result }: { result: any }) {
       ? [{
           label: "Fee",
           value: feePaid ? "Paid" : (PAYMENT_STATUS_LABELS[result.payment_status] || "Pending"),
-          tone: feePaid ? "text-green-600 dark:text-green-400" : "text-amber-600 dark:text-amber-400",
+          tone: feePaid ? "text-foreground" : "text-amber-600 dark:text-amber-400",
         }]
       : []),
   ];
@@ -135,7 +135,7 @@ export default function TrackResult({ result }: { result: any }) {
   return (
     <div className="space-y-3">
       <Card className="overflow-hidden rounded-2xl border-gold/30 shadow-card">
-        <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+        <div aria-hidden className="h-1 bg-foreground" />
         <CardContent className="space-y-3.5 p-4">
           {/* header */}
           <div className="flex items-start justify-between gap-3">
