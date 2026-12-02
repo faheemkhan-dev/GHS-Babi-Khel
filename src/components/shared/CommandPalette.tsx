@@ -123,7 +123,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <mark className="rounded bg-gold/25 px-0.5 text-foreground">{text.slice(i, i + needle.length)}</mark>
+      <mark className="rounded bg-foreground/10 px-0.5 text-foreground">{text.slice(i, i + needle.length)}</mark>
       {text.slice(i + needle.length)}
     </>
   );
@@ -487,8 +487,8 @@ export default function CommandPalette() {
           active ? "bg-secondary" : "hover:bg-secondary/60"
         }`}
       >
-        {active && <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-primary" />}
-        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${active ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"}`}>
+        {active && <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-foreground" />}
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${active ? "bg-foreground text-background" : "bg-secondary text-foreground border border-foreground/15"}`}>
           <Icon className="h-[15px] w-[15px]" strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
@@ -499,13 +499,13 @@ export default function CommandPalette() {
         </span>
         {badge && (
           <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-px text-[10px] font-medium ${
-            badge.ok ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400" : "border-border text-muted-foreground"
+            badge.ok ? "border-foreground/40 text-foreground" : "border-foreground/40 text-muted-foreground"
           }`}>
-            <span className={`h-1 w-1 rounded-full ${badge.ok ? "bg-emerald-500" : "bg-muted-foreground/60"}`} />
+            <span className={`h-1 w-1 rounded-full ${badge.ok ? "bg-foreground" : "bg-muted-foreground/60"}`} />
             {badge.text}
           </span>
         )}
-        <ChevronRight className={`h-3.5 w-3.5 shrink-0 ${active ? "text-primary" : "text-muted-foreground/30"}`} strokeWidth={1.75} />
+        <ChevronRight className={`h-3.5 w-3.5 shrink-0 ${active ? "text-foreground" : "text-muted-foreground/40"}`} strokeWidth={1.75} />
       </button>
     );
   };
@@ -533,7 +533,7 @@ export default function CommandPalette() {
             className="relative mt-2 w-full max-w-[520px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_20px_50px_-16px_rgba(0,0,0,0.5)] sm:mt-0"
             onKeyDown={onKeyDown}
           >
-            <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+            <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-foreground/30 to-transparent" />
 
             {/* ── Slim search field ── */}
             <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2">
@@ -563,10 +563,10 @@ export default function CommandPalette() {
                   aria-label={listening ? "Stop voice search" : "Start voice search"}
                   aria-pressed={listening}
                   className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
-                    listening ? "bg-gold text-white" : "text-muted-foreground hover:bg-secondary hover:text-primary"
+                    listening ? "bg-foreground text-background" : "text-foreground hover:bg-secondary"
                   }`}
                 >
-                  {listening && <span className="absolute inset-0 animate-ping rounded-md bg-gold/40" aria-hidden="true" />}
+                  {listening && <span className="absolute inset-0 animate-ping rounded-md bg-foreground/30" aria-hidden="true" />}
                   {listening ? <MicOff className="relative h-4 w-4" strokeWidth={1.75} /> : <Mic className="relative h-4 w-4" strokeWidth={1.75} />}
                 </button>
               )}
@@ -592,7 +592,7 @@ export default function CommandPalette() {
                     <div className="flex items-center gap-2.5 px-3 py-2" role="status" aria-live="polite">
                       <div className="flex h-4 items-end gap-[2px]" aria-hidden="true">
                         {[0, 1, 2, 3, 4].map((n) => (
-                          <motion.span key={n} className="w-[2px] rounded-full bg-gold"
+                          <motion.span key={n} className="w-[2px] rounded-full bg-foreground"
                             animate={{ height: ["25%", "100%", "40%", "85%", "25%"] }}
                             transition={{ duration: 0.9, repeat: Infinity, delay: n * 0.12, ease: "easeInOut" }}
                             style={{ height: "25%" }} />
@@ -601,7 +601,7 @@ export default function CommandPalette() {
                       <p className="flex-1 truncate text-xs text-muted-foreground">
                         {interim ? <span className="font-medium text-foreground">{interim}</span> : "Listening… speak now"}
                       </p>
-                      <button onClick={stopVoice} className="text-[11px] font-medium text-primary hover:underline">Stop</button>
+                      <button onClick={stopVoice} className="text-[11px] font-medium text-foreground hover:underline">Stop</button>
                     </div>
                   ) : (
                     <p className="px-3 py-2 text-xs text-destructive" role="alert">{voiceError}</p>
@@ -621,7 +621,7 @@ export default function CommandPalette() {
                       aria-selected={filter === g}
                       onClick={() => setFilter(g)}
                       className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium transition-colors ${
-                        filter === g ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+                        filter === g ? "border-foreground bg-secondary text-foreground" : "border-border text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {g === "all" ? "All" : GROUP_LABEL[g]} <span className="opacity-60">{groupCounts[g]}</span>
@@ -662,10 +662,10 @@ export default function CommandPalette() {
                             onMouseEnter={() => setActiveIndex(i)}
                             onClick={() => runRow(r)}
                             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                              i === activeIndex ? "border-primary/50 bg-primary/10 text-primary" : "border-border text-foreground/80 hover:bg-secondary"
+                              i === activeIndex ? "border-foreground bg-secondary text-foreground" : "border-border text-foreground/80 hover:bg-secondary"
                             }`}
                           >
-                            <a.icon className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} /> {a.label}
+                            <a.icon className="h-3.5 w-3.5 text-foreground" strokeWidth={1.75} /> {a.label}
                           </button>
                         );
                       })}
@@ -683,7 +683,7 @@ export default function CommandPalette() {
                 <div className="pt-1">
                   {hits.length === 0 && (
                     <div className="px-3 py-5 text-center">
-                      <Sparkles className="mx-auto mb-1.5 h-4 w-4 text-gold" />
+                      <Sparkles className="mx-auto mb-1.5 h-4 w-4 text-foreground" />
                       <p className="text-[13px] font-medium text-foreground">No matches for “{query.trim()}”</p>
                       <p className="mt-0.5 text-[11.5px] text-muted-foreground">Ask the AI Assistant — it answers from live school records.</p>
                     </div>
@@ -697,7 +697,7 @@ export default function CommandPalette() {
             <div className="flex items-center gap-3 border-t border-border/70 px-3 py-1.5 text-[10.5px] text-muted-foreground">
               <span className="hidden items-center gap-1 sm:flex"><ArrowUp className="h-3 w-3" /><ArrowDown className="h-3 w-3" /> navigate</span>
               <span className="hidden items-center gap-1 sm:flex"><CornerDownLeft className="h-3 w-3" /> open</span>
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live school data</span>
+              <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-foreground" /> Live school data</span>
               <span className="ml-auto hidden sm:inline">⌘K</span>
             </div>
           </motion.div>
