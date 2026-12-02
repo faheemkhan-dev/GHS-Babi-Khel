@@ -12,7 +12,7 @@ export function triggerConfetti(type: "burst" | "sides" | "gold" | "mini" = "bur
     case "gold":
       confetti({
         particleCount: 80, spread: 60, origin: { y: 0.6 },
-        colors: ["#f45d48", "#087878", "#f45d48", "#087878"],
+        colors: ["#f45d48", "#bd5b31", "#f8f5f2", "#e8a687"],
       });
       break;
     case "mini":

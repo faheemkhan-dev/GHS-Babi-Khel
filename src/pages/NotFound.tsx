@@ -69,7 +69,7 @@ const NotFound = () => {
         {settings?.logo_url && !logoFailed ? (
           <img src={settings.logo_url} alt="Logo" className="w-16 h-16 rounded-xl object-cover mx-auto mb-6" onError={() => setLogoFailed(true)} />
         ) : (
-          <div className="w-16 h-16 rounded-xl border-2 border-foreground bg-gold text-gold-ink flex items-center justify-center mx-auto mb-6 shadow-[3px_4px_0_hsl(var(--foreground))]">
+          <div className="w-16 h-16 rounded-xl border-[1.5px] border-foreground bg-gold text-gold-ink flex items-center justify-center mx-auto mb-6 shadow-[2px_2px_0_hsl(var(--foreground))]">
             <GraduationCap className="w-8 h-8 text-on-hero" />
           </div>
         )}

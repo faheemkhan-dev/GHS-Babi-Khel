@@ -60,7 +60,7 @@ const Footer = () => {
   const chip = "grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/10 text-gold";
 
   return (
-    <footer className="border-t-[3px] border-foreground bg-[#232323] dark:bg-[#141210] text-[#f4efe9]">
+    <footer className="border-t-2 border-foreground bg-[#232323] dark:bg-[#141210] text-[#f4efe9]">
       {/* Signature brand hairline — forest green flowing into heritage gold */}
       <div className="h-[5px] bg-gold" aria-hidden="true" />
 
@@ -77,7 +77,7 @@ const Footer = () => {
                     alt={`${school} logo`}
                     width={44}
                     height={44}
-                    className="h-11 w-11 shrink-0 rounded-xl border-2 border-[#f4efe9] object-cover"
+                    className="h-11 w-11 shrink-0 rounded-xl border-[1.5px] border-[#f4efe9] object-cover"
                     loading="lazy"
                     decoding="async"
                     onError={() => setLogoFailed(true)}

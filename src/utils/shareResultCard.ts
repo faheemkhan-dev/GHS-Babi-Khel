@@ -136,7 +136,7 @@ const C = {
   headerMid: "#262220",
   headerBottom: "#2B8659",
   navy: "#232323",
-  navyBottom: "#087878",
+  navyBottom: "#8d4426",
   ink: "#232323",
   sub: "#4A5F52",
   label: "#667A6C",
@@ -148,7 +148,7 @@ const C = {
   goldDark: "#8F6508",
   goldBg: "#FBF5E0",
   goldBorder: "#EBD592",
-  blue: "#087878",
+  blue: "#bd5b31",
   blueBg: "#EEF6F0",
   blueBorder: "#BFDCC8",
   green: "#15803D",
@@ -634,7 +634,7 @@ function buildSchoolCanvas(d: SchoolResultShareData, photo: HTMLImageElement | n
       const pct = s.total > 0 ? Math.min(Math.max(s.obtained / s.total, 0), 1) : 0;
       if (pct > 0) {
         const fg = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
-        if (pct >= 0.5) { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
+        if (pct >= 0.5) { fg.addColorStop(0, "#bd5b31"); fg.addColorStop(1, "#d98a63"); }
         else if (pct >= 0.33) { fg.addColorStop(0, "#B7860B"); fg.addColorStop(1, "#E8BB45"); }
         else { fg.addColorStop(0, "#DC2626"); fg.addColorStop(1, "#F87171"); }
         rr(ctx, trackX, cy - 3, Math.max(trackW * pct, 6), 6, 3);
@@ -784,7 +784,7 @@ function buildBiseCanvas(d: BiseResultShareData): HTMLCanvasElement | null {
         const fw = Math.max(barW * frac, bh);
         const fg = ctx.createLinearGradient(barX, 0, barX + barW, 0);
         if (failed) { fg.addColorStop(0, "#DC2626"); fg.addColorStop(1, "#F87171"); }
-        else { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
+        else { fg.addColorStop(0, "#bd5b31"); fg.addColorStop(1, "#d98a63"); }
         rr(ctx, barX, by, fw, bh, bh / 2);
         ctx.fillStyle = fg;
         ctx.fill();
@@ -1627,7 +1627,7 @@ export function buildComparisonCanvas(d: ComparisonShareData): HTMLCanvasElement
         const fg = ctx.createLinearGradient(leftX, 0, leftX + barW, 0);
         if (fail) { fg.addColorStop(0, FAIL_RED); fg.addColorStop(1, "#EF4444"); }
         else if (win) { fg.addColorStop(0, "#15803D"); fg.addColorStop(1, "#4CAF7A"); }
-        else if (sideA) { fg.addColorStop(0, "#087878"); fg.addColorStop(1, "#0aa0a0"); }
+        else if (sideA) { fg.addColorStop(0, "#bd5b31"); fg.addColorStop(1, "#d98a63"); }
         else { fg.addColorStop(0, "#B7860B"); fg.addColorStop(1, "#E8BB45"); }
         rr(ctx, leftX, yTop, Math.max(barW * frac, barH), barH, barH / 2);
         ctx.fillStyle = fg;

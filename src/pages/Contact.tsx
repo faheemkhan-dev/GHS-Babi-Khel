@@ -290,7 +290,7 @@ const Contact = () => {
     <PageLayout>
 
       {/* ══════════ PREMIUM HERO ══════════ */}
-      <section className="relative overflow-hidden gradient-hero-ink border-b-2 border-foreground">
+      <section className="relative overflow-hidden gradient-hero-ink border-b-[1.5px] border-foreground">
         {/* Decorative layers — static, GPU-safe */}
         <div className="orb orb-gold w-[420px] h-[420px] -top-44 -left-24 opacity-70" />
         <div className="orb orb-light w-[320px] h-[320px] -bottom-32 -right-20" />

@@ -562,7 +562,7 @@ const MeritListPage = () => {
     <PageLayout>
       <div className="min-h-screen bg-background">
         {/* ══════════ SMALL BANNER ══════════ */}
-        <section className="relative overflow-hidden gradient-hero-ink border-b-2 border-foreground">
+        <section className="relative overflow-hidden gradient-hero-ink border-b-[1.5px] border-foreground">
           <div className="absolute inset-0 dot-grid opacity-[0.1]" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
           <div className="container mx-auto px-4 relative z-10 py-6 md:py-9 flex items-center gap-3.5 max-w-5xl">

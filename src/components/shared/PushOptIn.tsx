@@ -165,7 +165,7 @@ export const PushOptIn = ({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl gradient-hero-ink text-white border-2 border-foreground p-4 sm:p-5 shadow-[5px_6px_0_hsl(var(--foreground))] ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl gradient-hero-ink text-white border-[1.5px] border-foreground p-4 sm:p-5 shadow-[3px_4px_0_hsl(var(--foreground))] ${className}`}>
       <div className="orb orb-gold w-40 h-40 -top-16 -right-10 opacity-70" aria-hidden="true" />
       <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" aria-hidden="true" />
       {onDismiss && (

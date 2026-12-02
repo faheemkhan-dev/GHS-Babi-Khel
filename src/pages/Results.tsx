@@ -583,7 +583,7 @@ function PremiumSearchCard({
                 <button
                   key={c} type="button" onClick={() => onClsChange(c)} aria-pressed={cls === c}
                   className={`h-9 w-9 shrink-0 rounded-md border text-sm font-semibold transition-all active:scale-[0.97] ${
-                    cls === c ? "bg-gold text-gold-ink border-2 border-foreground shadow-[2px_3px_0_hsl(var(--foreground))]" : "bg-card text-foreground border-2 border-foreground/50"}`}
+                    cls === c ? "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]" : "bg-card text-foreground border-[1.5px] border-foreground/50"}`}
                 >{c}</button>
               ))}
             </div>
@@ -621,7 +621,7 @@ function PremiumSearchCard({
           <button
             onClick={onSearch}
             disabled={searching}
-            className="h-9 min-w-0 rounded-full bg-gold text-gold-ink text-[13px] font-extrabold uppercase tracking-wide inline-flex items-center justify-center gap-1.5 border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all disabled:opacity-70"
+            className="h-9 min-w-0 rounded-full bg-gold text-gold-ink text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all disabled:opacity-70"
           >
             {searching ? (
               <><Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /><span className="truncate">{hint || "Searching..."}</span></>
@@ -828,7 +828,7 @@ function ResultActionBar({
   return (
     <div className="grid grid-cols-3 gap-2">
       <button onClick={onShare} disabled={sharing} aria-label="Share result card"
-        className={`${base} bg-gold text-gold-ink border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))]`}>
+        className={`${base} bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))]`}>
         {sharing ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Share2 className="w-3.5 h-3.5 shrink-0 text-[#FDE68A]" />}
         <span>Share</span>
       </button>
@@ -2049,7 +2049,7 @@ const ComparisonModal = ({
               <button
                 onClick={runComparison}
                 disabled={busy}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-full border-2 border-foreground bg-gold font-heading text-sm font-extrabold uppercase tracking-wide text-gold-ink shadow-[0_4px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-gold font-heading text-sm font-semibold text-gold-ink shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60"
               >
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Fetching results…</> : <><Search className="w-4 h-4" /> Compare</>}
               </button>
@@ -2872,7 +2872,7 @@ const BiseResultSearch = () => {
           </p>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => { void refetchBise(); }} disabled={bisepFetching}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-foreground bg-gold px-4 font-heading text-sm font-extrabold uppercase tracking-wide text-gold-ink shadow-[0_4px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60">
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-foreground bg-gold px-4 font-heading text-sm font-semibold text-gold-ink shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-60">
               {bisepFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />} Check again
             </button>
             <a href={BISEP_PORTAL_URL} target="_blank" rel="noopener noreferrer"

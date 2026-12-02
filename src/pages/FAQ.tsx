@@ -231,7 +231,7 @@ const FAQ = () => {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="gradient-hero-ink rounded-2xl border-2 border-foreground p-6 md:p-8 text-center shadow-[4px_5px_0_hsl(var(--foreground))]"
+            className="gradient-hero-ink rounded-2xl border-[1.5px] border-foreground p-6 md:p-8 text-center shadow-[3px_4px_0_hsl(var(--foreground))]"
           >
             <MessageCircle className="w-8 h-8 mx-auto text-gold" />
             <h2 className="mt-3 text-xl md:text-2xl font-heading font-bold text-on-hero">

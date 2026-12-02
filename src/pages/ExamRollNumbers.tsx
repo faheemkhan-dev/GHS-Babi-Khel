@@ -1023,7 +1023,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
             {showSeat && (
               <div className="rs-fade-up mt-3 space-y-3">
                 <div className="flex items-center gap-2 px-1">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-foreground bg-gold text-gold-ink">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-[1.5px] border-foreground bg-gold text-gold-ink">
                     <DoorOpen className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">

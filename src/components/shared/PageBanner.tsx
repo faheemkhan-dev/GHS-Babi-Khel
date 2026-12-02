@@ -32,7 +32,7 @@ const PageBanner = ({
   if (variant === "premium") {
     return (
       <div
-        className={`gradient-hero relative overflow-visible border-b-2 border-foreground ${
+        className={`gradient-hero relative overflow-visible border-b-[1.5px] border-foreground ${
           children
             ? "pt-8 md:pt-12 pb-9 md:pb-12"
             : compact ? "py-6 md:py-8" : "py-10 md:py-14"
@@ -51,7 +51,7 @@ const PageBanner = ({
               initial={{ opacity: 0, scale: 0.8, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className={`mx-auto ${compact ? "mb-2 w-10 h-10 md:w-11 md:h-11" : "mb-3 w-12 h-12 md:w-14 md:h-14"} rounded-2xl flex items-center justify-center text-gold-ink bg-gold border-2 border-foreground shadow-[3px_4px_0_hsl(var(--foreground))]`}
+              className={`mx-auto ${compact ? "mb-2 w-10 h-10 md:w-11 md:h-11" : "mb-3 w-12 h-12 md:w-14 md:h-14"} rounded-2xl flex items-center justify-center text-gold-ink bg-gold border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]`}
             >
               {icon}
             </motion.div>
@@ -69,7 +69,7 @@ const PageBanner = ({
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`${compact ? "text-2xl md:text-4xl" : "text-[1.9rem] md:text-5xl"} leading-[1] font-heading font-extrabold uppercase text-foreground tracking-tight`}
+            className={`${compact ? "text-2xl md:text-4xl" : "text-[1.9rem] md:text-5xl"} leading-[1.1] font-heading font-bold text-foreground tracking-tight`}
           >
             {title}
           </motion.h1>
@@ -80,7 +80,7 @@ const PageBanner = ({
             className={`${compact ? "mt-2.5" : "mt-4"} flex items-center justify-center gap-2`}
           >
             <span className="h-[3px] w-10 rounded-full bg-foreground/25" />
-            <span className="w-2.5 h-2.5 rounded-full bg-gold border-2 border-foreground" />
+            <span className="w-2.5 h-2.5 rounded-full bg-gold border-[1.5px] border-foreground" />
             <span className="h-[3px] w-10 rounded-full bg-foreground/25" />
           </motion.div>
           {subtitle && (
@@ -111,7 +111,7 @@ const PageBanner = ({
 
   return (
     <div
-      className={`gradient-hero relative overflow-visible border-b-2 border-foreground ${
+      className={`gradient-hero relative overflow-visible border-b-[1.5px] border-foreground ${
         // When children exist, the extra bottom padding (pb-10 md:pb-12)
         // reserves room for them BELOW the subtitle and ABOVE the banner's
         // bottom edge, so they can never overlap the subtitle text. The child
@@ -124,7 +124,7 @@ const PageBanner = ({
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-2xl md:text-4xl font-heading font-extrabold uppercase text-foreground tracking-tight leading-[1]"
+          className="text-2xl md:text-4xl font-heading font-bold text-foreground tracking-tight leading-tight"
         >
           {title}
         </motion.h1>
@@ -132,7 +132,7 @@ const PageBanner = ({
           initial={{ opacity: 0, scaleX: 0 }}
           animate={{ opacity: 1, scaleX: 1 }}
           transition={{ delay: 0.1 }}
-          className="mx-auto mt-3 h-[5px] w-14 rounded-full bg-gold border-2 border-foreground"
+          className="mx-auto mt-3 h-[5px] w-14 rounded-full bg-gold border-[1.5px] border-foreground"
         />
         {subtitle && (
           <motion.p

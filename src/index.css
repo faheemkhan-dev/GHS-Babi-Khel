@@ -29,26 +29,17 @@
 
    Do not re-add the @import here. ─────────────────────────────────────────── */
 
-/* Self-hosted fonts (Inter UI/body + Big Shoulders Display headings).
+/* Self-hosted variable fonts (Inter UI/body + Playfair Display headings).
    Served from our own origin — no third-party request, so text styles
    correctly even on networks where Google Fonts is slow or blocked.
-   Noto Nastaliq (Urdu) still comes from the async Google stylesheet in
-   index.html. */
+   Playfair italic + Noto Nastaliq (Urdu) still come from the async Google
+   stylesheet in index.html. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/inter-var.woff2') format('woff2');
-}
-/* Big Shoulders 800 — the tall condensed UPPERCASE display face of the
-   Vellm-style design language (hero titles, buttons, section headings). */
-@font-face {
-  font-family: 'Big Shoulders';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/big-shoulders-800-latin.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Playfair Display';
@@ -60,21 +51,13 @@
 
 /* PERF (CLS): metric-matched local fallbacks. While the self-hosted woff2
    loads, text is laid out with these (size-adjust / ascent / descent tuned to
-   Inter and Big Shoulders), so the swap does not move anything. */
+   Inter and Playfair Display), so the swap does not move anything. */
 @font-face {
   font-family: 'Inter Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Roboto');
   size-adjust: 107.4%;
   ascent-override: 90.2%;
   descent-override: 22.5%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Big Shoulders Fallback';
-  src: local('Arial Narrow'), local('Arial'), local('Helvetica Neue');
-  size-adjust: 62%;
-  ascent-override: 92%;
-  descent-override: 24%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -127,7 +110,7 @@
      Institutional design language: warm paper cream (#f8f5f2) instead of
      stark white, soft-ink (#232323) text / 2px borders / hard offset
      shadows, coral (#f45d48) for primary CTAs and honour moments, teal
-     (#087878) for badges and info accents, blush (#f7e9e1) tints.
+     (#bd5b31) for info accents, blush (#f7e9e1) tints.
      Every shadow is a HARD offset (zero blur) — the signature of the
      style. Neutrals are warm-tinted, never pure grey. */
   :root {
@@ -162,11 +145,11 @@
 
     --border: 0 0% 14%;              /* #232323 ink borders */
     --input: 0 0% 14%;
-    --ring: 174 88% 25%;             /* #087878 teal ring */
+    --ring: 7 89% 62%;               /* coral ring */
 
     --radius: 0.875rem;
 
-    --success: 174 88% 25%;          /* teal = success in this system */
+    --success: 152 55% 36%;          /* calm success green (text/icons only) */
     --warning: 32 92% 50%;
 
     --sidebar-background: 40 43% 99%;
@@ -176,36 +159,36 @@
     --sidebar-accent: 24 65% 93%;
     --sidebar-accent-foreground: 0 0% 14%;
     --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 174 88% 25%;
+    --sidebar-ring: 7 89% 62%;
 
-    --font-heading: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif;
+    --font-heading: 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif;
     --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-    --font-display: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif;
+    --font-display: 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif;
     --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
 
     /* Coral signature accent — the honour tone of the Paper & Ink system
        (eyebrow labels, framed details, ticker, gradient text). Deliberately
-       distinct from the teal --ring so framed elements keep separation.
+       distinct from the apricot --azure so framed elements keep separation.
        Does not replace --accent, which is used elsewhere. */
-    --gold: 7.3 88.7% 62%;               /* coral — legacy name kept so every utility works */
+    --gold: 7.3 88.7% 62%;           /* coral — legacy name kept so every utility works */
     --gold-soft: 24 65% 93%;         /* blush */
     --gold-strong: 7 84% 52%;        /* hover / pressed coral */
     --gold-ink: 0 0% 14%;            /* text ON a solid coral fill (ink) */
     --primary-strong: 7 84% 52%;
 
-    /* Teal institutional accent (kept on the legacy --azure name so every
-       existing utility keeps working) — used for links, nav active states,
-       info chips and icon accents, so the site reads scholarly while CTAs
-       and honour details stay coral. */
-    --azure: 174 88% 25%;            /* #087878 */
-    --azure-strong: 175 91% 18%;     /* #066464 */
-    --azure-soft: 178 45% 92%;       /* #e2f0f0 */
+    /* Warm secondary accent (kept on the legacy --azure name so every
+       existing utility keeps working) — a deep apricot/terracotta that
+       harmonises with the coral primary instead of clashing with it.
+       Used for links, active states, info chips and icon accents. */
+    --azure: 14 66% 45%;             /* #bd4f26 terracotta */
+    --azure-strong: 13 63% 34%;      /* #8d4426 deep terracotta */
+    --azure-soft: 22 70% 92%;        /* #f7e3d6 apricot wash */
 
     --gradient-hero: linear-gradient(135deg, #f8f5f2, #f7e9e1 55%, #f4dfd4);
     --gradient-card: linear-gradient(145deg, #fffdf9, #faf6f1);
     --gradient-accent: linear-gradient(135deg, #f45d48, #f0764f);
-    --shadow-card: 3px 4px 0 #232323;
-    --shadow-elevated: 5px 6px 0 #232323;
+    --shadow-card: 2px 3px 0 #232323;
+    --shadow-elevated: 3px 4px 0 #232323;
   }
 
   /* ─── PAPER & INK DARK — warm ink-black, never heavy grey ─── */
@@ -233,27 +216,27 @@
     --gold-strong: 7 92% 72%;
     --gold-ink: 20 12% 10%;
     --primary-strong: 7 84% 58%;
-    --azure: 174 70% 55%;
-    --azure-strong: 174 80% 45%;
-    --azure-soft: 175 30% 16%;
+    --azure: 16 75% 62%;             /* warm terracotta, dark-theme tone */
+    --azure-strong: 15 70% 50%;
+    --azure-soft: 14 35% 18%;
     --destructive: 0 91% 71%;
     --destructive-foreground: 20 12% 10%;
     --border: 25 8% 85%;             /* paper-bright borders on dark */
     --input: 25 8% 85%;
-    --ring: 174 70% 55%;
+    --ring: 7 89% 64%;
     --sidebar-background: 20 11% 14%;
     --sidebar-foreground: 30 25% 93%;
-    --sidebar-primary: 5 89% 64%;
+    --sidebar-primary: 7.3 88.7% 64%;
     --sidebar-primary-foreground: 20 12% 10%;
     --sidebar-accent: 20 9% 18%;
     --sidebar-accent-foreground: 30 25% 93%;
     --sidebar-border: 25 8% 85%;
-    --sidebar-ring: 174 70% 55%;
+    --sidebar-ring: 7 89% 64%;
     --gradient-hero: linear-gradient(135deg, #1d1a18, #262220 55%, #2e2926);
     --gradient-card: linear-gradient(145deg, #262220, #211d1b);
     --gradient-accent: linear-gradient(135deg, #f45d48, #e04e3a);
-    --shadow-card: 3px 4px 0 hsl(30 25% 93% / 0.9);
-    --shadow-elevated: 5px 6px 0 hsl(30 25% 93% / 0.9);
+    --shadow-card: 2px 3px 0 hsl(30 25% 93% / 0.9);
+    --shadow-elevated: 3px 4px 0 hsl(30 25% 93% / 0.9);
   }
 
 
@@ -289,10 +272,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    @apply font-extrabold tracking-tight;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-    line-height: 0.95;
+    @apply font-bold tracking-tight;
   }
 }
 
@@ -321,12 +301,12 @@
     background: var(--gradient-hero);
   }
 
-  /* Dark ink hero — deep teal → ink gradient for sections that keep WHITE
-     text (About/Contact/FAQ closing CTAs, auth screens, push opt-in).
+  /* Dark ink hero — deep warm-brown → ink gradient for sections that keep
+     WHITE text (About/Contact/FAQ closing CTAs, auth screens, push opt-in).
      The regular .gradient-hero is now light paper in light mode, so any
      white-text banner must use this variant instead. */
   .gradient-hero-ink {
-    background: linear-gradient(135deg, #065f5f, #087878 45%, #232323);
+    background: linear-gradient(135deg, #6b3320, #8d4426 45%, #232323);
   }
   .dark .gradient-hero-ink {
     background: linear-gradient(135deg, #1d1a18, #23201d 50%, #2a2622);
@@ -340,7 +320,7 @@
     background: linear-gradient(135deg,
       hsl(var(--azure-strong)),
       hsl(var(--azure)) 55%,
-      hsl(174 80% 32%)
+      hsl(14 60% 40%)
     );
   }
 
@@ -373,27 +353,27 @@
     background: hsl(var(--gold) / 0.38);
   }
 
-  /* ─── Hard-shadow button system (Vellm-style) ─────────────────────────
-     Every raised control gets: 2px ink border, hard 0-blur offset shadow,
+  /* ─── Hard-shadow button system (Vellm-style, thin) ──────────────────
+     Every raised control gets: 1.5px ink border, hard 0-blur offset shadow,
      lift on hover (shadow grows, element rises), press on active (shadow
      collapses, element drops). Pure compositor properties. */
   .btn-hard {
-    border: 2px solid hsl(var(--foreground));
-    box-shadow: 0 4px 0 hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--foreground));
+    box-shadow: 0 3px 0 hsl(var(--foreground));
     transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
   .btn-hard:hover {
-    box-shadow: 0 6px 0 hsl(var(--foreground));
+    box-shadow: 0 4px 0 hsl(var(--foreground));
     transform: translateY(-2px);
   }
   .btn-hard:active {
     box-shadow: 0 1px 0 hsl(var(--foreground));
-    transform: translateY(3px);
+    transform: translateY(2px);
   }
 
-  /* Hard-shadow card — 2px ink border + hard offset shadow (no blur). */
+  /* Hard-shadow card — 1.5px ink border + hard offset shadow (no blur). */
   .card-hard {
-    border: 2px solid hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--foreground));
     box-shadow: var(--shadow-card);
   }
   .card-hard-hover {
@@ -434,14 +414,14 @@
   /* Primary button glow — softened: a hint of warmth, not a halo */
   .btn-glow {
     transition: transform 0.15s ease, box-shadow 0.15s ease;
-    box-shadow: 0 4px 0 hsl(var(--foreground));
+    box-shadow: 0 3px 0 hsl(var(--foreground));
   }
   .btn-glow:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 hsl(var(--foreground));
+    box-shadow: 0 4px 0 hsl(var(--foreground));
   }
   .btn-glow:active {
-    transform: translateY(3px);
+    transform: translateY(2px);
     box-shadow: 0 1px 0 hsl(var(--foreground));
   }
 
@@ -484,11 +464,7 @@
 
   /* ─── Unified premium card style ─── */
   .card-premium {
-    @apply bg-card rounded-2xl border-2 border-foreground shadow-card transition-all duration-300;
-  }
-  .card-premium:hover {
-    @apply shadow-elevated;
-    transform: translate(-2px, -2px);
+    @apply bg-card rounded-2xl border-[1.5px] border-foreground shadow-card transition-all duration-300;
   }
 
   /* ─── Unified premium icon tile — coral fill, ink border, hard shadow ─── */
@@ -496,21 +472,21 @@
     @apply rounded-2xl flex items-center justify-center transition-transform duration-300;
     background: hsl(var(--gold));
     color: hsl(var(--gold-ink));
-    border: 2px solid hsl(var(--foreground));
-    box-shadow: 3px 4px 0 hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--foreground));
+    box-shadow: 2px 3px 0 hsl(var(--foreground));
   }
   .group:hover .icon-tile {
     transform: scale(1.06);
   }
 
-  /* ─── Section eyebrow label (unified) — teal, institutional ─── */
+  /* ─── Section eyebrow label (unified) ─── */
   .eyebrow {
-    @apply text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-azure dark:text-gold;
+    @apply text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-azure;
   }
 
   /* ─── Section heading (unified hierarchy) ─── */
   .section-title {
-    @apply mt-3 text-3xl md:text-4xl lg:text-5xl font-heading font-extrabold text-foreground tracking-tight leading-[0.95];
+    @apply mt-3 text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight leading-tight;
   }
   .section-subtitle {
     @apply mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed;
@@ -590,7 +566,7 @@
 .paper-grain {
   background-image:
     radial-gradient(circle at 20% 30%, rgba(244, 93, 72, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(8, 120, 120, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(189, 91, 49, 0.04) 0%, transparent 50%),
     linear-gradient(160deg, #faf7f4 0%, #f8f5f2 55%, #f4dfd4 100%);
 }
 
@@ -1072,7 +1048,7 @@
     border-radius: 999px;
     background: linear-gradient(90deg, hsl(var(--gold)), hsl(var(--gold) / 0.45));
   }
-  /* Small teal section kicker */
+  /* Small warm section kicker */
   .kicker {
     font-size: 0.8125rem;
     font-weight: 700;
@@ -1085,18 +1061,18 @@
   .btn-gold {
     background: hsl(var(--gold));
     color: hsl(var(--gold-ink));
-    border: 2px solid hsl(var(--foreground));
-    box-shadow: 0 4px 0 hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--foreground));
+    box-shadow: 0 3px 0 hsl(var(--foreground));
     transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   }
   .btn-gold:hover {
     background: hsl(var(--gold-strong));
-    box-shadow: 0 6px 0 hsl(var(--foreground));
+    box-shadow: 0 4px 0 hsl(var(--foreground));
     transform: translateY(-2px);
   }
   .btn-gold:active {
     box-shadow: 0 1px 0 hsl(var(--foreground));
-    transform: translateY(3px);
+    transform: translateY(2px);
   }
 }
 
@@ -1114,7 +1090,7 @@
   background: hsl(var(--gold));
   pointer-events: none;
 }
-.dock-bar { box-shadow: 0 -3px 0 hsl(var(--foreground)); }
+.dock-bar { box-shadow: 0 -2px 0 hsl(var(--foreground)); }
 .dock-item, .admin-dock-item { transition: color 0.2s ease, transform 0.2s ease; }
 .dock-item:active, .admin-dock-item:active { transform: scale(0.94); }
 
@@ -1162,15 +1138,14 @@ main .admin-thin-shadow-none { box-shadow: none !important; }
    is untouched. Opacity variants such as bg-emerald-500/10 are separate
    classes and keep working as before. */
 .dark .bg-emerald-400, .dark .bg-emerald-500, .dark .bg-green-400, .dark .bg-green-500,
-.dark .dark\:bg-emerald-400, .dark .dark\:bg-emerald-500 { background-color: hsl(174 45% 32%); }
-.dark .bg-emerald-600, .dark .bg-green-600 { background-color: hsl(175 50% 26%); }
+.dark .dark\:bg-emerald-400, .dark .dark\:bg-emerald-500 { background-color: hsl(152 30% 34%); }
+.dark .bg-emerald-600, .dark .bg-green-600 { background-color: hsl(152 35% 28%); }
 .dark .text-emerald-300, .dark .text-emerald-400, .dark .text-emerald-500,
 .dark .text-green-300, .dark .text-green-400, .dark .text-green-500,
 .dark .dark\:text-emerald-300, .dark .dark\:text-emerald-400,
-.dark .dark\:text-green-300, .dark .dark\:text-green-400 { color: hsl(172 45% 62%); }
-.dark .border-emerald-400, .dark .border-emerald-500, .dark .border-green-500 { border-color: hsl(174 40% 36%); }
+.dark .dark\:text-green-300, .dark .dark\:text-green-400 { color: hsl(150 30% 66%); }
+.dark .border-emerald-400, .dark .border-emerald-500, .dark .border-green-500 { border-color: hsl(152 28% 38%); }
 
-/* Exam Duties / admission pages — display headings follow the site-wide
-   Big Shoulders display face (unified style; the old luxe serif is gone). */
-:root { --font-luxe: 'Big Shoulders', 'Big Shoulders Fallback', 'Arial Narrow', sans-serif; }
-.font-luxe { font-family: var(--font-luxe); letter-spacing: 0.01em; text-transform: uppercase; }
+/* Exam Duties page — luxe serif heading face */
+:root { --font-luxe: 'Cormorant Garamond', 'Playfair Display', 'Playfair Fallback', ui-serif, Georgia, serif; }
+.font-luxe { font-family: var(--font-luxe); letter-spacing: -0.015em; }

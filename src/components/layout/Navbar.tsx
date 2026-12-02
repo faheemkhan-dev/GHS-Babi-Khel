@@ -83,11 +83,11 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Our School",
     icon: Landmark,
     tagline: "Who we are & how to reach us",
-    tint: "bg-secondary text-foreground border-2 border-foreground/80",
+    tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80",
     links: [
-      { to: "/about",   label: "About",   icon: Landmark,   desc: "History, mission & facilities",      tint: "bg-secondary text-foreground border-2 border-foreground/80" },
-      { to: "/contact", label: "Contact", icon: Mail,       desc: "Address, phone & location map",      tint: "bg-secondary text-foreground border-2 border-foreground/80" },
-      { to: "/faq",     label: "FAQs",    icon: HelpCircle, desc: "Answers to common questions",        tint: "bg-secondary text-foreground border-2 border-foreground/80" },
+      { to: "/about",   label: "About",   icon: Landmark,   desc: "History, mission & facilities",      tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
+      { to: "/contact", label: "Contact", icon: Mail,       desc: "Address, phone & location map",      tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
+      { to: "/faq",     label: "FAQs",    icon: HelpCircle, desc: "Answers to common questions",        tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
     ],
   },
   {
@@ -95,9 +95,9 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Notices",
     icon: Megaphone,
     tagline: "Official announcements & updates",
-    tint: "bg-secondary text-foreground border-2 border-foreground/80",
+    tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80",
     links: [
-      { to: "/notices",  label: "Notices",  icon: Megaphone,   desc: "Official announcements",       tint: "bg-secondary text-foreground border-2 border-foreground/80" },
+      { to: "/notices",  label: "Notices",  icon: Megaphone,   desc: "Official announcements",       tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
     ],
   },
   {
@@ -105,10 +105,10 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Results",
     icon: Trophy,
     tagline: "Exam outcomes, toppers & slips",
-    tint: "bg-gold-soft text-gold-ink border-2 border-foreground/80",
+    tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80",
     links: [
-      { to: "/results",   label: "Exam Results", icon: Trophy, desc: "Exam results",           tint: "bg-gold-soft text-gold-ink border-2 border-foreground/80" },
-      { to: "/merit-list", label: "Merit List", icon: Medal, desc: "Toppers & position holders",   tint: "bg-gold-soft text-gold-ink border-2 border-foreground/80" },
+      { to: "/results",   label: "Exam Results", icon: Trophy, desc: "Exam results",           tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80" },
+      { to: "/merit-list", label: "Merit List", icon: Medal, desc: "Toppers & position holders",   tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80" },
     ],
   },
   {
@@ -116,10 +116,10 @@ const NAV_SECTIONS: NavSection[] = [
     label: "Academics",
     icon: BookOpen,
     tagline: "Learn anywhere, anytime",
-    tint: "bg-secondary text-foreground border-2 border-foreground/80",
+    tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80",
     links: [
-      { to: "/duties",         label: "Exam Duties",    icon: ClipboardList, desc: "BISE Peshawar supervisory draw", tint: "bg-gold-soft text-gold-ink border-2 border-foreground/80" },
-      { to: "/teachers",       label: "Our Staff",      icon: Users,    desc: "Meet our teachers & faculty",         tint: "bg-secondary text-foreground border-2 border-foreground/80" },
+      { to: "/duties",         label: "Exam Duties",    icon: ClipboardList, desc: "BISE Peshawar supervisory draw", tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80" },
+      { to: "/teachers",       label: "Our Staff",      icon: Users,    desc: "Meet our teachers & faculty",         tint: "bg-secondary text-foreground border-[1.5px] border-foreground/80" },
     ],
   },
 ];
@@ -128,7 +128,7 @@ const NAV_SECTIONS: NavSection[] = [
 // panel (with the live countdown badge) instead of a plain row.
 const rollSlipItem: NavLinkItem = {
   to: "/roll-no-slip", label: "Roll No. Slip", icon: Hash,
-  desc: "Find, download & share your slip", tint: "bg-gold-soft text-gold-ink border-2 border-foreground/80",
+  desc: "Find, download & share your slip", tint: "bg-gold-soft text-gold-ink border-[1.5px] border-foreground/80",
 };
 
 /* ── Roll No. Slip live countdown ────────────────────────────────────────────
@@ -166,8 +166,8 @@ function RollSlipCountdown({ variant }: { variant: "chip" | "strip" | "menu-badg
         aria-label="Roll No. Slip countdown — tap to open"
         className={`hidden xl:inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all no-underline ${
           live
-            ? "bg-gold text-gold-ink border-2 border-foreground shadow-[0_4px_0_hsl(var(--foreground))]"
-            : "bg-secondary text-foreground border-2 border-foreground shadow-[0_4px_0_hsl(var(--foreground))]"
+            ? "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))]"
+            : "bg-secondary text-foreground border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))]"
         }`}
       >
         <Timer className={`w-4 h-4 ${live ? "" : "text-azure"}`} />
@@ -198,7 +198,7 @@ function RollSlipCountdown({ variant }: { variant: "chip" | "strip" | "menu-badg
       <Link
         to="/roll-no-slip"
         aria-label="Roll No. Slip countdown — tap to open"
-        className={`group relative xl:hidden flex min-h-[34px] items-center justify-center gap-2 overflow-hidden border-b-2 border-foreground px-4 py-1.5 no-underline ${live ? "bg-gold text-gold-ink" : "bg-azure-strong text-white"}`}
+        className={`group relative xl:hidden flex min-h-[34px] items-center justify-center gap-2 overflow-hidden border-b-[1.5px] border-foreground px-4 py-1.5 no-underline ${live ? "bg-gold text-gold-ink" : "bg-azure-strong text-white"}`}
       >
 
         <Hash className="h-3.5 w-3.5 shrink-0" />
@@ -322,7 +322,7 @@ function ResultsTopStrip() {
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const chip = (v: string, unit: string) => (
-    <span className="inline-flex items-baseline gap-0.5 rounded-md border-2 border-foreground bg-foreground px-1.5 py-[3px] sm:px-2 sm:py-1 leading-none text-background">
+    <span className="inline-flex items-baseline gap-0.5 rounded-md border-[1.5px] border-foreground bg-foreground px-1.5 py-[3px] sm:px-2 sm:py-1 leading-none text-background">
       <span className="font-mono tabular-nums text-[13px] sm:text-[15px] font-extrabold">{v}</span>
       <span className="text-[8px] sm:text-[9px] font-bold uppercase opacity-70">{unit}</span>
     </span>
@@ -363,7 +363,7 @@ function ResultsTopStrip() {
     <Link
       to="/results"
       aria-label="Results — tap to open"
-      className="group relative flex items-center justify-center gap-2 sm:gap-3 px-4 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[40px] no-underline border-b-2 border-foreground bg-gold text-gold-ink transition-colors hover:bg-gold-strong overflow-hidden"
+      className="group relative flex items-center justify-center gap-2 sm:gap-3 px-4 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[40px] no-underline border-b-[1.5px] border-foreground bg-gold text-gold-ink transition-colors hover:bg-gold-strong overflow-hidden"
     >
 
       {body}
@@ -635,7 +635,7 @@ const NavSearchBox = memo(function NavSearchBox({
             animate={{ width: 250, opacity: 1 }}
             exit={{ width: 36, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center overflow-hidden rounded-full border-2 border-foreground bg-card shadow-[3px_4px_0_hsl(var(--foreground))]"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center overflow-hidden rounded-[10px] border-[1.5px] border-foreground bg-card shadow-[2px_2px_0_hsl(var(--foreground))]"
             style={{ height: 38 }}
           >
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-2.5" />
@@ -841,7 +841,7 @@ const MobileMenu = memo(function MobileMenu({
             <Link
               to="/admission"
               onClick={onNavigate}
-              className="mx-auto flex h-11 w-full max-w-[16rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gold px-5 text-[13px] font-extrabold uppercase tracking-wide text-gold-ink no-underline border-2 border-foreground shadow-[0_4px_0_hsl(var(--foreground))] transition-all hover:bg-gold-strong hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))]"
+              className="mx-auto flex h-11 w-full max-w-[16rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gold px-5 text-[13px] font-semibold text-gold-ink no-underline border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:bg-gold-strong hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))]"
             >
               Apply for Admission
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1203,12 +1203,12 @@ const Navbar = () => {
                         transition={{ duration: 0.16, ease: "easeOut" }}
                         className="w-[344px] max-w-[calc(100vw-2rem)]"
                       >
-                        <div className="relative rounded-2xl border-2 border-foreground bg-card shadow-[5px_6px_0_hsl(var(--foreground))]">
+                        <div className="relative rounded-2xl border-[1.5px] border-foreground bg-card shadow-[3px_4px_0_hsl(var(--foreground))]">
                           {/* caret notch pointing at the trigger — positioned
                               without Tailwind translate (the global Android
                               transform fix would neutralise it here) */}
                           <span
-                            className="absolute top-[6px] left-[calc(50%-6px)] w-3 h-3 rotate-45 bg-card border-l-2 border-t-2 border-foreground"
+                            className="absolute top-[6px] left-[calc(50%-6px)] w-3 h-3 rotate-45 bg-card border-l-2 border-t-[1.5px] border-foreground"
                             aria-hidden="true"
                           />
                           <div className="relative overflow-hidden rounded-2xl">
@@ -1216,7 +1216,7 @@ const Navbar = () => {
                             <div className="absolute top-0 inset-x-0 h-[5px] bg-gold" aria-hidden="true" />
 
                             {/* header: section title + tagline (no icon) */}
-                            <div className="border-b-2 border-foreground/20 bg-secondary/60 px-4 pb-3 pt-4">
+                            <div className="border-b-[1.5px] border-foreground/20 bg-secondary/60 px-4 pb-3 pt-4">
                               <p className="font-display text-[15px] font-semibold leading-tight text-foreground">
                                 {section.label}
                               </p>
@@ -1244,7 +1244,7 @@ const Navbar = () => {
                                 <Link
                                   to={rollSlipItem.to}
                                   onClick={() => setOpenSection(null)}
-                                  className="group relative flex items-center gap-3 rounded-xl border-2 border-foreground bg-gold-soft px-3.5 py-2.5 text-foreground no-underline transition-all duration-150 shadow-[2px_3px_0_hsl(var(--foreground))] hover:shadow-[4px_5px_0_hsl(var(--foreground))] hover:-translate-y-0.5"
+                                  className="group relative flex items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-gold-soft px-3.5 py-2.5 text-foreground no-underline transition-all duration-150 shadow-[2px_2px_0_hsl(var(--foreground))] hover:shadow-[3px_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5"
                                 >
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-[14px] font-semibold leading-tight text-foreground">{rollSlipItem.label}</span>
@@ -1298,7 +1298,7 @@ const Navbar = () => {
                     to="/admin"
                     aria-label="Admin panel"
                     title="Admin panel"
-                    className="inline-flex items-center justify-center gap-1.5 h-10 w-10 2xl:w-auto 2xl:px-4 rounded-full text-sm font-bold bg-gold text-gold-ink border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 w-10 2xl:w-auto 2xl:px-4 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
                   >
                     <Shield className="w-4 h-4" /> <span className="hidden 2xl:inline">Admin</span>
                   </Link>
@@ -1317,7 +1317,7 @@ const Navbar = () => {
                 <ThemeSwitcher />
                 <Link
                   to="/auth/signin"
-                  className="inline-flex items-center gap-2 h-10 px-4 2xl:px-5 rounded-full text-sm font-bold bg-gold text-gold-ink border-2 border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
+                  className="inline-flex items-center gap-2 h-10 px-4 2xl:px-5 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
                 >
                   <LogIn className="w-4 h-4" /> Sign In
                 </Link>
@@ -1383,7 +1383,7 @@ const Navbar = () => {
         pins it to the navbar instead of the viewport. */}
       <div
         ref={dockRef}
-        className={`dock-bar lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card border-t-2 border-foreground transition-transform duration-300 ease-out ${
+        className={`dock-bar lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card border-t-[1.5px] border-foreground transition-transform duration-300 ease-out ${
           navHidden ? "translate-y-full" : "translate-y-0"
         }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
@@ -1395,12 +1395,11 @@ const Navbar = () => {
               aria-label="Home"
               data-active={location.pathname === "/" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2.5 pb-2.5 ${
                 location.pathname === "/" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <Home className="w-[18px] h-[18px]" fill={location.pathname === "/" ? "currentColor" : "none"} />
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Home</span>
+              <Home className="w-[22px] h-[22px]" fill={location.pathname === "/" ? "currentColor" : "none"} />
             </Link>
 
             {/* Search — opens the ⌘K command palette (the working mobile
@@ -1410,10 +1409,9 @@ const Navbar = () => {
               type="button"
               aria-label="Search"
               onClick={() => { closeAllMenus(); openCommandPalette(); }}
-              className="dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-muted-foreground"
+              className="dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2.5 pb-2.5 text-muted-foreground"
             >
-              <Search className="w-[18px] h-[18px]" />
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Search</span>
+              <Search className="w-[22px] h-[22px]" />
             </button>
 
             {/* Results */}
@@ -1422,12 +1420,11 @@ const Navbar = () => {
               aria-label="Results"
               data-active={location.pathname === "/results" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2.5 pb-2.5 ${
                 location.pathname === "/results" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <Trophy className="w-[18px] h-[18px]" fill={location.pathname === "/results" ? "currentColor" : "none"} />
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Result</span>
+              <Trophy className="w-[22px] h-[22px]" fill={location.pathname === "/results" ? "currentColor" : "none"} />
             </Link>
 
             {/* Admission */}
@@ -1436,12 +1433,11 @@ const Navbar = () => {
               aria-label="Admission"
               data-active={location.pathname === "/admission" || undefined}
               onClick={closeAllMenus}
-              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2.5 pb-2.5 ${
                 location.pathname === "/admission" ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <FileSignature className="w-[18px] h-[18px]" fill={location.pathname === "/admission" ? "currentColor" : "none"} />
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Admit</span>
+              <FileSignature className="w-[22px] h-[22px]" fill={location.pathname === "/admission" ? "currentColor" : "none"} />
             </Link>
 
             {/* Menu — 5th slot. Opens / closes the full navigation drawer
@@ -1453,12 +1449,11 @@ const Navbar = () => {
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => { setSearchOpen(false); setOpen((v) => !v); }}
-              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 ${
+              className={`dock-item flex-1 flex flex-col items-center justify-center gap-0.5 pt-2.5 pb-2.5 ${
                 open ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              {open ? <X className="w-[18px] h-[18px]" /> : <MenuLinesIcon className="w-[18px] h-[18px]" />}
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">Menu</span>
+              {open ? <X className="w-[22px] h-[22px]" /> : <MenuLinesIcon className="w-[22px] h-[22px]" />}
             </button>
           </div>
       </div>

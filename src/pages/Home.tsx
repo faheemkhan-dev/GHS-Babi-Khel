@@ -573,13 +573,13 @@ function WordOfDaySection() {
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <div className="max-w-2xl mx-auto">
-              <div className="bg-card border-2 border-foreground rounded-3xl overflow-hidden shadow-card">
-                <div className="bg-secondary/60 border-b-2 border-foreground/15 px-5 py-8">
+              <div className="bg-card border-[1.5px] border-foreground rounded-3xl overflow-hidden shadow-card">
+                <div className="bg-secondary/60 border-b-[1.5px] border-foreground/15 px-5 py-8">
                   <div className="flex flex-col items-center justify-center gap-3">
                     <span className="text-muted-foreground text-sm font-medium">Could not load today's word. Please check your connection.</span>
                     <button
                       onClick={fetchEntry}
-                      className="inline-flex items-center gap-2 border-2 border-foreground bg-card text-foreground px-4 py-2 rounded-xl text-sm font-bold shadow-[2px_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))]"
+                      className="inline-flex items-center gap-2 border-[1.5px] border-foreground bg-card text-foreground px-4 py-2 rounded-xl text-sm font-bold shadow-[2px_2px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))]"
                     >
                       <RefreshCw className="w-4 h-4" /> Retry
                     </button>
@@ -630,18 +630,18 @@ function WordOfDaySection() {
         <ScrollReveal delay={0.1}>
           <div className="max-w-2xl mx-auto">
             {/* Ink frame */}
-            <div className="rounded-[28px] border-2 border-foreground bg-card shadow-[5px_6px_0_hsl(var(--foreground))]">
+            <div className="rounded-[28px] border-[1.5px] border-foreground bg-card shadow-[3px_4px_0_hsl(var(--foreground))]">
               <div className="overflow-hidden rounded-[26px] bg-card">
 
                 {/* ── Hero ── */}
-                <div className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6 text-foreground bg-secondary/60 border-b-2 border-foreground/15">
+                <div className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6 text-foreground bg-secondary/60 border-b-[1.5px] border-foreground/15">
                   {/* oversized watermark letter */}
                   <span aria-hidden className="pointer-events-none absolute -right-2 -bottom-10 select-none font-heading text-[9rem] sm:text-[11rem] leading-none text-foreground/[0.06]">
                     {todayEntry.word.charAt(0).toUpperCase()}
                   </span>
 
                   <div className="relative flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-gold px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold-ink">
+                    <span className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-foreground bg-gold px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold-ink">
                       <span className="h-1.5 w-1.5 rounded-full bg-foreground" /> Today
                     </span>
                     <span className="text-[11px] font-semibold tracking-wide text-muted-foreground">{todayLabel}</span>
@@ -652,7 +652,7 @@ function WordOfDaySection() {
                       onClick={speakWord}
                       aria-label="Hear pronunciation"
                       title="Tap to hear pronunciation"
-                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-azure text-white shadow-[3px_4px_0_hsl(var(--foreground))] transition-transform active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] ${speaking ? "ring-4 ring-azure/40" : ""}`}
+                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-azure text-white shadow-[2px_2px_0_hsl(var(--foreground))] transition-transform active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] ${speaking ? "ring-4 ring-azure/40" : ""}`}
                     >
                       {speaking && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-azure/40" />}
                       <Volume2 className={`relative h-6 w-6 ${speaking ? "animate-pulse" : ""}`} />
@@ -660,7 +660,7 @@ function WordOfDaySection() {
 
                     <div className="min-w-0 flex-1">
                       <h3
-                        className={`font-heading font-extrabold uppercase leading-[0.95] tracking-tight break-words text-foreground ${
+                        className={`font-heading font-bold capitalize leading-[1.05] tracking-tight break-words text-foreground ${
                           todayEntry.word.length > 12 ? "text-3xl sm:text-4xl"
                           : todayEntry.word.length > 8 ? "text-4xl sm:text-5xl"
                           : "text-5xl sm:text-6xl"
@@ -671,7 +671,7 @@ function WordOfDaySection() {
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                         {phonetic && <span className="text-[15px] italic text-azure">{phonetic}</span>}
                         {meaning?.partOfSpeech && (
-                          <span className="rounded-full border-2 border-foreground bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground">{meaning.partOfSpeech}</span>
+                          <span className="rounded-[10px] border-[1.5px] border-foreground bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground">{meaning.partOfSpeech}</span>
                         )}
                       </div>
                     </div>
@@ -703,7 +703,7 @@ function WordOfDaySection() {
                     {meaning.definitions.slice(0, 3).map((def, i) => (
                       <div key={i} className={i > 0 ? "border-t border-border/60 pt-4" : ""}>
                         <div className="flex gap-3">
-                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-gold text-[11px] font-extrabold text-gold-ink">{i + 1}</span>
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-gold text-[11px] font-extrabold text-gold-ink">{i + 1}</span>
                           <div className="min-w-0 flex-1 space-y-2">
                             <p className="text-[15px] leading-relaxed text-foreground">{def.definition}</p>
                             {def.example && (
@@ -714,7 +714,7 @@ function WordOfDaySection() {
                             {def.synonyms?.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 pt-0.5">
                                 {def.synonyms.slice(0, 4).map((syn) => (
-                                  <span key={syn} className="rounded-full border-2 border-foreground/70 bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-foreground">{syn}</span>
+                                  <span key={syn} className="rounded-[10px] border-[1.5px] border-foreground/70 bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-foreground">{syn}</span>
                                 ))}
                               </div>
                             )}
@@ -1095,7 +1095,7 @@ const Home = () => {
 
               {/* Est. badge — thin premium pill: gold left hairline + soft gold wash */}
               <m.div variants={stagger.child}>
-                <span className="inline-flex items-center gap-2.5 rounded-full border-2 border-foreground bg-card pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-bold tracking-[0.1em] uppercase text-foreground shadow-[2px_3px_0_hsl(var(--foreground))]">
+                <span className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-foreground bg-card pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-bold tracking-[0.1em] uppercase text-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-azure text-white shrink-0"><Award className="w-3 h-3" /></span>
                   <span className="whitespace-nowrap">Est. {settings?.established_year || 2018} · EMIS {settings?.emis_code || "60673"}</span>
                 </span>
@@ -1112,13 +1112,13 @@ const Home = () => {
               <m.div variants={stagger.child} className="mt-6 sm:mt-7 flex flex-row flex-nowrap items-center justify-start gap-2.5">
                 <Link to="/results">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full border-2 border-foreground bg-gold text-gold-ink text-sm font-extrabold uppercase tracking-wide px-6 shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-semibold px-6 shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
                     View Results <ArrowRight className="w-4 h-4" />
                   </m.button>
                 </Link>
                 <Link to="/about" aria-label="About our school">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-full border-2 border-foreground bg-card text-foreground text-sm font-bold px-6 shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_6px_0_hsl(var(--foreground))] hover:bg-secondary active:translate-y-[3px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-card text-foreground text-sm font-bold px-6 shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:bg-secondary active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
                     About School
                   </m.button>
                 </Link>
@@ -1134,7 +1134,7 @@ const Home = () => {
       <m.section initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={sectionFadeUp} className="relative z-20 -mt-10">
         <div className="container mx-auto px-4">
           <ScrollStage variant="zoom">
-          <div className="relative overflow-hidden bg-card rounded-3xl border-2 border-foreground p-3 md:p-5 shadow-[5px_6px_0_hsl(var(--foreground))]">
+          <div className="relative overflow-hidden bg-card rounded-3xl border-[1.5px] border-foreground p-3 md:p-5 shadow-[3px_4px_0_hsl(var(--foreground))]">
             <div className="absolute inset-x-6 top-0 h-[5px] bg-gold" />
             <div className="orb orb-gold w-56 h-56 -top-24 -right-16 opacity-70" />
             <div className="relative grid grid-cols-2 md:grid-cols-5 gap-2 md:gap-3">
@@ -1156,7 +1156,7 @@ const Home = () => {
       </m.section>
 
       {/* ══ 4. SUBJECTS MARQUEE ══ */}
-      <section className="py-5 bg-secondary/50 overflow-hidden border-y-2 border-foreground mt-16" style={{ contain: "layout paint" }}>
+      <section className="py-5 bg-secondary/50 overflow-hidden border-y-[1.5px] border-foreground mt-16" style={{ contain: "layout paint" }}>
         <div className="relative flex overflow-hidden">
           {/* PERF: translate3d + will-change promote this to a GPU-composited
               layer so the marquee never hits the main thread (Lighthouse
@@ -1177,7 +1177,7 @@ const Home = () => {
               .map((s, i) => {
                 const [emoji, ...rest] = s.split(" ");
                 return (
-                  <div key={i} className="flex items-center gap-2 shrink-0 pl-2 pr-4 py-1 rounded-full bg-card border-2 border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
+                  <div key={i} className="flex items-center gap-2 shrink-0 pl-2 pr-4 py-1 rounded-full bg-card border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
                     <span className="text-lg">{emoji}</span>
                     <span className="text-sm font-semibold text-foreground whitespace-nowrap">{rest.join(" ")}</span>
                   </div>
@@ -1203,7 +1203,7 @@ const Home = () => {
           className="container mx-auto px-4 mt-10 md:mt-14"
         >
           <ScrollStage variant="zoom">
-          <div className="relative w-full h-[15rem] sm:h-[18rem] md:h-[22rem] overflow-hidden rounded-2xl border-2 border-foreground shadow-[5px_6px_0_hsl(var(--foreground))]">
+          <div className="relative w-full h-[15rem] sm:h-[18rem] md:h-[22rem] overflow-hidden rounded-2xl border-[1.5px] border-foreground shadow-[3px_4px_0_hsl(var(--foreground))]">
             <img
               src={bannerUsingOriginal
                 ? settings.banner_url
@@ -1238,10 +1238,10 @@ const Home = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-end">
               <div className="px-5 sm:px-7 md:px-10 pb-6 md:pb-9">
-                <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#f8f5f2] bg-gold px-3.5 py-1 text-gold-ink text-[10px] md:text-xs font-extrabold uppercase tracking-[0.22em] mb-3 shadow-[2px_3px_0_rgba(248,245,242,0.9)]">
+                <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#f8f5f2] bg-gold px-3.5 py-1 text-gold-ink text-[10px] md:text-xs font-extrabold uppercase tracking-[0.22em] mb-3 shadow-[2px_3px_0_rgba(248,245,242,0.9)]">
                   <MapPin className="w-3 h-3" /> Campus · Mohmand
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold uppercase text-white leading-[1] max-w-2xl">
+                <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-medium text-white leading-tight max-w-2xl">
                   A place shaped by mountains, made for learners.
                 </h2>
               </div>
@@ -1260,10 +1260,10 @@ const Home = () => {
             {features.map((f, idx) => (
               <ScrollReveal key={f.title} delay={idx * 0.08}>
                 <m.div variants={stagger.child} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }}
-                  className="group relative overflow-hidden bg-card rounded-2xl p-6 border-2 border-foreground shadow-card hover:shadow-elevated transition-all duration-300 h-full">
+                  className="group relative overflow-hidden bg-card rounded-2xl p-6 border-[1.5px] border-foreground shadow-card hover:shadow-elevated transition-all duration-300 h-full">
                   <div className="orb orb-gold w-44 h-44 -top-16 -right-16 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <span aria-hidden="true" className="absolute top-4 right-5 font-heading text-4xl font-bold text-gold/20 select-none">0{idx + 1}</span>
-                  <div className="relative w-12 h-12 rounded-xl border-2 border-foreground bg-gold text-gold-ink flex items-center justify-center mb-4 shadow-[3px_4px_0_hsl(var(--foreground))]">
+                  <div className="relative w-12 h-12 rounded-xl border-[1.5px] border-foreground bg-gold text-gold-ink flex items-center justify-center mb-4 shadow-[2px_2px_0_hsl(var(--foreground))]">
                     <f.icon className="w-6 h-6" />
                   </div>
                   <h3 className="relative font-heading font-bold text-foreground text-lg">{f.title}</h3>
@@ -1380,8 +1380,8 @@ const Home = () => {
           {admLoading ? (
             <div className="mx-auto max-w-4xl h-56 rounded-[28px] border border-border bg-card animate-pulse" />
           ) : (
-            <div className="relative mx-auto max-w-4xl rounded-[28px] border-2 border-foreground bg-card shadow-[5px_6px_0_hsl(var(--foreground))]">
-              <div className="relative overflow-hidden rounded-[27px] gradient-hero-ink text-white border-2 border-foreground px-5 py-8 sm:px-12 sm:py-12 shadow-[5px_6px_0_hsl(var(--foreground))]">
+            <div className="relative mx-auto max-w-4xl rounded-[28px] border-[1.5px] border-foreground bg-card shadow-[3px_4px_0_hsl(var(--foreground))]">
+              <div className="relative overflow-hidden rounded-[27px] gradient-hero-ink text-white border-[1.5px] border-foreground px-5 py-8 sm:px-12 sm:py-12 shadow-[3px_4px_0_hsl(var(--foreground))]">
                 <div className="orb orb-gold w-72 h-72 -top-32 -right-24 opacity-80" />
                 <div className="absolute inset-0 dot-grid opacity-[0.08]" />
                 {/* concentric gold rings — soft decorative depth */}
