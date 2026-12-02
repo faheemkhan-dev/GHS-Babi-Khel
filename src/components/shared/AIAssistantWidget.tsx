@@ -12,7 +12,7 @@
 //   sees true letter-by-letter typing (like Claude/DeepSeek) no matter how
 //   big each network chunk was.
 //
-// 2026-10-03 REDESIGN: premium green & gold interface, professional answer
+// 2026-10-03 REDESIGN: premium cream, ink & coral interface, professional answer
 // style, correct identity ("built by the GHS Babi Khel Administration" — see
 // api/ai-chat.ts), tappable page links, lighter streaming render.
 //
@@ -705,7 +705,7 @@ const AIAssistantWidget = () => {
   return (
     <>
       {/* ── Floating launcher ───────────────────────────────────────────
-          Deep-green circle with a gold sparkle and a fine gold ring; on
+          Coral circle with an ink sparkle, ink border and hard ink shadow; on
           laptops it widens into an "Ask AI" pill. One-shot entrance only
           (no looping animation) so it never costs scroll performance.
 
@@ -723,16 +723,15 @@ const AIAssistantWidget = () => {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.8, type: "spring", stiffness: 300, damping: 24 }}
         whileTap={{ scale: 0.94 }}
-        style={{ background: "linear-gradient(145deg,#14532d 0%,#0e3b20 100%)" }}
-        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[44px] min-w-[44px] lg:px-3.5 flex items-center justify-center gap-1.5 rounded-full text-white ring-[1.5px] ring-[hsl(var(--gold-strong))]/70 shadow-[0_6px_18px_-6px_rgba(14,59,32,0.5)] hover:ring-[hsl(var(--gold))] transition-shadow bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[46px] min-w-[46px] lg:px-4 flex items-center justify-center gap-1.5 rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--gold-ink))] border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] transition-shadow active:shadow-[0_1px_0_hsl(var(--foreground))] bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         {open ? (
-          <X className="w-[18px] h-[18px] text-[hsl(var(--gold))]" />
+          <X className="w-[18px] h-[18px] text-[hsl(var(--gold-ink))]" />
         ) : (
-          <AiSparkleIcon size={21} className="text-[hsl(var(--gold))]" />
+          <AiSparkleIcon size={22} className="text-[hsl(var(--gold-ink))]" />
         )}
         {!open && (
-          <span className="hidden lg:inline text-[13px] font-semibold tracking-wide text-white">
+          <span className="hidden lg:inline text-[13px] font-bold tracking-wide text-[hsl(var(--gold-ink))]">
             Ask AI
           </span>
         )}
@@ -748,25 +747,19 @@ const AIAssistantWidget = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="fixed right-3 sm:right-6 z-[60] w-[calc(100vw-1.5rem)] max-w-[26rem] lg:max-w-[27.5rem] h-[34rem] lg:h-[36rem] max-h-[78vh] bg-background border border-border rounded-[22px] shadow-[0_24px_60px_-12px_rgba(8,32,18,0.45)] flex flex-col overflow-hidden bottom-[calc(7.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-[5.5rem]"
+            className="fixed right-3 sm:right-6 z-[60] w-[calc(100vw-1.5rem)] max-w-[26rem] lg:max-w-[27.5rem] h-[34rem] lg:h-[36rem] max-h-[78vh] bg-background border-2 border-foreground rounded-[22px] shadow-[4px_5px_0_hsl(var(--foreground))] flex flex-col overflow-hidden bottom-[calc(7.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-[5.5rem]"
           >
-            {/* Header — deep green with gold accents (same in light & dark) */}
-            <div
-              className="relative shrink-0 flex items-center gap-3 px-4 py-3.5 text-white"
-              style={{ background: "linear-gradient(135deg,#0e3b20 0%,#14532d 60%,#1b6b3a 100%)" }}
-            >
-              <span
-                className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center ring-2 ring-white/20"
-                style={{ background: "linear-gradient(145deg,#f0d27a 0%,hsl(var(--gold-strong)) 100%)" }}
-              >
-                <AiSparkleIcon size={22} className="text-[#0e3b20]" />
+            {/* Header — cream card with ink outline and a single coral accent */}
+            <div className="relative shrink-0 flex items-center gap-3 px-4 py-3.5 bg-card text-foreground border-b-2 border-foreground">
+              <span className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-[hsl(var(--gold))] border-[1.5px] border-foreground">
+                <AiSparkleIcon size={22} className="text-[hsl(var(--gold-ink))]" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-[15px] font-semibold leading-tight truncate">
-                  GHS Babi Khel <span className="text-[hsl(var(--gold))]">AI Assistant</span>
+                  GHS Babi Khel <span className="text-[hsl(var(--gold-strong))]">AI Assistant</span>
                 </p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-tight text-white/75">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[hsl(var(--gold))]" aria-hidden="true" />
                   Online · Official school assistant
                 </p>
               </div>
@@ -774,15 +767,10 @@ const AIAssistantWidget = () => {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close AI Assistant"
-                className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+                className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-foreground hover:bg-secondary transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
-              <span
-                className="absolute bottom-0 inset-x-0 h-[2px]"
-                style={{ background: "linear-gradient(90deg,transparent,hsl(var(--gold-strong)),transparent)" }}
-                aria-hidden="true"
-              />
             </div>
 
             {/* Messages */}
@@ -792,7 +780,7 @@ const AIAssistantWidget = () => {
             >
               {messages.length === 0 && (
                 <div className="space-y-4">
-                  <div className="rounded-2xl bg-card border border-border px-4 py-3.5 shadow-sm">
+                  <div className="rounded-2xl bg-card border-[1.5px] border-foreground px-4 py-3.5">
                     <p className="font-display text-base font-semibold text-foreground">
                       Welcome to GHS Babi Khel
                     </p>
@@ -801,7 +789,7 @@ const AIAssistantWidget = () => {
                     </p>
                   </div>
                   <div>
-                    <p className="px-1 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6508] dark:text-[hsl(var(--gold))]">
+                    <p className="px-1 mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                       Popular questions
                     </p>
                     <div className="grid grid-cols-1 gap-2">
@@ -810,9 +798,9 @@ const AIAssistantWidget = () => {
                           key={text}
                           type="button"
                           onClick={() => sendMessage(text)}
-                          className="group flex items-center gap-3 text-left text-[13px] px-3 py-2.5 rounded-xl bg-card hover:bg-secondary border border-border hover:border-[hsl(var(--gold-strong))]/70 text-foreground transition-colors"
+                          className="group flex items-center gap-3 text-left text-[13px] px-3 py-2.5 rounded-xl bg-card hover:bg-secondary border-[1.5px] border-foreground text-foreground transition-colors"
                         >
-                          <span className="shrink-0 w-8 h-8 rounded-lg bg-secondary text-primary dark:text-primary flex items-center justify-center group-hover:bg-[#f5e6c4] group-hover:text-[#8a6508] dark:group-hover:bg-[hsl(var(--gold))]/15 dark:group-hover:text-[hsl(var(--gold))] transition-colors">
+                          <span className="shrink-0 w-8 h-8 rounded-lg bg-secondary text-foreground border border-foreground/15 flex items-center justify-center group-hover:bg-card transition-colors">
                             <Icon className="w-4 h-4" />
                           </span>
                           <span className="leading-snug">{text}</span>
@@ -833,7 +821,7 @@ const AIAssistantWidget = () => {
                   {msg.role === "user" ? (
                     editingIdx === i ? (
                       /* ── Inline edit mode ──────────────────────────── */
-                      <div className="w-[92%] rounded-2xl rounded-br-md bg-[#14532d] px-2.5 pt-2.5 pb-2 shadow-sm">
+                      <div className="w-[92%] rounded-2xl rounded-br-md bg-[hsl(var(--gold))] border-[1.5px] border-foreground px-2.5 pt-2.5 pb-2">
                         <textarea
                           ref={editTextareaRef}
                           value={editDraft}
@@ -848,14 +836,14 @@ const AIAssistantWidget = () => {
                             }
                           }}
                           rows={Math.min(6, Math.max(2, editDraft.split("\n").length))}
-                          className="w-full bg-transparent text-sm leading-relaxed text-white resize-none focus:outline-none placeholder:text-white/50"
+                          className="w-full bg-transparent text-sm leading-relaxed text-[hsl(var(--gold-ink))] resize-none focus:outline-none placeholder:text-[hsl(var(--gold-ink))]/50"
                           placeholder="Edit your message…"
                         />
                         <div className="flex items-center justify-end gap-1.5 pt-1.5">
                           <button
                             type="button"
                             onClick={cancelEdit}
-                            className="text-[11px] px-2.5 py-1 rounded-full text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+                            className="text-[11px] px-2.5 py-1 rounded-full text-[hsl(var(--gold-ink))]/75 hover:text-[hsl(var(--gold-ink))] hover:bg-black/10 transition-colors"
                           >
                             Cancel
                           </button>
@@ -863,7 +851,7 @@ const AIAssistantWidget = () => {
                             type="button"
                             onClick={saveEdit}
                             disabled={!editDraft.trim()}
-                            className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[hsl(var(--gold))] text-[#0e3b20] hover:bg-[#f0d27a] disabled:opacity-40 transition-colors"
+                            className="text-[11px] font-semibold px-3 py-1 rounded-full bg-foreground text-background hover:opacity-90 disabled:opacity-40 transition-colors"
                           >
                             Save
                           </button>
@@ -878,8 +866,7 @@ const AIAssistantWidget = () => {
                               setActionsIdx((cur) => (cur === i ? null : i));
                             }
                           }}
-                          style={{ background: "linear-gradient(135deg,#14532d 0%,#1b6b3a 100%)" }}
-                          className={`max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap break-words text-white shadow-sm ${
+                          className={`max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap break-words bg-[hsl(var(--gold))] text-[hsl(var(--gold-ink))] border-[1.5px] border-foreground ${
                             canHover ? "" : "cursor-pointer"
                           }`}
                         >
@@ -902,8 +889,8 @@ const AIAssistantWidget = () => {
                           >
                             {copiedIdx === i ? (
                               <>
-                                <Check className="w-3 h-3 text-green-600" />
-                                <span className="text-green-600">Copied</span>
+                                <Check className="w-3 h-3 text-foreground" />
+                                <span className="text-foreground">Copied</span>
                               </>
                             ) : (
                               <>
@@ -926,7 +913,7 @@ const AIAssistantWidget = () => {
                               type="button"
                               onClick={retryLast}
                               aria-label="Retry message"
-                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold leading-none text-[#8a6508] hover:bg-secondary transition-colors"
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold leading-none text-foreground hover:bg-secondary transition-colors"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Retry
@@ -939,16 +926,15 @@ const AIAssistantWidget = () => {
                     /* ── Assistant answer: avatar + card ───────────── */
                     <div className="flex items-start gap-2 max-w-[94%]">
                       <span
-                        className="shrink-0 mt-0.5 w-7 h-7 rounded-full flex items-center justify-center"
-                        style={{ background: "linear-gradient(145deg,#f0d27a 0%,hsl(var(--gold-strong)) 100%)" }}
+                        className="shrink-0 mt-0.5 w-7 h-7 rounded-full flex items-center justify-center bg-[hsl(var(--gold))] border-[1.5px] border-foreground"
                         aria-hidden="true"
                       >
-                        <AiSparkleIcon size={15} className="text-[#0e3b20]" />
+                        <AiSparkleIcon size={15} className="text-[hsl(var(--gold-ink))]" />
                       </span>
                       <div className="min-w-0">
                         <div
                           onClick={onBubbleClick}
-                          className="ai-message-bubble rounded-2xl rounded-tl-md px-3.5 py-2.5 text-[13.5px] leading-relaxed bg-card border border-border text-foreground shadow-sm min-w-[56px]"
+                          className="ai-message-bubble rounded-2xl rounded-tl-md px-3.5 py-2.5 text-[13.5px] leading-relaxed bg-card border-[1.5px] border-foreground text-foreground min-w-[56px]"
                         >
                           {msg.streaming && waitingFirstToken && !msg.content ? (
                             <TypingDots />
@@ -971,8 +957,8 @@ const AIAssistantWidget = () => {
                           >
                             {copiedIdx === i ? (
                               <>
-                                <Check className="w-3 h-3 text-green-600" />
-                                <span className="text-green-600">Copied</span>
+                                <Check className="w-3 h-3 text-foreground" />
+                                <span className="text-foreground">Copied</span>
                               </>
                             ) : (
                               <>
@@ -995,7 +981,7 @@ const AIAssistantWidget = () => {
                     <button
                       type="button"
                       onClick={retryLast}
-                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[hsl(var(--gold-strong))] px-3 text-[11px] font-bold text-[#0e3b20] active:scale-95 transition-transform"
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[hsl(var(--gold))] border-[1.5px] border-foreground px-3 text-[11px] font-bold text-[hsl(var(--gold-ink))] active:scale-95 transition-transform"
                     >
                       <RotateCcw className="w-3 h-3" /> Retry
                     </button>
@@ -1005,7 +991,7 @@ const AIAssistantWidget = () => {
             </div>
 
             {/* Input */}
-            <div className="shrink-0 border-t border-border bg-card">
+            <div className="shrink-0 border-t-2 border-foreground bg-card">
               <form onSubmit={handleSubmit} className="flex items-center gap-2 p-3 pb-2">
                 <input
                   ref={inputRef}
@@ -1014,13 +1000,13 @@ const AIAssistantWidget = () => {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about results, admission, notices…"
                   disabled={loading}
-                  className="flex-1 min-w-0 text-sm px-3.5 py-2.5 rounded-xl bg-secondary/60 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--gold-strong))]/40 focus:border-[hsl(var(--gold-strong))]/70 disabled:opacity-60"
+                  className="flex-1 min-w-0 text-sm px-3.5 py-2.5 rounded-xl bg-secondary/60 border-[1.5px] border-foreground text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--gold))]/40 disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Send message"
-                  className="shrink-0 w-10 h-10 rounded-xl bg-[hsl(var(--gold-strong))] hover:bg-[hsl(var(--gold))] text-[#0e3b20] flex items-center justify-center disabled:opacity-40 transition-colors"
+                  className="shrink-0 w-10 h-10 rounded-xl bg-[hsl(var(--gold))] border-[1.5px] border-foreground text-[hsl(var(--gold-ink))] flex items-center justify-center shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-40 transition-all"
                 >
                   <Send className="w-4 h-4" />
                 </button>
