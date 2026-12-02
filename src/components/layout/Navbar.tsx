@@ -782,8 +782,8 @@ const MobileMenu = memo(function MobileMenu({
           // would otherwise trigger. Combined with `overscroll-contain` (which
           // is on the className) this isolates the drawer's scroll and layout
           // completely from the page behind it.
-          className="xl:hidden border-t border-border bg-background overflow-y-auto overflow-x-hidden overscroll-contain"
-          style={{ maxHeight: maxHeightPx != null ? `${maxHeightPx}px` : "calc(100svh - 64px)", WebkitTapHighlightColor: "transparent", contain: "content" }}
+          className="xl:hidden mx-3 mt-2 mb-3 rounded-2xl border-2 border-foreground bg-background shadow-[4px_5px_0_hsl(var(--foreground))] overflow-y-auto overflow-x-hidden overscroll-contain"
+          style={{ maxHeight: maxHeightPx != null ? `${Math.max(maxHeightPx - 20, 0)}px` : "calc(100svh - 84px)", WebkitTapHighlightColor: "transparent", contain: "content" }}
         >
           <ul className="px-4 pt-1">
             <li className="border-b border-border/60">
