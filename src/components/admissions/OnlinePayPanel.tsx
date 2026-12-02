@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { Loader2, ShieldCheck, Wallet, Building2, Smartphone, Banknote, ChevronDown, MessageCircle, FileDown, CreditCard } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "react-hot-toast";
 import {
@@ -145,8 +145,8 @@ export default function OnlinePayPanel({
               <div className="flex flex-wrap gap-2 pt-0.5">
                 {waLink && (
                   <a href={waLink} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-green-600 px-3.5 py-2 text-[11px] font-bold text-white shadow-sm hover:bg-green-700 transition-colors">
-                    <MessageCircle className="w-3.5 h-3.5" /> Verify on WhatsApp
+                    className="inline-flex items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-4 py-2 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
+                    <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" /> Verify on WhatsApp
                   </a>
                 )}
                 {onDownloadChallan && (
