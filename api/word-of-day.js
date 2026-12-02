@@ -535,10 +535,25 @@ function buildEntryForDate(dateKey) {
 }
 
 // ── HTTP handler ─────────────────────────────────────────────────────
+// Cross-site embedding guard (2026-12) — see api/_lib/origin-guard.js.
+// Blocks third-party websites from hot-wiring this endpoint (incl. the
+// free-dictionary sub-lookup, which spends OUR upstream requests) into
+// their pages. Server-side clients are unaffected.
+import { refuseCrossSite } from "./_lib/origin-guard.js";
+
 export default async function handler(req, res) {
-  // CORS — same-origin in production, but allow * for dev tools and for
-  // direct testing. Safe because the response is a public word+definition.
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (refuseCrossSite(req)) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(403).json({ ok: false, error: "Cross-site requests are not permitted." });
+  }
+  // CORS (2026-12 hardening): reflect only the already-validated Origin
+  // instead of `*`, so the homepage's own same-origin popup keeps working
+  // while cross-site mirroring of the word feed is refused above.
+  const reqOrigin = String(req.headers?.origin || "");
+  if (reqOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", reqOrigin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 

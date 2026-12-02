@@ -106,6 +106,11 @@ import http2 from "node:http2";
 import https from "node:https";
 import { readFileSync } from "node:fs";
 import { gunzipSync, inflateSync, brotliDecompressSync } from "node:zlib";
+// Cross-site embedding guard (2026-12): stops third-party websites from
+// using this relay as their own free BISE Peshawar scraper — their pages'
+// JS gets 403 with no CORS headers. Googlebot/AI crawlers/HTTP libraries
+// (no Origin/Sec-Fetch-Site headers) are unaffected.
+import { refuseCrossSite } from "./_lib/origin-guard.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
@@ -1538,7 +1543,21 @@ function buildMarksheet(roll, r) {
 export default async function handler(req, res) {
   const startedAt = Date.now();
   try {
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    // SECURITY (2026-12): third-party browser fetches are refused BEFORE any
+    // outbound board request is made — their JS never triggers (or reads)
+    // a board scrape through our relay. The site's own pages (same-origin)
+    // and server-side clients pass as before.
+    if (refuseCrossSite(req)) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(403).json({ ok: false, error: "Cross-site requests are not permitted." });
+    }
+    // CORS (2026-12 hardening): reflect only the already-validated Origin —
+    // `*` let any site mirror the board's marksheets through this relay.
+    const reqOrigin = String(req.headers?.origin || "");
+    if (reqOrigin) {
+      res.setHeader("Access-Control-Allow-Origin", reqOrigin);
+      res.setHeader("Vary", "Origin");
+    }
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     res.setHeader("Access-Control-Max-Age", "86400");
 

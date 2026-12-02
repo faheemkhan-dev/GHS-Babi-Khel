@@ -76,6 +76,12 @@ import { createClient } from "@supabase/supabase-js";
 import { getPageMeta, NAV_LINKS, SITE_URL, SITE_NAME } from "../scripts/seo-page-content.mjs";
 import { FAQ_CATEGORIES, buildFaqItems, buildFaqJsonLd } from "../src/data/faqData.mjs";
 import { getCurrentBisepPayload } from "./bisep-proxy.js";
+// Cross-site embedding guard — see api/_lib/origin-guard.js for the full
+// rationale. Applied at the dispatcher so EVERY mode (ai feed, faq feed,
+// crawler HTML, Markdown) gets the same browser-boundary rule in one place:
+// the site's own pages pass, server-side crawlers (Googlebot, GPTBot,
+// ClaudeBot, HTTP libraries) pass, third-party websites' JS is refused.
+import { refuseCrossSite } from "./_lib/origin-guard.js";
 
 // Deterministic function ceiling (Vercel serverless). All DB work is capped
 // at ~4.5 s by safeQuery and runs in parallel, so the worst-case render is
@@ -1403,13 +1409,21 @@ const RESULT_SEARCH_STEPS = [
 const AI_DATA_CACHE_CONTROL =
   "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
 
-// ── MODE 2 handler — the JSON feed (former api/ai-data.js, behaviour intact) ─
+// ── MODE 2 handler — the JSON feed (former api/ai-data.js) ──────────────────
 async function aiDataHandler(req, res) {
-  // ── CORS: readable from any origin (AI agents, browser tools) — GET only ──
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  // ── CORS (2026-12 hardening): only the school's own origin may read this
+  // feed from a browser. Server-side consumers (AI agents, Googlebot,
+  // scripts, curl) never send Origin, so they read it exactly as before —
+  // the guard at the dispatcher already refused third-party browser fetches.
+  // Reflecting the request's own (already-validated) Origin keeps the
+  // site's pages working while `*` mirroring becomes impossible.
+  const reqOrigin = String(req.headers?.origin || "");
+  if (reqOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", reqOrigin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Vary", "Origin");
 
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Max-Age", "86400");
@@ -1741,7 +1755,8 @@ ${detail.content ? detail.content.split(/\n{2,}|\n/).map((p) => `<p>${esc(p)}</p
       htmlToMarkdown(contentHtml).replace(/^# .*\n+/, "") +
       `\n---\nMachine-readable: ${SITE_URL}/api/ai-data · ${SITE_URL}/api/faq · ${SITE_URL}/llms.txt · ${SITE_URL}/llms-full.txt · ${SITE_URL}/sitemap.xml\n`;
     res.setHeader("Content-Type", "text/markdown; charset=utf-8");
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    // (2026-12 hardening) no wildcard CORS — the dispatcher-level guard
+    // already refuses cross-site browser fetches for Markdown mode too.
     res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=3600");
     res.setHeader("Link", `<${canonical}>; rel="canonical"`);
     return res.status(200).send(mdBody);
@@ -1829,10 +1844,16 @@ function notFoundHtml(pathname) {
 // Used by the React /faq page and the FAQPage JSON-LD (so humans, Google and
 // AI tools read IDENTICAL text) and open to any AI tool / script (CORS *).
 async function faqFeedHandler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // CORS (2026-12 hardening): same rule as the ai feed — reflect the already
+  // validated Origin only. The dispatcher guard refuses third-party browser
+  // fetches; the site's own /faq page reads this endpoint same-origin.
+  const reqOrigin2 = String(req.headers?.origin || "");
+  if (reqOrigin2) {
+    res.setHeader("Access-Control-Allow-Origin", reqOrigin2);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Vary", "Origin");
   if (req.method === "OPTIONS") return res.status(204).end();
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60, stale-while-revalidate=600");
@@ -1885,6 +1906,16 @@ function htmlToMarkdown(html) {
 //   ?feed=faq → live FAQ JSON (/api/faq)
 //   otherwise → live crawler HTML (?path=/…), or Markdown with &format=md
 export default async function handler(req, res) {
+  // SECURITY (2026-12): refuse cross-site BROWSER fetches before anything
+  // else. A third-party page's JS gets a 403 with no CORS headers, so it
+  // cannot read the feed. Googlebot/GPTBot/ClaudeBot and plain HTTP clients
+  // send no Origin/Sec-Fetch-Site → unaffected. See api/_lib/origin-guard.js.
+  // Crawler HTML (?path=…) is proxied here BY the middleware itself (same-
+  // origin server-side fetch, no browser headers) → unaffected.
+  if (refuseCrossSite(req)) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(403).json({ ok: false, error: "Cross-site requests are not permitted." });
+  }
   const feed = String(req.query?.feed || "").toLowerCase();
   if (feed === "ai") return aiDataHandler(req, res);
   if (feed === "faq") return faqFeedHandler(req, res);

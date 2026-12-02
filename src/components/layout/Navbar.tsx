@@ -23,7 +23,11 @@ import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import ThemeToggleButton from "@/components/shared/ThemeToggleButton";
 import HexagonLogoFrame from "@/components/shared/HexagonLogoFrame";
 import NavSearchDropdown from "@/components/layout/NavSearchDropdown";
-import { openCommandPalette } from "@/components/shared/CommandPalette";
+// PERF (entry-graph diet): the palette open-bus now comes from a
+// dependency-free module — importing it from CommandPalette.tsx used to pull
+// the whole palette (framer-motion + fuse.js + lucide + search hooks) into
+// the entry graph long before the deferred palette ever mounts.
+import { openCommandPalette } from "@/lib/commandPaletteBus";
 import { intentPrefetchHandlers } from "@/lib/routePrefetch";
 
 /* ═══════════════════════════════════════════════════════════════════════════

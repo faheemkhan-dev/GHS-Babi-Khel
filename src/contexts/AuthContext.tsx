@@ -74,7 +74,9 @@ function withTimeout<T>(promise: PromiseLike<T>, ms: number, label = "timeout"):
   ]);
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+// Exported (2026-12) so src/hooks/useAuthBoot.ts can read the REAL context
+// value while the module is loaded lazily — see LazyAuthProvider.tsx.
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 // ── Profile cache ───────────────────────────────────────────────────────
 // Persists the last-known profile (role, name, etc.) in localStorage so it's

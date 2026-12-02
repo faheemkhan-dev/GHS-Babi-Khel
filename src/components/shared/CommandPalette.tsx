@@ -29,6 +29,10 @@ import { useSchoolSettings } from "@/hooks/useSchoolSettings";
 import { useAdmissionSettings } from "@/hooks/useAdmission";
 import { useNotices } from "@/hooks/useNotices";
 import { useTheme } from "@/hooks/useTheme";
+// The global open API moved to src/lib/commandPaletteBus.ts (dependency-free)
+// so importers like Navbar don't pull this whole module into the entry graph.
+// The event name stays identical — the bus and this listener must agree.
+import { openCommandPalette } from "@/lib/commandPaletteBus";
 
 const RECENTS_KEY = "ghs_cmdk_recent_searches";
 const MAX_RECENTS = 5;
@@ -37,10 +41,9 @@ const MAX_RECENTS = 5;
 // mobile navbar's search icon) can trigger the palette without prop
 // drilling or lifting state into App.tsx — CommandPalette is mounted
 // once at the top of the app and just listens for this event.
+// (openCommandPalette itself is re-exported from the bus module below.)
 const OPEN_EVENT = "ghs:open-command-palette";
-export function openCommandPalette() {
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT));
-}
+export { openCommandPalette };
 
 function readRecents(): string[] {
   try {

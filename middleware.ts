@@ -60,6 +60,22 @@ export const config = {
     "/api/bisep-proxy",
     "/api/bisep-draw",
     "/api/og",
+    // SECURITY (2026-12): public-DATA endpoints now pass the middleware too,
+    // so a scraper hammering /api/public-data (results / merit / rolls /
+    // notices cache) or the AI/FAQ feeds hits the dedicated 'apiData'
+    // bucket instead of running middleware-free. SEO surfaces
+    // (robots/sitemap/llms/rss) are NOT matched — crawlers keep zero
+    // friction there; the live-render proxy for Googlebot/GPTBot happens on
+    // page routes above and is untouched.
+    "/api/public-data",
+    "/api/render",
+    "/api/word-of-day",
+    "/api/ai-chat",
+    "/api/auto-publish-results",
+    "/api/push",
+    "/api/turnstile",
+    "/api/ai-data",
+    "/api/faq",
   ],
 };
 
@@ -684,6 +700,15 @@ const RATE_LIMITS = {
   // being a sane abuse ceiling (a single attacker hammering the public
   // endpoint still gets throttled hard).
   scrapeProxy: { windowMs: 60000, maxRequests: 300 },
+  // SECURITY (2026-12) — public-DATA endpoints (see matcher). Tighter than
+  // scrapeProxy because these are the exact bytes a results/merit/rolls
+  // scraper wants. 240/min = 4 req/s: the site's own pages make ~6-10 kind
+  // fetches on load (spread over seconds, cached at the edge), a human
+  // browsing normally never approaches the ceiling, while a scraper pulling
+  // every class/exam/year combination hits it in seconds. Humans who get
+  // caught in it (e.g. refreshing a results page repeatedly on results day)
+  // see the friendly 429 and are unblocked within a minute.
+  apiData: { windowMs: 60000, maxRequests: 240 },
 };
 
 type LimitType = keyof typeof RATE_LIMITS;
@@ -907,11 +932,37 @@ export default async function middleware(
   //      Passing it through unthrottled guarantees the last-resort SEO
   //      fallback keeps working even during a heavy crawl burst (the default
   //      100/min bucket would otherwise be shared by every fallback render).
-  if (ua === "GHSInternalShell/1.0") return undefined;
+  //      GHSRenderBot is the same contract for the /api/render live-render hop
+  //      (stage 4): it must never be throttled by the apiData bucket now that
+  //      /api/render sits in the matcher — a Googlebot crawl burst would
+  //      otherwise burn the rate-limit budget of the MIDDLEWARE'S OWN proxy
+  //      fetches and 429 the crawler.
+  if (ua === "GHSInternalShell/1.0" || ua.startsWith("GHSRenderBot/")) return undefined;
 
   // 5) Everyone else passes the standard rate limiter, then falls through
   //    untouched (undefined = continue to the static/SPA pipeline).
-  const limitType: LimitType = isApiRoute ? "scrapeProxy" : "default";
+  //    SECURITY (2026-12): matched public-DATA endpoints use the dedicated
+  //    'apiData' bucket (240/min) instead of scrapeProxy's 300/min — those
+  //    routes are now in the matcher above. NOTE: recognised crawlers on
+  //    PAGE routes already returned at stage 4, so this never throttles
+  //    Googlebot/GPTBot live-render; it also never runs on the SEO text
+  //    surfaces (robots/sitemap/llms/rss) which the matcher excludes.
+  const dataApiRoutes = [
+    "/api/public-data",
+    "/api/render",
+    "/api/word-of-day",
+    "/api/ai-chat",
+    "/api/auto-publish-results",
+    "/api/push",
+    "/api/turnstile",
+    "/api/ai-data",
+    "/api/faq",
+  ];
+  const limitType: LimitType = dataApiRoutes.includes(pathname)
+    ? "apiData"
+    : isApiRoute
+      ? "scrapeProxy"
+      : "default";
   const verdict = checkRateLimit(fingerprint, limitType);
   if (!verdict.allowed) {
     return tooManyRequests(verdict.retryAfter);

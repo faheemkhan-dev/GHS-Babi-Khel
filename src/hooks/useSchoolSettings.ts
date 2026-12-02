@@ -1,5 +1,13 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import { supabase, supabasePublic } from "@/lib/supabase";
+// PERF (entry-graph diet, 2026-12): this hook used to statically import
+// { supabase, supabasePublic } from "@/lib/supabase" — which evaluates the
+// whole supabase-js client (and its 224 KB vendor chunk) at MODULE LOAD,
+// before first paint, for every visitor of every page that shows the logo
+// (i.e. all of them — Navbar uses this hook). The clients are now imported
+// dynamically inside the queryFn: by the time the query actually runs, the
+// app is painted and the chunk loads in parallel with the network request
+// it exists to make. The Type import below is compile-time only.
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cachedOrDirect } from "@/lib/publicData";
 import { safeCloudinaryUrl, isValidCloudinaryUrl, fixCloudinaryUrl } from "@/lib/cloudinaryValidator";
 
@@ -166,7 +174,20 @@ function writeCache(s: SchoolSettings) {
   }
 }
 
-async function fetchSettings(client: typeof supabase) {
+// Lazily-loaded Supabase clients — see the import note at the top of the file.
+// Both resolved together once, on first query; the module promise is cached so
+// every later call reuses it.
+let supabaseClients: Promise<{ supabase: SupabaseClient; supabasePublic: SupabaseClient }> | null = null;
+function loadSupabaseClients() {
+  if (!supabaseClients) {
+    supabaseClients = import("@/lib/supabase").then(
+      (m) => ({ supabase: m.supabase as unknown as SupabaseClient, supabasePublic: m.supabasePublic as unknown as SupabaseClient })
+    );
+  }
+  return supabaseClients;
+}
+
+async function fetchSettings(client: SupabaseClient) {
   const { data, error } = await client
     .from("school_settings")
     .select(
@@ -239,7 +260,13 @@ export function applySavedSettings(queryClient: QueryClient, row: SchoolSettings
 }
 
 async function fetchSettingsCached(): Promise<SchoolSettings> {
+  // PERF: the supabase clients load HERE (dynamic import, first call only —
+  // the module promise is cached) instead of at module-eval time. The
+  // cachedOrDirect API path answers most requests straight from the CDN edge
+  // without ever needing the client, so on warm-cache loads the 224 KB
+  // vendor-supabase chunk never loads at all.
   const raw = await cachedOrDirect<SchoolSettings | null>("settings", settingsBustParams(), async () => {
+    const { supabasePublic } = await loadSupabaseClients();
     const fresh = await fetchSettings(supabasePublic);
     return fresh;
   });
@@ -269,8 +296,9 @@ export function useSchoolSettings() {
         if (import.meta.env.DEV) console.warn("[useSchoolSettings] Cached/public client failed:", publicErr);
       }
 
-      // Attempt 2: authenticated client
+      // Attempt 2: authenticated client (dynamically loaded — see top note)
       try {
+        const { supabase } = await loadSupabaseClients();
         const fresh = await fetchSettings(supabase);
         return fresh;
       } catch (authErr) {

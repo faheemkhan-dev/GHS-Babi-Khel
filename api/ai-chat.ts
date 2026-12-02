@@ -275,14 +275,47 @@ function sseFrame(obj: unknown): string {
   return `data: ${JSON.stringify(obj)}\n\n`;
 }
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+// ── Cross-site embedding guard (2026-12) ──────────────────────────────────
+// TS twin of api/_lib/origin-guard.js (same rules, typed for this handler).
+// Non-browser clients send neither header → always allowed. The site's own
+// origin (or a localhost dev server) passes. Any other Origin/Sec-Fetch-
+// Site combination = a third-party page's JS → refused at the handler top.
+const ALLOWED_ORIGINS_TS = new Set([
+  "https://ghsbabikhel.dpdns.org",
+  "https://www.ghsbabikhel.dpdns.org",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://localhost:4173",
+]);
+function allowedOriginTS(origin: string): boolean {
+  if (ALLOWED_ORIGINS_TS.has(origin)) return true;
+  return /^http:\/\/(localhost|127\.0\.0\.1):5(1[7-9][0-9])$/.test(origin);
+}
+function refuseCrossSiteTS(origin: string, secFetchSite: string): boolean {
+  if (!origin && !secFetchSite) return false;
+  if (secFetchSite) {
+    const ok =
+      secFetchSite === "same-origin" ||
+      secFetchSite === "same-site" ||
+      secFetchSite === "none";
+    if (!ok) return true;
+    if (origin && !allowedOriginTS(origin)) return true;
+    return false;
+  }
+  if (origin && !allowedOriginTS(origin)) return true;
+  return false;
+}
 
-function applyCors(res: NodeServerResponse): void {
-  for (const [k, v] of Object.entries(CORS_HEADERS)) res.setHeader(k, v);
+// CORS (2026-12 hardening): reflect only the already-validated Origin — `*`
+// let any third-party site stream our AI quota into their own pages.
+function applyCors(res: NodeServerResponse, origin = ""): void {
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
 function jsonError(
@@ -292,7 +325,7 @@ function jsonError(
 ): void {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
-  applyCors(res);
+  res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(body));
 }
 
@@ -540,7 +573,21 @@ export default async function handler(
   req: NodeIncomingMessage,
   res: NodeServerResponse
 ) {
-  applyCors(res);
+  // SECURITY (2026-12): refuse cross-site BROWSER POSTs before any AI quota
+  // is spent — a third-party page's JS got a 403 (no CORS headers), so it
+  // can neither read the stream nor burn our ZAI key. Server-side clients
+  // (no Origin/Sec-Fetch-Site) are unaffected. See api/_lib/origin-guard.js.
+  const origin = String((req.headers as any)?.origin || "");
+  const secFetchSite = String((req.headers as any)?.["sec-fetch-site"] || "");
+  if (refuseCrossSiteTS(origin, secFetchSite)) {
+    res.statusCode = 403;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ ok: false, error: "Cross-site requests are not permitted." }));
+    return;
+  }
+
+  applyCors(res, origin);
 
   if (req.method === "OPTIONS") {
     res.statusCode = 200;

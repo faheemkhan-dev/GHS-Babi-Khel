@@ -1,23 +1,22 @@
 /**
- * useAuth — re-exported from AuthContext.
+ * useAuth — re-exported with a boot-phase fallback.
  *
- * All components that import { useAuth } from "@/hooks/useAuth" will now
- * consume the single shared AuthContext instead of each spinning up their
- * own Supabase session listener. This fixes:
+ * All components that import { useAuth } from "@/hooks/useAuth" consume the
+ * single shared AuthContext (fixes the old double-redirect bugs — see the
+ * original notes in AuthContext.tsx).
  *
- *  1. Refresh → redirect to sign-in:
- *     Previously every ProtectedRoute called useAuth() independently.
- *     On refresh, each instance briefly had loading=false + user=null
- *     before Supabase resolved, causing an immediate Navigate to /sign-in.
- *     Now there is ONE loading state at the top of the tree — protected
- *     routes always wait for it before making any redirect decision.
+ * 2026-12 PERF NOTE: the real AuthProvider (and the 224 KB vendor-supabase
+ * chunk it needs) now loads AFTER first paint via LazyAuthProvider. Until
+ * it mounts, useAuth() returns the AuthBootContext fallback: user=null,
+ * loading=true, profile from the localStorage cache — the same state a cold
+ * boot shows for its first moments anyway. Public visitors never notice;
+ * signed-in admins see their cached profile (admin controls in the navbar)
+ * immediately and the live session takes over the moment supabase lands.
  *
- *  2. Back button → dashboard disappears:
- *     Previously DashboardLayout and ProtectedRoute had separate auth
- *     instances that could get out of sync after navigation. With a shared
- *     context they always read the same state.
- *
- * The Profile interface is also re-exported so existing imports don't break.
+ * IMPORTANT: this module MUST NOT `export * from "@/contexts/AuthContext"` —
+ * that would drag the whole supabase client back into every importer's chunk.
+ * The Profile type import below is erased at compile time and does not pull
+ * the module into the runtime graph.
  */
 export type { Profile } from "@/contexts/AuthContext";
-export { useAuth } from "@/contexts/AuthContext";
+export { useAuth } from "@/hooks/useAuthBoot";

@@ -63,6 +63,12 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { handleDraw } from "./_lib/bisep-draw-core.js";
+// Cross-site embedding guard (2026-12) — see api/_lib/origin-guard.js.
+// This endpoint is THE public-data cache (results, merit lists, roll
+// rosters, notices) — exactly what a "connect their website to my results"
+// cloner wants. The site's own pages pass; server-side clients (crawlers,
+// scripts) pass; a third-party page's JS gets 403 with no CORS headers.
+import { refuseCrossSite } from "./_lib/origin-guard.js";
 
 const SB_TIMEOUT_MS = 10000;
 
@@ -398,6 +404,17 @@ async function sbRpc(fn, body = {}) {
 }
 
 export default async function handler(req, res) {
+  // SECURITY (2026-12): refuse cross-site BROWSER fetches up front — a
+  // cloner's page gets 403 with no CORS headers, so it cannot mirror the
+  // cached results/merit/roll data. Same-origin (the site itself) and
+  // server-side clients (crawlers, RSS readers, scripts) pass untouched.
+  // The browser fallback path (direct Supabase) is protected by RLS
+  // published-only policies, not by this guard.
+  if (refuseCrossSite(req)) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(403).json({ ok: false, error: "Cross-site requests are not permitted." });
+  }
+
   // GET only — this is a public read cache, nothing more.
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");

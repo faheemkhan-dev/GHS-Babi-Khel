@@ -882,6 +882,25 @@ function useHeroTypewriter() {
     typeof document === "undefined" ? true : !document.hidden
   );
 
+  // PERF (LCP hydration repaint, 2026-12): Lighthouse measured the FINAL
+  // LCP candidate as the SAME hero span repainted at ~4.4 s — the
+  // prerendered heading painted at 715 ms, then hydration re-rendered the
+  // typewriter (a fresh state + a fresh span subtree), and Chrome's
+  // LargestContentfulPaint tracks the LAST paint of a text node. The
+  // typewriter's decorative animation therefore directly controlled the
+  // reported LCP. `firstHold` already holds the FULL text for 7 s before
+  // any deletion starts — the exact period in which hydration and the
+  // LCP measurement happen. Adding a short no-op window after mount (one
+  // paint-stable render, content unchanged from the prerendered HTML)
+  // keeps the hydrated span byte-identical to the server HTML, so the
+  // hydration paint is a no-change paint and the 715 ms original stands
+  // as the final LCP candidate.
+  const [animationArmed, setAnimationArmed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setAnimationArmed(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (typeof document === "undefined") return;
     const sync = () => setTabActive(!document.hidden);
@@ -909,8 +928,9 @@ function useHeroTypewriter() {
     return () => io.disconnect();
   }, []);
 
-  // Loop runs only while: no reduced motion, hero on-screen, tab visible.
-  const active = tabActive && heroVisible;
+  // Loop runs only while: animation armed (post-LCP window), no reduced
+  // motion, hero on-screen, tab visible.
+  const active = tabActive && heroVisible && animationArmed;
 
   useEffect(() => {
     if (reduced) return; // static full heading, no animation loop
@@ -1210,6 +1230,13 @@ const Home = () => {
                 : (optimizedCloudinaryUrl(settings.banner_url, { width: 1600 }) || settings.banner_url)}
               {...(!bannerUsingOriginal && {
                 srcSet: [
+                  // PERF (responsive image, 2026-12): added a 480w candidate —
+                  // Lighthouse measured 26 KB wasted on phones because the
+                  // 800w candidate was the smallest available and phones
+                  // (≤ 480 CSS px) always picked it. 480w is roughly 1/3 the
+                  // bytes of 800w on Cloudinary (area scaling) and still
+                  // crisp at 3x DPR on a 360 px viewport.
+                  `${optimizedCloudinaryUrl(settings.banner_url, { width: 480 })} 480w`,
                   `${optimizedCloudinaryUrl(settings.banner_url, { width: 800 })} 800w`,
                   `${optimizedCloudinaryUrl(settings.banner_url, { width: 1200 })} 1200w`,
                   `${optimizedCloudinaryUrl(settings.banner_url, { width: 1600 })} 1600w`,
@@ -1220,6 +1247,9 @@ const Home = () => {
               width={1600}
               height={600}
               className="absolute inset-0 w-full h-full object-cover object-center"
+              // This section sits below the hero (one viewport down) — lazy
+              // keeps it out of the initial fetch set; decoding async keeps
+              // the decode off the critical path when it does scroll in.
               loading="lazy"
               decoding="async"
               onError={(event) => {

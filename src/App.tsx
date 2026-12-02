@@ -1,12 +1,24 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { startActivityTracking } from "@/lib/idlePolling";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
 import { HelmetProvider } from "react-helmet-async";
-import { LazyMotion, domAnimation } from "framer-motion";
+// PERF (LCP/TBT, 2026-12): framer-motion is NO LONGER statically imported
+// here. It used to drag the whole 137 KB vendor-motion chunk into the ENTRY
+// graph, so every visitor parsed + evaluated the animation engine before
+// first paint (measured 820 ms of scripting on a throttled mobile CPU in
+// Lighthouse's bootup-time audit). MotionProvider below loads it with a
+// dynamic import AFTER first paint instead.
+import MotionProvider from "./components/shared/MotionProvider";
 import ErrorBoundary from "./components/shared/ErrorBoundary";
-import OfflineBanner from "./components/shared/OfflineBanner";
+// PERF (entry diet): OfflineBanner statically imported framer-motion +
+// lucide-react (WifiOff), which kept BOTH vendor chunks modulepreloaded on
+// every first paint even though the banner only renders when the browser
+// goes offline. It is now a lazy chunk fetched when its Deferred bucket
+// mounts — zero cost while online, identical behaviour when offline.
+const OfflineBanner = lazy(() =>
+  import("./components/shared/OfflineBanner").then((m) => ({ default: m.default }))
+);
 import RouteLoadingFallback from "./components/shared/RouteLoadingFallback";
 import RouteErrorBoundary from "./components/shared/RouteErrorBoundary";
 import RouteProgressBar from "./components/shared/RouteProgressBar";
@@ -16,16 +28,57 @@ import RouteProgressBar from "./components/shared/RouteProgressBar";
 // design notes (background-tab handling, wake lock, mobile-locked behavior).
 import { usePageTracker } from "./hooks/usePageTracker";
 import ScrollToTopOnNavigate from "./components/shared/ScrollToTopOnNavigate";
-import CommandPalette from "./components/shared/CommandPalette";
-import { PushPrompt } from "./components/shared/PushOptIn";
 import SiteSchema from "./components/seo/SiteSchema";
-import RouteSEOInjector from "./components/seo/RouteSEOInjector";
-import AdminProtectedRoute   from "./components/layout/AdminProtectedRoute";
-import { AuthProvider }      from "./contexts/AuthContext";
-import { startBackgroundRoutePrefetch } from "./lib/routePrefetch";
-import { restoreHomepageCache, persistHomepageCache } from "./lib/queryPersist";
-import { lazyWithRetry } from "./lib/lazyWithRetry";
+// PERF (entry diet): RouteSEOInjector + SiteSchema both statically imported
+// useSchoolSettings → the supabase client → 224 KB vendor chunk into the
+// ENTRY graph, though both components only mount after their Deferred
+// buckets. RouteSEOInjector (the heavier one — it also carries the FAQ
+// dataset and per-route JSON-LD builders) is now lazy; SiteSchema stays
+// static for now (tiny, and its 2 s bucket is early) but see
+// useSchoolSettings for how the supabase import got made lazy instead.
+const RouteSEOInjector = lazy(() =>
+  import("./components/seo/RouteSEOInjector").then((m) => ({ default: m.default }))
+);
+// PERF (entry diet): AdminProtectedRoute statically imported useAuth →
+// AuthContext → lib/supabase → the 224 KB vendor-supabase chunk, keeping
+// it modulepreloaded on every public visitor's first paint. The guard only
+// ever matters on /admin (itself a lazy route), so it is now a lazy chunk
+// loaded exactly when that route renders. useAuth's boot fallback covers
+// the brief pre-supabase window with the same "loading=true" state the
+// guard already handles.
+const AdminProtectedRoute = lazy(() =>
+  import("./components/layout/AdminProtectedRoute").then((m) => ({ default: m.default }))
+);
+// PERF (LCP, 2026-12): AuthProvider (and the 224 KB vendor-supabase chunk
+// it pulls in) loads AFTER first paint — LazyAuthProvider renders children
+// immediately and mounts the real provider via dynamic import. useAuth()
+// consumers read a boot fallback until it arrives (see AuthBootContext).
+import LazyAuthProvider from "./components/shared/LazyAuthProvider";
+import { startBackgroundRoutePrefetch } from "@/lib/routePrefetch";
+import { restoreHomepageCache, persistHomepageCache } from "@/lib/queryPersist";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import Deferred from "./components/shared/Deferred";
+
+// PERF (LCP/TBT, 2026-12) — app-shell widgets become lazy chunks.
+// CommandPalette (fuse.js + lucide + framer-motion), the Toaster and the
+// PushPrompt only mount after the Deferred delay anyway; statically
+// importing them meant their code sat in the ENTRY import graph and was
+// parsed/evaluated BEFORE first paint even though none of them renders
+// anything visible at boot. Each is now its own on-demand chunk fetched
+// at the moment Deferred mounts it — the entry script shrinks by the size
+// of all three, and the bootup script-evaluation cost drops accordingly.
+// openCommandPalette() (the tiny CustomEvent bus the Navbar's search button
+// uses) has been extracted into its own dependency-free module so the
+// Navbar never needs the palette chunk loaded to trigger it.
+const CommandPalette = lazy(() =>
+  import("./components/shared/CommandPalette").then((m) => ({ default: m.default }))
+);
+const Toaster = lazy(() =>
+  import("react-hot-toast").then((m) => ({ default: m.Toaster }))
+);
+const PushPrompt = lazy(() =>
+  import("./components/shared/PushOptIn").then((m) => ({ default: m.PushPrompt }))
+);
 
 const PageTracker = () => { usePageTracker(); return null; };
 
@@ -185,19 +238,25 @@ const App = () => (
         soon), 4 s, 6 s, 10 s (rarely used). */}
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
+        <LazyAuthProvider>
         <OfflineCacheBootstrap queryClient={queryClient} />
         <OfflineRoutePrefetch />
-        <LazyMotion features={domAnimation} strict>
+        {/* PERF (LCP/TBT): replaced <LazyMotion strict> with MotionProvider,
+            which dynamically imports framer-motion AFTER first paint. */}
+        <MotionProvider>
           <Deferred timeout={2000}><SiteSchema /></Deferred>
           <Deferred timeout={2000}>
+          <Suspense fallback={null}>
           <Toaster
             position="top-right"
             toastOptions={{ duration: 3000 }}
             containerStyle={{ top: 16 }}
           />
+          </Suspense>
           </Deferred>
-          <Deferred timeout={4000}><OfflineBanner /></Deferred>
+          <Deferred timeout={4000}>
+            <Suspense fallback={null}><OfflineBanner /></Suspense>
+          </Deferred>
           {/* Slim top progress bar for in-app route transitions (chunk events).
               Mounted ABOVE the router so it can never be unmounted by the
               Suspense fallback or a route swap. */}
@@ -220,14 +279,23 @@ const App = () => (
           >
             <ScrollToTopOnNavigate />
             <PageTracker />
-            <Deferred timeout={4000}><RouteSEOInjector /></Deferred>
+            <Deferred timeout={4000}>
+              <Suspense fallback={null}><RouteSEOInjector /></Suspense>
+            </Deferred>
             {/* ⌘K / Ctrl+K command palette — global, works from any route.
                 Mounted once here (not per-page) so its open state and
                 localStorage-backed recent searches persist across
-                navigation. */}
-            <Deferred timeout={10000}><CommandPalette /></Deferred>
-            {/* Web Push: gentle opt-in prompt + daily subscription refresh. */}
-            <Deferred timeout={10000}><PushPrompt /></Deferred>
+                navigation. Lazy chunk: fetched only when Deferred mounts it
+                (10 s bucket) — its fuse.js/lucide/framer-motion code no
+                longer sits in the entry graph. */}
+            <Deferred timeout={10000}>
+              <Suspense fallback={null}><CommandPalette /></Suspense>
+            </Deferred>
+            {/* Web Push: gentle opt-in prompt + daily subscription refresh.
+                Lazy chunk, same reason as the palette above. */}
+            <Deferred timeout={10000}>
+              <Suspense fallback={null}><PushPrompt /></Suspense>
+            </Deferred>
             {/* (Lantern Mode · Hujra ambience layer removed along with the
                 lantern theme — the site ships System/Bright + Dark only.) */}
             {/* Academic Universe (3D WebGL background) removed — it was
@@ -253,9 +321,11 @@ const App = () => (
                 <Route
                   path="/admin"
                   element={
-                    <AdminProtectedRoute>
-                      <AdminDashboard />
-                    </AdminProtectedRoute>
+                    <Suspense fallback={null}>
+                      <AdminProtectedRoute>
+                        <AdminDashboard />
+                      </AdminProtectedRoute>
+                    </Suspense>
                   }
                 />
                 <Route path="/roll-no-slip"            element={<RollNoSlip />} />
@@ -269,8 +339,8 @@ const App = () => (
             </Suspense>
             </RouteErrorBoundary>
           </BrowserRouter>
-        </LazyMotion>
-        </AuthProvider>
+        </MotionProvider>
+        </LazyAuthProvider>
       </QueryClientProvider>
     </HelmetProvider>
   </ErrorBoundary>

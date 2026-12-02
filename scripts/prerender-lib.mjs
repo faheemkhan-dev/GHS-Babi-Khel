@@ -357,6 +357,23 @@ async function renderPage(context, route, outPath, originalPreloads) {
           if (!keep.has(href)) link.remove();
         }
       });
+      // PERF (render-blocking-CSS fix, 2026-12): the idle font loader in
+      // index.html (Playfair italic + Noto Nastaliq Urdu) injects a Google
+      // Fonts <link rel="stylesheet"> a moment after load. Because the
+      // prerender captures the DOM AFTER networkidle + settle, that
+      // runtime-injected THIRD-PARTY stylesheet was baked into every
+      // prerendered page — turning a deliberately non-blocking font load
+      // into a render-blocking resource for every crawler/human that
+      // receives the saved HTML (Lighthouse measured 814 ms wasted on the
+      // saved homepage). Remove every runtime-added cross-origin stylesheet
+      // so the saved HTML carries only the app's own /assets CSS; the font
+      // loader re-injects its <link> at runtime exactly as designed.
+      document.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+        const href = link.getAttribute("href") || "";
+        if (/^https?:\/\//i.test(href) && !href.includes("127.0.0.1")) {
+          link.remove();
+        }
+      });
     }, originalPreloads);
 
     // HYDRATION SAFETY: remove everything that depends on the build machine's
