@@ -660,10 +660,10 @@ function WordOfDaySection() {
 
                     <div className="min-w-0 flex-1">
                       <h3
-                        className={`font-heading font-bold capitalize leading-[1.05] tracking-tight break-words text-foreground ${
-                          todayEntry.word.length > 12 ? "text-3xl sm:text-4xl"
-                          : todayEntry.word.length > 8 ? "text-4xl sm:text-5xl"
-                          : "text-5xl sm:text-6xl"
+                        className={`font-heading font-bold capitalize leading-[1.05] tracking-tight whitespace-nowrap overflow-hidden text-ellipsis text-foreground ${
+                          todayEntry.word.length > 12 ? "text-xl sm:text-3xl"
+                          : todayEntry.word.length > 8 ? "text-2xl sm:text-4xl"
+                          : "text-3xl sm:text-5xl"
                         }`}
                       >
                         {todayEntry.word}
@@ -725,13 +725,6 @@ function WordOfDaySection() {
                   </div>
                 )}
 
-                {/* ── Footer ── */}
-                <div className="flex items-center gap-2 border-t border-border/60 bg-muted/30 px-5 py-3 sm:px-7">
-                  <BookMarked className="h-4 w-4 shrink-0 text-azure" />
-                  <p className="text-[11px] leading-snug text-muted-foreground">
-                    <span className="font-semibold text-foreground">Tip:</span> double-click any English word on this site to see its meaning. A new word every day.
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -1197,7 +1190,7 @@ const Home = () => {
               .map((s, i) => {
                 const [emoji, ...rest] = s.split(" ");
                 return (
-                  <div key={i} className="flex items-center gap-2 shrink-0 pl-2 pr-4 py-1 rounded-full bg-card border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
+                  <div key={i} className="flex items-center gap-2 shrink-0 pl-3 pr-4 py-1.5 rounded-none rounded-tl-2xl rounded-br-2xl bg-card border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
                     <span className="text-lg">{emoji}</span>
                     <span className="text-sm font-semibold text-foreground whitespace-nowrap">{rest.join(" ")}</span>
                   </div>
@@ -1268,9 +1261,6 @@ const Home = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-end">
               <div className="px-5 sm:px-7 md:px-10 pb-6 md:pb-9">
-                <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#f8f5f2] bg-gold px-3.5 py-1 text-gold-ink text-[10px] md:text-xs font-extrabold uppercase tracking-[0.22em] mb-3 shadow-[2px_3px_0_rgba(248,245,242,0.9)]">
-                  <MapPin className="w-3 h-3" /> Campus · Mohmand
-                </span>
                 <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-medium text-white leading-tight max-w-2xl">
                   A place shaped by mountains, made for learners.
                 </h2>
