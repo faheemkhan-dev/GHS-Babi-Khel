@@ -25,7 +25,7 @@ import { Download, FileText, Loader2, ShieldCheck, Award } from "lucide-react";
 // user actually generates an admit card.
 import QRCode from "qrcode";
 import toast from "react-hot-toast";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 
 interface Admission {
   id: string;
@@ -268,7 +268,7 @@ export default function AdmitCard({ admission }: { admission: Admission }) {
       <div className="flex items-center gap-2 mb-3">
         <Award className="w-4 h-4 text-primary" />
         <h3 className="font-bold text-foreground text-sm">Admit Card</h3>
-        <span className="ml-auto text-[10px] bg-green-500/15 text-green-600 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+        <span className="ml-auto text-[10px] bg-secondary text-foreground px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
           <ShieldCheck className="w-3 h-3" /> Ready
         </span>
       </div>
