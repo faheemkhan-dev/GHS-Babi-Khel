@@ -59,7 +59,7 @@ export default function ApplicationTracker({
   return (
     <div className="overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card">
       {/* gradient strip + header (GHSS timeline card) */}
-      <div aria-hidden className="h-1 bg-gradient-to-r from-primary via-emerald-500 to-amber-400" />
+      <div aria-hidden className="h-1 bg-foreground" />
       <div className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
