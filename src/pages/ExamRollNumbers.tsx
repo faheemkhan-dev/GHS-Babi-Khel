@@ -387,7 +387,6 @@ const ExamRollNumbers = () => {
         variant="premium"
         compact
         eyebrow="GHS Babi Khel"
-        icon={<Hash className="w-5 h-5 md:w-6 md:h-6" />}
         title="Roll No. Slip"
         subtitle="Find your exam roll number and download your admit card"
       />

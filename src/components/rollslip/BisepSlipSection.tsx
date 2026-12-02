@@ -30,16 +30,15 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import {
   Search, Download, Share2, Loader2, ArrowLeft, AlertCircle,
-  ChevronRight, ExternalLink, Hash, User, CheckCircle2, Landmark,
+  ChevronRight, ExternalLink, Hash, User, Landmark,
   CalendarPlus, Building2, X, RotateCcw,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
-  useBisepSlipSearch, useBisepSlip, downloadBisepSlipPdf, BISEP_SLIP_PORTAL_URL,
+  useBisepSlipSearch, useBisepSlip, downloadBisepSlipPdf,
   type BisepSlip, type BisepSlipRow,
 } from "@/hooks/useBisepSlip";
 import type { ExamScheduleEntry } from "@/hooks/useNewFeatures";
-import { hasUpcomingPapers } from "@/lib/examCalendar";
 import { shareResultCardNode, toastShareOutcome } from "@/utils/shareResultCard";
 
 const AddToCalendarSheet = lazy(() => import("@/components/rollslip/AddToCalendarSheet"));
@@ -109,19 +108,16 @@ function BisepSectionHeading() {
     <div className="text-center mb-4 sm:mb-8">
       <span className="inline-flex items-center gap-2 rounded-full border border-azure/40 bg-azure-soft px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-azure-strong dark:text-azure">
         <Landmark className="h-3 w-3" />
-        BISE Peshawar · HSSC
+        BISE Peshawar Roll No. Slips
       </span>
       <h2 className="mt-3 font-heading font-bold leading-[1.2] tracking-tight text-foreground text-[1.6rem] sm:text-4xl">
-        <span className="block">Board Roll No. Slip</span>
+        <span className="block">BISE Peshawar Roll No. Slips</span>
       </h2>
       <div className="mt-4 flex items-center justify-center gap-2">
         <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
         <span className="w-1.5 h-1.5 rotate-45 bg-gold" />
         <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/70" />
       </div>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-        For our students now in Intermediate (HSSC) — find your BISE Peshawar roll number slip by your previous roll number, or your complete name and father name.
-      </p>
     </div>
   );
 }
@@ -292,7 +288,7 @@ function BisepSlipCard({ slip, cardRef }: { slip: BisepSlip; cardRef: React.RefO
 }
 
 /* ═══ THE SLIP VIEW — document + actions ═══════════════════════════════════ */
-function BisepSlipView({ row, onReset }: { row: BisepSlipRow; onReset: () => void }) {
+function BisepSlipView({ row }: { row: BisepSlipRow }) {
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [showCal, setShowCal] = useState(false);
@@ -310,9 +306,6 @@ function BisepSlipView({ row, onReset }: { row: BisepSlipRow; onReset: () => voi
             <p className="text-sm font-semibold text-foreground">Fetching your slip from BISE Peshawar…</p>
           </div>
         </div>
-        <button onClick={onReset} className={ghostBtn + " flex"}>
-          <ArrowLeft className="h-3.5 w-3.5" /> Search another candidate
-        </button>
       </div>
     );
   }
@@ -349,9 +342,6 @@ function BisepSlipView({ row, onReset }: { row: BisepSlipRow; onReset: () => voi
             )}
           </div>
         </div>
-        <button onClick={onReset} className={ghostBtn + " flex"}>
-          <ArrowLeft className="h-3.5 w-3.5" /> Search again
-        </button>
       </div>
     );
   }
@@ -393,46 +383,34 @@ function BisepSlipView({ row, onReset }: { row: BisepSlipRow; onReset: () => voi
     <div className="rs-fade-up mx-auto max-w-xl">
       <BisepSlipCard slip={slip} cardRef={slipCardRef} />
 
-      {/* Actions — the same row the school slip uses: Download · Calendar · Share */}
-      <div className="mt-4 flex items-center gap-1.5">
+      {/* Compact board-slip actions: equal white buttons in one row. */}
+      <div className="mt-4 grid grid-cols-3 gap-1.5">
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-primary to-primary-glow px-2 text-[12.5px] font-bold text-primary-foreground shadow-card transition-all hover:shadow-elevated active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60"
         >
-          {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Download className="h-4 w-4 shrink-0" />}
-          Download Slip
+          {downloading ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
+          <span className="truncate">Download</span>
         </button>
         <button
           onClick={handleShare}
           disabled={sharing}
           aria-label="Share BISE Peshawar slip card"
-          title="Share your slip — image + website link"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 text-primary transition-all hover:bg-primary/10 active:scale-95 disabled:opacity-60"
+          title="Share your slip"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60"
         >
-          {sharing ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Share2 className="h-[18px] w-[18px]" />}
+          {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+          <span>Share</span>
         </button>
-      </div>
-
-      {hasUpcomingPapers(calendarEntries) && (
         <button
           onClick={() => setShowCal(true)}
-          className="mx-auto mt-2 flex h-8 max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-gold/50 bg-gold/5 px-4 text-[12px] font-bold text-gold-strong transition-colors active:bg-gold/15 dark:text-gold"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98]"
         >
           <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
-          <span>Add Date Sheet to Calendar</span>
+          <span className="truncate">Add to Calendar</span>
         </button>
-      )}
-
-      {/* Always-available official source link (CSP-safe navigation) */}
-      <a
-        href={BISEP_SLIP_PORTAL_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mx-auto mt-2.5 flex w-fit items-center gap-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
-      >
-        <ExternalLink className="h-3 w-3" /> Official BISE Peshawar slip portal
-      </a>
+      </div>
 
       {showCal && (
         <Suspense fallback={null}>
@@ -446,9 +424,6 @@ function BisepSlipView({ row, onReset }: { row: BisepSlipRow; onReset: () => voi
         </Suspense>
       )}
 
-      <button onClick={onReset} className={ghostBtn + " mt-5 flex"}>
-        <ArrowLeft className="h-3.5 w-3.5" /> Search another candidate
-      </button>
     </div>
   );
 }
@@ -480,9 +455,9 @@ function BisepSlipFinder() {
               setRows(outcome.rows);
               // A previous-roll-no search is unique by definition — one hit
               // goes straight to the slip (same UX as the school finder).
-              // Name searches keep the tap-to-confirm step, because a name
-              // match can be a different person with the same name.
-              if (outcome.rows.length === 1 && mode === "pr") setOpenRow(outcome.rows[0]);
+              // A unique board match opens and fetches immediately for both
+              // search modes; no extra tap is needed.
+              if (outcome.rows.length === 1) setOpenRow(outcome.rows[0]);
             } else {
               toast.error(outcome.message);
             }
@@ -498,7 +473,7 @@ function BisepSlipFinder() {
   };
 
   if (openRow) {
-    return <BisepSlipView row={openRow} onReset={() => setOpenRow(null)} />;
+    return <BisepSlipView row={openRow} />;
   }
 
   const inputCls =
@@ -512,7 +487,7 @@ function BisepSlipFinder() {
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
 
           {/* mode tabs — Previous Roll No ⇄ Name + Father Name (like the results card's mode tabs) */}
-          <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1" role="tablist" aria-label="Search slip by">
+          <div className="mb-3 grid grid-cols-2 gap-1 rounded-none border border-foreground bg-white p-1" role="tablist" aria-label="Search slip by">
             {([["name", "Name & Father Name"], ["pr", "Previous Roll No"]] as const).map(([m, label]) => (
               <button
                 key={m}
@@ -520,8 +495,8 @@ function BisepSlipFinder() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => { setMode(m); resetFinder(); }}
-                className={`h-9 rounded-lg text-[13px] font-semibold transition-all ${
-                  mode === m ? "border border-gold/40 bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+                className={`h-9 rounded-none text-[13px] font-semibold transition-all ${
+                  mode === m ? "border border-foreground bg-white text-black shadow-sm" : "text-muted-foreground"}`}
               >
                 {label}
               </button>
@@ -546,9 +521,6 @@ function BisepSlipFinder() {
                 autoComplete="off"
                 className={`${inputCls} px-3.5 font-mono font-medium tracking-[0.12em]`}
               />
-              <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
-                For 2nd Year, Re-appear or Old students — type the roll number of your <span className="font-semibold text-foreground">previous</span> exam.
-              </p>
             </div>
           ) : (
             <div className="mb-1 space-y-3">
@@ -673,11 +645,8 @@ export default function BisepSlipSection({ variant = "primary" }: { variant?: "p
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="font-heading text-[15px] font-bold leading-tight text-foreground">
-                BISE Peshawar — HSSC Roll No. Slip
+                BISE Peshawar Roll No. Slips
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Students now in Intermediate (HSSC) can find their board roll no. slip here — by previous roll number or complete name and father name.
-              </p>
             </div>
             <button
               onClick={() => setExpanded(true)}
@@ -698,7 +667,7 @@ export default function BisepSlipSection({ variant = "primary" }: { variant?: "p
           <div className="mx-auto mb-4 flex max-w-2xl items-center gap-3">
             <span className="h-px flex-1 bg-border" />
             <span className="inline-flex items-center gap-1.5 rounded-full border border-azure/40 bg-azure-soft px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-azure-strong dark:text-azure">
-              <Landmark className="h-3 w-3" /> BISE Peshawar
+              <Landmark className="h-3 w-3" /> BISE Peshawar Roll No. Slips
             </span>
             <span className="h-px flex-1 bg-border" />
           </div>
@@ -713,12 +682,6 @@ export default function BisepSlipSection({ variant = "primary" }: { variant?: "p
         <BisepSectionHeading />
       )}
       <BisepSlipFinder />
-      {variant === "primary" && (
-        <p className="mx-auto mt-6 flex max-w-md items-center justify-center gap-1.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold-strong" />
-          School slips (classes 6–10) appear here automatically the moment the school publishes them.
-        </p>
-      )}
     </div>
   );
 }
