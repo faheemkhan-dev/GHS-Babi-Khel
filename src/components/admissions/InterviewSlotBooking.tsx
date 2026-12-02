@@ -13,7 +13,7 @@ import {
   AlertCircle, X, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { supabasePublic as supabase } from "@/lib/supabase";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import toast from "react-hot-toast";
 
 interface Slot {
@@ -144,10 +144,10 @@ export default function InterviewSlotBooking({ admissionId, currentBooking, onBo
 
       {/* Current booking notice */}
       {currentBooking && (
-        <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-900 rounded-xl p-3 mb-4 flex items-start gap-2">
-          <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
+        <div className="bg-secondary border border-foreground/40 rounded-xl p-3 mb-4 flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-green-700 dark:text-green-400">Interview scheduled</p>
+            <p className="text-xs font-semibold text-foreground">Interview scheduled</p>
             <p className="text-xs text-foreground/80 mt-0.5">{currentBooking}</p>
           </div>
           <button
@@ -222,7 +222,7 @@ export default function InterviewSlotBooking({ admissionId, currentBooking, onBo
                         <Users className="w-3 h-3 text-muted-foreground" />
                         <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${isFull ? "bg-red-500" : fillPct > 70 ? "bg-amber-500" : "bg-green-500"}`}
+                            className={`h-full rounded-full ${isFull ? "bg-red-500" : fillPct > 70 ? "bg-amber-500" : "bg-foreground"}`}
                             style={{ width: `${fillPct}%` }}
                           />
                         </div>
