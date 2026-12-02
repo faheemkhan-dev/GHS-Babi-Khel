@@ -782,10 +782,10 @@ const MobileMenu = memo(function MobileMenu({
           // would otherwise trigger. Combined with `overscroll-contain` (which
           // is on the className) this isolates the drawer's scroll and layout
           // completely from the page behind it.
-          className="xl:hidden absolute left-3 top-full mt-2 w-[70%] rounded-2xl border-2 border-foreground bg-background shadow-[4px_5px_0_hsl(var(--foreground))] overflow-y-auto overflow-x-hidden overscroll-contain"
+          className="xl:hidden absolute right-3 top-full mt-2 w-[70%] rounded-2xl border-2 border-foreground bg-background shadow-[4px_5px_0_hsl(var(--foreground))] overflow-y-auto overflow-x-hidden overscroll-contain"
           style={{ maxHeight: maxHeightPx != null ? `${Math.max(maxHeightPx - 16, 0)}px` : "calc(100svh - 84px)", WebkitTapHighlightColor: "transparent", contain: "content" }}
         >
-          <ul className="px-4 pt-1">
+          <ul className="px-4 pt-1 pb-2">
             <li className="border-b border-border/60">
               <MobileDirectRow to="/" label="Home" active={pathname === "/"} onNavigate={onNavigate} />
             </li>
@@ -840,17 +840,6 @@ const MobileMenu = memo(function MobileMenu({
             )}
           </ul>
 
-          {/* Admission — pinned primary call-to-action */}
-          <div className="sticky bottom-0 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <Link
-              to="/admission"
-              onClick={onNavigate}
-              className="mx-auto flex h-11 w-full max-w-[16rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gold px-5 text-[13px] font-semibold text-gold-ink no-underline border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:bg-gold-strong hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))]"
-            >
-              Apply for Admission
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
         </motion.div>
       )}
     </AnimatePresence>
