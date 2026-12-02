@@ -1490,21 +1490,23 @@ const Home = () => {
                 </p>
                 <div className="grid sm:grid-cols-2 gap-3 mb-8">
                   {[
-                    { icon: MapPin, text: settings?.address || "Babi Khel, District Mohmand, KPK", wide: true },
-                    { icon: Phone,  text: settings?.phone   || "+92 XXX XXXXXXX" },
-                    { icon: Mail,   text: settings?.email   || "ghsbabikhel@gmail.com" },
+                    // Each icon uses its familiar, recognisable colour
+                    // (map-pin red, phone green, mail blue) on a soft tint.
+                    { icon: MapPin, text: settings?.address || "Babi Khel, District Mohmand, KPK", wide: true, tint: "#FDECEA", color: "#EA4335" },
+                    { icon: Phone,  text: settings?.phone   || "+92 XXX XXXXXXX", tint: "#E6F4EA", color: "#1E8E3E" },
+                    { icon: Mail,   text: settings?.email   || "ghsbabikhel@gmail.com", tint: "#E8F0FE", color: "#1A73E8" },
                   ].map((item, i) => (
                     <m.div key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                      className={`group flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm transition-shadow hover:border-gold/50 hover:shadow-card ${item.wide ? "sm:col-span-2" : ""}`}>
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[hsl(150_45%_24%)] shadow-md">
-                        <item.icon className="h-5 w-5 text-gold" />
+                      className={`group flex items-center gap-3 rounded-2xl border-[1.5px] border-foreground bg-card p-3 shadow-[2px_3px_0_hsl(var(--foreground))] transition-transform hover:-translate-y-0.5 ${item.wide ? "sm:col-span-2" : ""}`}>
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-foreground/15" style={{ backgroundColor: item.tint }}>
+                        <item.icon className="h-5 w-5" style={{ color: item.color }} strokeWidth={2.25} />
                       </div>
                       <span className="min-w-0 break-words text-sm font-medium text-foreground/80">{item.text}</span>
                     </m.div>
                   ))}
                 </div>
                 <Link to="/about" className="inline-block">
-                  <m.span whileTap={{ scale: 0.97 }} className="group inline-flex items-center gap-2 h-11 px-7 rounded-full bg-gradient-to-r from-primary to-[hsl(150_45%_24%)] text-primary-foreground text-sm font-semibold shadow-[0_10px_24px_-12px_hsl(var(--primary)/0.7)] ring-1 ring-gold/40 transition-shadow hover:shadow-[0_14px_30px_-12px_hsl(var(--primary)/0.85)]">
+                  <m.span whileTap={{ scale: 0.97 }} className="group inline-flex items-center gap-2 h-11 px-7 rounded-xl border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-bold shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))]">
                     Learn More About Us <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                   </m.span>
                 </Link>
@@ -1554,13 +1556,13 @@ const Home = () => {
                 </div>
                 <div className="absolute bottom-0 left-0 rounded-2xl border border-border bg-card p-3.5 shadow-card ring-1 ring-gold/20">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[hsl(150_45%_24%)] shadow-lg"><Star className="h-5 w-5 text-gold" /></div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-foreground/15 bg-[#FFF4D6]"><Star className="h-5 w-5 text-[#F5B400]" fill="#F5B400" strokeWidth={2} /></div>
                     <div><p className="text-2xl font-black leading-none text-foreground">{settings?.pass_percentage || 95}%</p><p className="mt-1 text-xs font-medium text-muted-foreground">Pass Rate</p></div>
                   </div>
                 </div>
                 <div className="absolute top-0 right-0 rounded-2xl border border-border bg-card p-3.5 shadow-card ring-1 ring-gold/20">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-[hsl(42_90%_62%)] shadow-lg"><Award className="h-5 w-5 text-[#0B2E19]" /></div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-foreground/15 bg-[#FFF4D6]"><Award className="h-5 w-5 text-[#D98E04]" strokeWidth={2.25} /></div>
                     <div><p className="text-2xl font-black leading-none text-foreground">{settings?.board_results || "A+"}</p><p className="mt-1 text-xs font-medium text-muted-foreground">Results</p></div>
                   </div>
                 </div>
