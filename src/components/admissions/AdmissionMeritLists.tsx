@@ -8,7 +8,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy, Loader2, Search, X, ListChecks, CalendarDays, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AdmButton as Button } from "@/components/admissions/AdmButton";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -53,7 +53,7 @@ function MeritListDialog({ row, onClose }: { row: PublicMeritListRow | null; onC
           <>
             <DialogHeader>
               <DialogTitle className="text-left flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-[1.5px] border-foreground bg-secondary text-foreground">
                   <Trophy className="w-4 h-4" />
                 </span>
                 <span className="min-w-0">
@@ -86,7 +86,7 @@ function MeritListDialog({ row, onClose }: { row: PublicMeritListRow | null; onC
                   <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input value={q} onChange={(e) => setQ(e.target.value)}
                     placeholder="Find yourself: Reference No. or name"
-                    className="h-10 rounded-full pl-9 text-sm" />
+                    className="h-10 rounded-none border-[1.5px] border-foreground pl-9 text-sm" />
                   {q && (
                     <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                       <X className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ function MeritListDialog({ row, onClose }: { row: PublicMeritListRow | null; onC
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="rounded-full border border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-900 px-2.5 py-1 font-bold text-green-700 dark:text-green-300">
+                  <span className="rounded-none border border-foreground bg-white px-2.5 py-1 font-bold text-[#232323]">
                     {data.listed_count} Merit Listed
                   </span>
                   {data.not_listed_count > 0 && (
@@ -113,7 +113,7 @@ function MeritListDialog({ row, onClose }: { row: PublicMeritListRow | null; onC
                       <p className="text-[10px] text-muted-foreground font-bold">#{e.position}</p>
                       <p className="text-sm font-bold leading-snug">{e.name}</p>
                       {e.father_name && <p className="text-[11px] text-muted-foreground">S/O {e.father_name}</p>}
-                      <p className="text-[11px] font-mono text-primary mt-0.5">{e.reference_no}</p>
+                      <p className="text-[11px] font-mono text-foreground mt-0.5">{e.reference_no}</p>
                       <p className="text-[11px] text-muted-foreground mt-1">
         {e.previous_marks || "—"}{e.marks_pct != null ? ` · ${Number(e.marks_pct).toFixed(2)}%` : ""}
                       </p>
@@ -159,9 +159,9 @@ function MeritListDialog({ row, onClose }: { row: PublicMeritListRow | null; onC
                 </div>
 
                 {data.list.instructions && (
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                  <div className="rounded-xl border border-foreground/30 bg-secondary p-3">
                     <p className="text-xs font-bold flex items-center gap-1.5 mb-1.5">
-                      <FileText className="w-3.5 h-3.5 text-primary" /> Instructions
+                      <FileText className="w-3.5 h-3.5 text-foreground" /> Instructions
                     </p>
                     <ol className="list-decimal list-inside space-y-1 text-[11px] text-muted-foreground leading-relaxed">
                       {data.list.instructions.split(/\n+/).filter(Boolean).map((l, i) => <li key={i}>{l.replace(/^\d+\.\s*/, "")}</li>)}
@@ -188,7 +188,7 @@ export default function AdmissionMeritLists() {
         <h2 className="text-[1.7rem] font-bold leading-tight text-foreground sm:text-3xl" style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}>
           Admission Merit Lists
         </h2>
-        <div aria-hidden className="mx-auto mt-2 h-[3px] w-12 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent" />
+        <div aria-hidden className="mx-auto mt-2 h-[3px] w-12 bg-foreground" />
       </div>
 
       {isLoading ? (
@@ -196,7 +196,7 @@ export default function AdmissionMeritLists() {
           {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
         </div>
       ) : !rows || rows.length === 0 ? (
-        <div className="rounded-[28px] border border-gold/30 bg-card px-5 py-9 text-center shadow-card">
+        <div className="rounded-[28px] border-[1.5px] border-foreground bg-card px-5 py-9 text-center shadow-[2px_3px_0_hsl(var(--foreground))]">
           <Trophy className="mx-auto mb-4 h-14 w-14 text-muted-foreground/40" strokeWidth={1.4} />
           <p className="text-[15px] font-bold leading-snug text-foreground">No merit list has been published yet.</p>
           <p className="mx-auto mt-1.5 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
@@ -206,13 +206,13 @@ export default function AdmissionMeritLists() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {rows.map((r) => (
-            <div key={r.id} className="flex flex-col gap-2.5 rounded-2xl border border-gold/30 bg-card p-4 shadow-card">
+            <div key={r.id} className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-foreground bg-card p-4 shadow-[2px_3px_0_hsl(var(--foreground))]">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[15px] font-bold" style={{ fontFamily: "var(--font-luxe, var(--font-display))" }}>{r.class_label}</p>
-                <span className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[10px] font-bold text-gold-strong">List #{r.list_no}</span>
+                <span className="rounded-none border border-foreground bg-secondary px-2.5 py-0.5 text-[10px] font-bold text-[#232323]">List #{r.list_no}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <span className="rounded-full border border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-900 px-2 py-0.5 text-[10px] font-bold text-green-700 dark:text-green-300">
+                <span className="rounded-none border border-foreground bg-white px-2 py-0.5 text-[10px] font-bold text-[#232323]">
                   {r.listed_count} Merit Listed
                 </span>
                 {r.not_listed_count > 0 && (
@@ -225,10 +225,12 @@ export default function AdmissionMeritLists() {
                 <CalendarDays className="h-3 w-3 shrink-0" />
                 Published {fmtDate(r.published_at)}{r.admission_last_date ? ` · Join by ${fmtDate(r.admission_last_date)}` : ""}
               </p>
-              <Button size="sm" onClick={() => setSelected(r)}
-                className="h-8 w-full gap-1.5 rounded-md px-3 text-xs font-bold">
-                <ListChecks className="h-3.5 w-3.5" /> View Merit List
-              </Button>
+              <div className="flex justify-center">
+                <Button size="sm" onClick={() => setSelected(r)}
+                  className="h-8 min-w-[10rem] gap-1.5 px-6 text-xs font-bold">
+                  <ListChecks className="h-3.5 w-3.5" /> View Merit List
+                </Button>
+              </div>
             </div>
           ))}
         </div>
