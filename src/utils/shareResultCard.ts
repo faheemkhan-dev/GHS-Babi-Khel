@@ -1795,11 +1795,17 @@ export async function saveBiseResultCard(d: BiseResultShareData): Promise<ShareO
 //     by a ~12 MP area budget so low-end phones stay safe.
 //   • cacheBust + skipFonts:false lets html-to-image inline the page's own
 //     webfonts so text renders identically to what's on screen.
-export async function captureNodeAsPngFile(node: HTMLElement, fileName: string): Promise<File | null> {
+export async function captureNodeAsPngFile(
+  node: HTMLElement,
+  fileName: string,
+  opts: { brandLabel?: string; keepTheme?: boolean } = {},
+): Promise<File | null> {
   try {
     const { toPng } = await import("html-to-image");
     const root = document.documentElement;
-    const hadDark = root.classList.contains("dark");
+    // keepTheme: background pre-capture of a theme-independent card — never
+    // flip the page's dark mode (it would flash on screen).
+    const hadDark = !opts.keepTheme && root.classList.contains("dark");
     if (hadDark) root.classList.remove("dark");
     // Temporary branded footer — appears ONLY in the saved/shared image so the
     // picture carries the school + website, then is removed straight away.
@@ -1809,7 +1815,7 @@ export async function captureNodeAsPngFile(node: HTMLElement, fileName: string):
       "padding:10px 16px 12px;text-align:center;background:#f7faf8;border-top:2px solid #E3B341;" +
       "font-family:'Playfair Display',Georgia,serif;";
     brand.innerHTML =
-      '<div style="font-size:11px;font-weight:600;letter-spacing:.14em;color:#14532d;text-transform:uppercase">GHS Babi Khel · Official Result</div>' +
+      '<div style="font-size:11px;font-weight:600;letter-spacing:.14em;color:#14532d;text-transform:uppercase">GHS Babi Khel · ' + (opts.brandLabel || "Official Result") + '</div>' +
       '<div style="margin-top:2px;font-size:10px;letter-spacing:.08em;color:#8a6508">ghsbabikhel.dpdns.org</div>';
     node.appendChild(brand);
     try {
@@ -1862,10 +1868,22 @@ export async function saveResultCardNode(node: HTMLElement | null, fileName: str
 // captured DOM node instead of a hand-drawn canvas.
 export async function shareResultCardNode(
   node: HTMLElement | null,
-  opts: { fileName: string; title: string; text: string },
+  opts: { fileName: string; title: string; text: string; brandLabel?: string },
 ): Promise<ShareOutcome> {
   if (!node) return "failed";
-  const file = await captureNodeAsPngFile(node, opts.fileName);
+  const file = await captureNodeAsPngFile(node, opts.fileName, { brandLabel: opts.brandLabel });
+  return sharePngFile(file, opts);
+}
+
+// Shares an ALREADY-CAPTURED PNG. Call this straight from the tap handler:
+// capturing a DOM node takes a moment, and by the time it finishes the
+// browser's "user just tapped" window has often expired — navigator.share()
+// is then refused and the card gets downloaded instead. Pre-capturing the
+// file while the slip is on screen keeps the share inside the tap.
+export async function sharePngFile(
+  file: File | null,
+  opts: { title: string; text: string },
+): Promise<ShareOutcome> {
   const nav: Navigator | undefined = typeof navigator !== "undefined" ? navigator : undefined;
   const fullText = opts.text;
 
