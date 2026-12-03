@@ -98,7 +98,7 @@ const NavBtn = memo(({ item, activeTab, onTabChange, onItemClick }: NavBtnProps)
       className={cn(
         "group relative w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200",
         isActive
-          ? "bg-gradient-to-r from-primary via-primary to-primary-light text-primary-foreground ring-1 ring-inset ring-white/10 shadow-[0_8px_20px_-8px_hsl(144_61%_20%/0.5)]"
+          ? "bg-gradient-to-r from-[hsl(9_84%_44%)] via-[hsl(11_88%_50%)] to-[hsl(16_92%_55%)] text-white ring-1 ring-inset ring-white/15 shadow-[0_8px_20px_-8px_hsl(9_84%_44%/0.6)]"
           : "hover:bg-secondary/80 text-foreground",
       )}
     >
@@ -157,37 +157,29 @@ const SectionedNav = memo(({ activeTab, onTabChange, onItemClick }: SectionedNav
 ));
 SectionedNav.displayName = "SectionedNav";
 
-/* ── Footer actions: Main Website + Sign Out on ONE line (desktop + mobile) ─── */
-const SidebarFooter = ({ onItemClick, onSignOut }: { onItemClick?: () => void; onSignOut: () => void }) => (
+/* ── Footer action: Main Website (Sign Out lives in the top header bar) ─── */
+const SidebarFooter = ({ onItemClick }: { onItemClick?: () => void }) => (
   <div className="px-3 py-2 border-t border-border/60 bg-card">
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-1 gap-2">
       <Link
         to="/"
         onClick={onItemClick}
-        className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/20 bg-primary/5 px-2 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+        className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/20 bg-primary/5 px-2 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10"
       >
         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">Main Website</span>
       </Link>
-      <button
-        onClick={onSignOut}
-        className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-destructive/20 bg-destructive/5 px-2 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
-      >
-        <LogOut className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">Sign Out</span>
-      </button>
     </div>
   </div>
 );
 
 /* ── Sidebar shell (desktop rail) ───────────────────────────────────────────── */
 const SidebarInner = ({
-  activeTab, onTabChange, onItemClick, onSignOut,
+  activeTab, onTabChange, onItemClick,
 }: {
   activeTab: string;
   onTabChange: (tab: string) => void;
   onItemClick?: () => void;
-  onSignOut: () => void;
 }) => (
   <>
     {/* Brand */}
@@ -212,7 +204,7 @@ const SidebarInner = ({
       <SectionedNav activeTab={activeTab} onTabChange={onTabChange} onItemClick={onItemClick} />
     </nav>
 
-    <SidebarFooter onItemClick={onItemClick} onSignOut={onSignOut} />
+    <SidebarFooter onItemClick={onItemClick} />
   </>
 );
 
@@ -305,7 +297,6 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
       <aside className="hidden lg:flex flex-col w-[264px] bg-card border-r border-border/70 shrink-0 sticky top-0 h-screen">
         <SidebarInner
           activeTab={activeTab} onTabChange={onTabChange}
-          onSignOut={handleSignOut}
         />
       </aside>
 
@@ -323,8 +314,8 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
             <button onClick={toggle} className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary" title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            {/* Sign out lives in the sidebar on desktop; header copy only below lg */}
-            <button onClick={handleSignOut} aria-label="Sign Out" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 lg:hidden">
+            {/* Sign out lives here, in the header, on every screen size */}
+            <button onClick={handleSignOut} aria-label="Sign Out" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10">
               <LogOut className="h-3.5 w-3.5" />
             </button>
             {/* Desktop profile chip */}
@@ -361,13 +352,13 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative flex h-12 items-center justify-center px-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap transition-colors duration-200 active:bg-secondary/60",
-                  isActive ? "text-[hsl(var(--gold))]" : "text-muted-foreground hover:text-foreground",
+                  isActive ? "text-[hsl(10_84%_46%)] dark:text-[hsl(12_90%_60%)]" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-x-0 top-[-1px] h-[2px] bg-[hsl(var(--gold))] transition-opacity duration-200",
+                    "absolute inset-x-0 top-[-1px] h-[2px] bg-[hsl(11_88%_50%)] transition-opacity duration-200",
                     isActive ? "opacity-100" : "opacity-0",
                   )}
                 />
@@ -383,23 +374,7 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-[2px]" onClick={() => setSidebarOpen(false)} />
           <div className="relative w-[290px] bg-card h-full shadow-2xl flex flex-col animate-in slide-in-from-left duration-200">
-            {/* Profile block for mobile */}
-            <div className="flex items-center justify-between p-4 border-b border-border/60">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover ring-1 ring-border shrink-0" />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold shrink-0">
-                    {initials}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate leading-tight">{profile?.full_name || "Admin"}</p>
-                  <span className="inline-block text-[10px] font-semibold uppercase bg-primary text-primary-foreground px-2 py-0.5 rounded-full mt-0.5 tracking-wider">
-                    Administrator
-                  </span>
-                </div>
-              </div>
+            <div className="flex items-center justify-end p-3 border-b border-border/60">
               <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-secondary shrink-0" aria-label="Close menu">
                 <X className="w-5 h-5" />
               </button>
@@ -407,7 +382,7 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
             <nav ref={mobileNavRef} className="flex-1 overflow-y-auto px-3 py-4 admin-nav-scroll">
               <SectionedNav activeTab={activeTab} onTabChange={onTabChange} onItemClick={() => setSidebarOpen(false)} />
             </nav>
-            <SidebarFooter onItemClick={() => setSidebarOpen(false)} onSignOut={handleSignOut} />
+            <SidebarFooter onItemClick={() => setSidebarOpen(false)} />
           </div>
         </div>
       )}
