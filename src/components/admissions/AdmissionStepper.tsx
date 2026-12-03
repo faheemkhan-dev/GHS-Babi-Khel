@@ -19,22 +19,19 @@ const STATUS_BADGES: Record<string, { label: string; tone: string }> = {
   under_review:        { label: "Under Review",        tone: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
   documents_missing:   { label: "Docs Missing",        tone: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
   documents_verified:  { label: "Docs Verified",       tone: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
-  interview_scheduled: { label: "Interview Scheduled", tone: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-400" },
-  interview_completed: { label: "Interview Done",      tone: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
   waitlisted:          { label: "Waitlisted",          tone: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
   approved:            { label: "Eligible",            tone: "border border-foreground/40 bg-secondary text-foreground" },
   merit_listed:        { label: "Merit Listed",        tone: "bg-primary/10 text-primary" },
   admitted:            { label: "Admitted",            tone: "bg-foreground text-background" },
-  admit_card_issued:   { label: "Admit Card Issued",   tone: "bg-foreground text-background" },
   rejected:            { label: "Rejected",            tone: "bg-red-500/10 text-red-600 dark:text-red-400" },
 };
 
 const REVIEW_STATUSES = [
-  "under_review", "documents_missing", "documents_verified", "interview_scheduled",
-  "interview_completed", "waitlisted", "approved", "merit_listed", "admitted", "admit_card_issued",
+  "under_review", "documents_missing", "documents_verified",
+  "waitlisted", "approved", "merit_listed", "admitted",
 ];
-const MERIT_STATUSES = ["merit_listed", "admitted", "admit_card_issued"];
-const ADMITTED_STATUSES = ["admitted", "admit_card_issued"];
+const MERIT_STATUSES = ["merit_listed", "admitted"];
+const ADMITTED_STATUSES = ["admitted"];
 
 export interface ResolvedAdmissionStage {
   status: string;
@@ -86,7 +83,6 @@ export function resolveAdmissionStage(
       next = "Contact the school office with your Reference No. for details.";
       break;
     case "admitted":
-    case "admit_card_issued":
       note = "Congratulations — you have been admitted. Bring your original documents to the school office.";
       next = "Bring your original documents and the fee challan to the school office to complete the admission formalities.";
       break;
@@ -102,17 +98,9 @@ export function resolveAdmissionStage(
       note = "All seats are currently filled. You are on the waiting list.";
       next = "If a seat opens up, your status is updated automatically and the school office will contact you.";
       break;
-    case "interview_scheduled":
-      note = "Your interview is scheduled.";
-      next = "Bring your original documents to the interview on the booked date.";
-      break;
-    case "interview_completed":
-      note = "Your interview is completed.";
-      next = "Wait for the merit list — your status updates automatically.";
-      break;
     case "documents_verified":
       note = "Your documents are verified by the school office.";
-      next = "Watch for the merit list or an interview call — the status here updates automatically.";
+      next = "Watch for the merit list — the status here updates automatically.";
       break;
     case "documents_missing":
       note = "Some documents are missing from your application.";
