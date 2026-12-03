@@ -8,17 +8,16 @@
 //   • note     — one status sentence + the "Next:" line
 //   • facts    — Class · Type · Applied · (Fee) in a slim hairline grid
 //   • actions  — only when they apply: pay the pending fee (opens on tap),
-//                interview booking, waitlist notice, admit card, fee voucher,
+//                waitlist notice, fee voucher,
 //                and a message from the office if one exists
 // The full application (documents, payment history, timeline) stays in the
 // applicant's own "My Application" dashboard.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { lazy, Suspense, useState, useEffect, useCallback } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { XCircle, BadgeCheck, ChevronDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabasePublic } from "@/lib/supabase";
-import { useAdmissionSettings, type Admission } from "@/hooks/useAdmission";
+import { useAdmissionSettings } from "@/hooks/useAdmission";
 import { useSchoolSettings } from "@/hooks/useSchoolSettings";
 import {
   ensurePaymentReference,
@@ -29,24 +28,13 @@ import {
 } from "@/lib/admissionPayment";
 import AdmissionStepper, { resolveAdmissionStage } from "@/components/admissions/AdmissionStepper";
 import toast from "react-hot-toast";
-const InterviewSlotBooking = lazy(() => import("@/components/admissions/InterviewSlotBooking"));
-const AdmitCard = lazy(() => import("@/components/admissions/AdmitCard"));
 const FeeChallan = lazy(() => import("@/components/admissions/FeeChallan"));
-const OnlinePayPanel = lazy(() => import("@/components/admissions/OnlinePayPanel"));
-
-function formatSlotTime(time: string): string {
-  const [h, m] = time.split(":").map(Number);
-  const period = h >= 12 ? "PM" : "AM";
-  const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
-}
+const FeePaymentPanel = lazy(() => import("@/components/admissions/FeePaymentPanel"));
 
 export default function TrackResult({ result }: { result: any }) {
   const stage = resolveAdmissionStage(result.status, result.payment_status, result.processing_fee);
   const status = result.status;
 
-  const [realBooking, setRealBooking] = useState<{ label: string } | null>(null);
-  const [bookingChecked, setBookingChecked] = useState(false);
   const [pdfBusy, setPdfBusy] = useState<string | null>(null);
   const [liveRef, setLiveRef] = useState<string | null>(result.payment_reference ?? null);
   const [showPay, setShowPay] = useState(false);
@@ -58,34 +46,7 @@ export default function TrackResult({ result }: { result: any }) {
   const hasProcessingFee = Number(processingFee) > 0;
   const feePaid = result.payment_status === "paid";
 
-  const canBookInterview = ["documents_verified", "under_review", "interview_scheduled"].includes(status);
-  const canDownloadAdmitCard = ["interview_scheduled", "admitted", "admit_card_issued"].includes(status);
-
   useEffect(() => { setLiveRef(result.payment_reference ?? null); }, [result.payment_reference]);
-
-  const loadBooking = useCallback(async () => {
-    setBookingChecked(false);
-    try {
-      const { data, error } = await supabasePublic
-        .from("interview_bookings")
-        .select("id, slot_id, cancelled_at, interview_slots(slot_date, start_time, location)")
-        .eq("admission_id", result.id)
-        .is("cancelled_at", null)
-        .maybeSingle();
-      if (error) throw error;
-      if (data && (data as any).interview_slots) {
-        const slot = (data as any).interview_slots;
-        const dateLabel = new Date(slot.slot_date + "T00:00:00").toLocaleDateString("en-PK", {
-          weekday: "short", day: "numeric", month: "short", year: "numeric",
-        });
-        setRealBooking({ label: `${dateLabel} at ${formatSlotTime(slot.start_time)}${slot.location ? " — " + slot.location : ""}` });
-      } else { setRealBooking(null); }
-    } catch { setRealBooking(null); }
-    finally { setBookingChecked(true); }
-  }, [result.id]);
-
-  // Only look up an interview booking when the status can actually book one.
-  useEffect(() => { if (canBookInterview) loadBooking(); }, [canBookInterview, loadBooking]);
 
   // Fee challan PDF (used by the pay panel, which opens only on demand).
   const downloadChallanPdf = async (withReference: boolean) => {
@@ -209,7 +170,7 @@ export default function TrackResult({ result }: { result: any }) {
 
       {hasProcessingFee && !feePaid && !stage.closed && showPay && (
         <Suspense fallback={<div className="h-24 rounded-2xl bg-muted" aria-label="Loading payment panel" />}>
-          <OnlinePayPanel
+          <FeePaymentPanel
             referenceNo={result.reference_no}
             bFormNo={result.b_form_no}
             processingFee={Number(processingFee)}
@@ -253,14 +214,6 @@ export default function TrackResult({ result }: { result: any }) {
         /></Suspense>
       )}
 
-      {canBookInterview && bookingChecked && (
-        <Suspense fallback={<div className="h-24 rounded-2xl bg-muted" aria-label="Loading interview slots" />}><InterviewSlotBooking
-          admissionId={result.id}
-          currentBooking={realBooking?.label || null}
-          onBooked={async () => { await loadBooking(); }}
-        /></Suspense>
-      )}
-
       {status === "waitlisted" && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/20">
           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
@@ -270,7 +223,6 @@ export default function TrackResult({ result }: { result: any }) {
         </div>
       )}
 
-      {canDownloadAdmitCard && <Suspense fallback={<div className="h-16 rounded-2xl bg-muted" aria-label="Loading admit card" />}><AdmitCard admission={result as Admission} /></Suspense>}
     </div>
   );
 }
