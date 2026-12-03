@@ -148,7 +148,7 @@ export default function AdminAdmissionView({
   const feeOn = Number(app.processing_fee ?? 0) > 0;
   const isBoardClass = ["9", "10"].includes(app.applying_class);
   const isRejected = app.status === "rejected";
-  const isAdmitted = ["admitted", "admit_card_issued"].includes(app.status);
+  const isAdmitted = app.status === "admitted";
   const currentMigStep = app.migration_step ?? 1;
 
   const copyRef = async () => {
