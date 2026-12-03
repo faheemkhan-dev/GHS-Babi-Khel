@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  CheckCircle2, Circle, Clock, AlertCircle, FileText, Calendar,
+  CheckCircle2, Circle, Clock, AlertCircle, FileText,
   ShieldCheck, Award, History, ChevronDown,
 } from "lucide-react";
 
@@ -28,13 +28,10 @@ const STATUS_META: Record<string, { label: string; icon: any; color: string }> =
   under_review:         { label: "Under Review",              icon: Clock,        color: "#8b5cf6" },
   documents_verified:   { label: "Documents Verified",        icon: ShieldCheck,  color: "#10b981" },
   documents_missing:    { label: "Documents Missing",         icon: AlertCircle,  color: "#f59e0b" },
-  interview_scheduled:  { label: "Interview Scheduled",       icon: Calendar,     color: "#06b6d4" },
-  interview_completed:  { label: "Interview Completed",       icon: CheckCircle2, color: "#10b981" },
   waitlisted:           { label: "Waitlisted",                icon: Clock,        color: "#f59e0b" },
   merit_listed:         { label: "Merit Listed",              icon: Award,        color: "#a88228" },
   approved:             { label: "Approved",                  icon: CheckCircle2, color: "#10b981" },
   admitted:             { label: "Admitted",                  icon: Award,        color: "#10b981" },
-  admit_card_issued:    { label: "Admit Card Issued",         icon: Award,        color: "#10b981" },
   rejected:             { label: "Not Approved",              icon: AlertCircle,  color: "#ef4444" },
 };
 
