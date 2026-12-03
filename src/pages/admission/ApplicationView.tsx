@@ -6,16 +6,16 @@
 // GHSS layout, top to bottom:
 //   • header + Fee Challan / Application PDF downloads
 //   • Processing Fee card (amber when unpaid / green when paid): payment
-//     reference block, notice, OnlinePayPanel (online + manual), submission
+//     reference block, notice, FeePaymentPanel (school accounts + WhatsApp), submission
 //     details — id="pay-fee" for the ?pay=1 auto-scroll
 //   • Application / Personal Information / Academic Information review tables
 //   • PII masking (B-Form + mobiles) with a Show / Hide toggle
 //   • declaration bar + Application Timeline card
-// GHS-specific sections (kept, restyled): migration progress, interview slot
-// booking, admit card, admission-fee challan voucher, admin note / rejection.
+// GHS-specific sections (kept, restyled): migration progress,
+// admission-fee challan voucher, admin note / rejection.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -35,26 +35,16 @@ import ApplicationTracker from "@/components/admissions/ApplicationTracker";
 import {
   getAdmissionSession, clearAdmissionSession, maskBForm, maskMobile,
 } from "@/lib/admissionSession";
-import { useAdmissionPortalState, useAdmissionSettings, type Admission } from "@/hooks/useAdmission";
+import { useAdmissionPortalState, useAdmissionSettings } from "@/hooks/useAdmission";
 import { useSchoolSettings } from "@/hooks/useSchoolSettings";
 import {
   ensurePaymentReference, formatDeadline, formatFeeDate, paymentMethodLabel,
   type AdmissionPaymentAccount,
 } from "@/lib/admissionPayment";
-import { supabasePublic } from "@/lib/supabase";
 import { MIGRATION_STEPS } from "@/lib/admissionRules";
 
-const OnlinePayPanel = lazy(() => import("@/components/admissions/OnlinePayPanel"));
+const FeePaymentPanel = lazy(() => import("@/components/admissions/FeePaymentPanel"));
 const FeeChallan = lazy(() => import("@/components/admissions/FeeChallan"));
-const InterviewSlotBooking = lazy(() => import("@/components/admissions/InterviewSlotBooking"));
-const AdmitCard = lazy(() => import("@/components/admissions/AdmitCard"));
-
-function fmtSlotTime(time: string): string {
-  const [h, m] = time.split(":").map(Number);
-  const period = h >= 12 ? "PM" : "AM";
-  const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
-}
 
 export default function ApplicationView() {
   const { id } = useParams<{ id: string }>();
@@ -97,31 +87,6 @@ export default function ApplicationView() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [app?.id, searchParams]);
-
-  /* ── Interview booking (GHS flow, same conditions as the tracker) ─────── */
-  const [booking, setBooking] = useState<{ label: string } | null>(null);
-  const [bookingChecked, setBookingChecked] = useState(false);
-  const loadBooking = useCallback(async () => {
-    if (!app?.id) return;
-    setBookingChecked(false);
-    try {
-      const { data, error } = await supabasePublic
-        .from("interview_bookings")
-        .select("id, slot_id, cancelled_at, interview_slots(slot_date, start_time, location)")
-        .eq("admission_id", app.id)
-        .is("cancelled_at", null)
-        .maybeSingle();
-      if (!error && data && (data as any).interview_slots) {
-        const slot = (data as any).interview_slots;
-        const dateLabel = new Date(slot.slot_date + "T00:00:00").toLocaleDateString("en-PK", {
-          weekday: "short", day: "numeric", month: "short", year: "numeric",
-        });
-        setBooking({ label: `${dateLabel} at ${fmtSlotTime(slot.start_time)}${slot.location ? " — " + slot.location : ""}` });
-      } else { setBooking(null); }
-    } catch { setBooking(null); }
-    finally { setBookingChecked(true); }
-  }, [app?.id]);
-  useEffect(() => { loadBooking(); }, [loadBooking]);
 
   /* ── Guards ────────────────────────────────────────────────────────────── */
   if (!session) {
@@ -223,8 +188,6 @@ export default function ApplicationView() {
   const accounts: AdmissionPaymentAccount[] = (settings?.payment_accounts ?? []) as AdmissionPaymentAccount[];
   const isMigration = app.admission_type === "migration";
   const currentMigStep = app.migration_step ?? 0;
-  const canBookInterview = ["documents_verified", "under_review", "interview_scheduled"].includes(app.status);
-  const canDownloadAdmitCard = ["interview_scheduled", "admitted", "admit_card_issued"].includes(app.status);
   const showVoucher = ["approved", "admitted"].includes(app.status);
 
   const bFormDigits = (app.b_form_no || "").replace(/[^0-9]/g, "");
@@ -403,11 +366,11 @@ export default function ApplicationView() {
                   </p>
                 )}
 
-                {/* Manual payment panel */}
+                {/* Payment panel (school accounts + WhatsApp verification) */}
                 {!feePaid && (
                   <div id="pay-fee" className="mt-4 scroll-mt-24">
                     <Suspense fallback={<div className="h-24 rounded-2xl bg-muted" aria-label="Loading payment panel" />}>
-                      <OnlinePayPanel
+                      <FeePaymentPanel
                         referenceNo={app.reference_no}
                         bFormNo={bFormDigits}
                         processingFee={processingFee}
@@ -582,20 +545,6 @@ export default function ApplicationView() {
             </Card>
           )}
 
-          {/* ── Interview slot booking (GHS flow) ─────────────────────────── */}
-          {canBookInterview && bookingChecked && (
-            <Suspense fallback={<div className="h-24 rounded-2xl bg-muted" aria-label="Loading interview slots" />}>
-              <InterviewSlotBooking
-                admissionId={app.id}
-                currentBooking={booking?.label ?? null}
-                onBooked={async () => {
-                  await loadBooking();
-                  await qc.invalidateQueries({ queryKey: ["admission-portal-state"] });
-                }}
-              />
-            </Suspense>
-          )}
-
           {/* ── BISE Peshawar enrollment fee (admitted Class 9) ──────────── */}
           {app.status === "admitted" && app.applying_class === "9" && (
             <Card className="rounded-2xl border-border/70">
@@ -639,13 +588,6 @@ export default function ApplicationView() {
                 applyingClass={app.applying_class}
                 referenceNo={app.reference_no}
               />
-            </Suspense>
-          )}
-
-          {/* ── Admit card (GHS flow) ────────────────────────────────────── */}
-          {canDownloadAdmitCard && (
-            <Suspense fallback={<div className="h-16 rounded-2xl bg-muted" aria-label="Loading admit card" />}>
-              <AdmitCard admission={app as unknown as Admission} />
             </Suspense>
           )}
 
