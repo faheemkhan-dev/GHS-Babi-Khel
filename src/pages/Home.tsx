@@ -252,11 +252,13 @@ interface DictEntry { word: string; phonetics: DictPhonetic[]; meanings: DictMea
  *     routing through Vercel's edge keeps it fast and reliable.
  *
  * RESILIENCE: the daily word itself is served from a curated dataset
- * embedded in the serverless function (zero upstream calls), so the API
- * response is generated in ~0 ms and can never time out. Per the site
- * owner's request there is deliberately NO client-side offline fallback:
- * if the /api/word-of-day call fails, the card shows the error state
- * with a Retry button — no locally computed substitute word.
+ * embedded in the serverless function (zero upstream calls). If the
+ * /api/word-of-day call still fails (no signal, function down, blocked
+ * network, timeout, bad response), the homepage falls back to the SAME
+ * curated dataset bundled with the site (src/data/wordOfDayFallback.ts,
+ * loaded lazily only when needed) and picks today's word with the same
+ * PKT-date seeded algorithm as the server — so the card always shows a
+ * real word, and it matches the online word whenever the server is healthy.
  * ──────────────────────────────────────────────────────────────────────── */
 /** Universal fetch timeout — AbortController + setTimeout.
  *  WHY NOT AbortSignal.timeout(): that static helper only exists on browsers
@@ -272,13 +274,61 @@ function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Pr
   return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
+/* Same PKT-date key + seeded PRNG as api/word-of-day.js, so offline and
+ * online pick the identical word for a given day. */
+function todayKeyPKT(): string {
+  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function seededRandom(key: string): () => number {
+  let seed = 0;
+  for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0;
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6D2B79F5) | 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Offline word of the day — used whenever the online call fails. */
+async function getOfflineEntry(): Promise<DictEntry | null> {
+  try {
+    const { FALLBACK_WORDS } = await import("@/data/wordOfDayFallback");
+    if (!FALLBACK_WORDS.length) return null;
+    const rand = seededRandom(todayKeyPKT() + "-curated");
+    const e = FALLBACK_WORDS[Math.floor(rand() * FALLBACK_WORDS.length)];
+    const senses = Array.isArray(e.senses) && e.senses.length > 0
+      ? e.senses
+      : [{ ipa: e.ipa, pos: e.pos, def: e.def, ex: e.ex, syn: e.syn }];
+    return {
+      word: e.w,
+      phonetics: [{ text: (senses[0] as { ipa?: string }).ipa || "", audio: "" }],
+      meanings: senses.map((x) => ({
+        partOfSpeech: x.pos || "general",
+        definitions: [{ definition: x.def || "", example: x.ex || "", synonyms: Array.isArray(x.syn) ? x.syn : [] }],
+      })),
+    };
+  } catch (err) {
+    console.error("[WordOfDay] offline fallback failed:", err);
+    return null;
+  }
+}
+
+/** Online word, or — if the online call fails for any reason — the offline one. */
 async function getTodayEntry(): Promise<DictEntry | null> {
+  const online = await getOnlineEntry();
+  return online ?? (await getOfflineEntry());
+}
+
+async function getOnlineEntry(): Promise<DictEntry | null> {
   try {
     const res = await fetchWithTimeout(
       "/api/word-of-day",
       { method: "GET", headers: { Accept: "application/json" } },
-      // 10s client-side cap so the UI never hangs forever.
-      10000
+      // 6s client-side cap, then the offline word is shown instead.
+      6000
     );
     if (!res.ok) {
       console.error(`[WordOfDay] /api/word-of-day returned HTTP ${res.status}`);
@@ -447,9 +497,9 @@ function GlobalDefinitionPopup() {
 
 /* ─── Word of the Day section ─── */
 function WordOfDaySection() {
-  // getTodayEntry() returns today's word from /api/word-of-day, or null
-  // when the API is unreachable — the error card with a Retry button is
-  // shown in that case (no offline fallback, per the site owner's request).
+  // getTodayEntry() returns today's word from /api/word-of-day, or the
+  // bundled offline word when the API is unreachable. The error card with a
+  // Retry button only shows if even the offline dataset cannot load.
   // Hold the entry in state and render nothing until it resolves.
   const [todayEntry, setTodayEntry] = useState<DictEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1190,7 +1240,7 @@ const Home = () => {
               .map((s, i) => {
                 const [emoji, ...rest] = s.split(" ");
                 return (
-                  <div key={i} className="flex items-center gap-2 shrink-0 pl-3 pr-4 py-1.5 rounded-none rounded-tl-2xl rounded-br-2xl bg-card border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
+                  <div key={i} className="flex items-center gap-2 shrink-0 pl-3 pr-4 py-1.5 rounded-none bg-card border-[1.5px] border-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
                     <span className="text-lg">{emoji}</span>
                     <span className="text-sm font-semibold text-foreground whitespace-nowrap">{rest.join(" ")}</span>
                   </div>
