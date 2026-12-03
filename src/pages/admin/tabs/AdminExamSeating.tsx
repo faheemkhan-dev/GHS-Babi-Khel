@@ -62,6 +62,7 @@ import {
   SUPERINTENDENT_DUTY, DEPUTY_SUPERINTENDENT_DUTY, INVIGILATOR_DUTY,
   type SeatingRoom, type RoomWithAssignments, type SeatingPlanFull, type ClassPaperTime,
 } from "@/hooks/useExamSeating";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
 
 // Distinct, accessible colors for up to 8 classes. Beyond 8, fall back to a hash.
 const CLASS_COLORS: Record<string, { bg: string; text: string; pdfRgb: [number, number, number] }> = {
@@ -77,10 +78,10 @@ const colorFor = (cls: string) =>
 // ── Shared mobile-safe styles ────────────────────────────────────────────────
 // 16px font on mobile prevents iOS focus-zoom; thin 32px buttons; no truncation.
 const fieldCls = "h-9 w-full min-w-0 rounded-[3px] px-2.5 text-base sm:text-sm";
-const thinBtn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-xs font-semibold shadow-none [&_svg]:size-3.5";
+const thinBtn = "min-w-0 gap-1.5 whitespace-nowrap [&_svg]:size-3.5";
 const adContent = "w-[calc(100vw-1.5rem)] max-w-md rounded-2xl p-4 sm:p-6";
 const adFooter = "flex-row gap-2 sm:space-x-0";
-const adBtn = "mt-0 h-9 min-w-0 flex-1 whitespace-nowrap rounded-[3px] px-4 text-xs font-semibold shadow-none sm:flex-none";
+const adBtn = "min-w-0 whitespace-nowrap";
 const chip = "inline-flex h-6 min-w-0 items-center whitespace-nowrap rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground";
 
 /** Parse "yyyy-MM-dd" as a LOCAL date (avoids off-by-one in negative UTC offsets). */
@@ -138,9 +139,7 @@ const AdminExamSeating = () => {
             type="button"
             onClick={() => setTopTab(t.id)}
             aria-pressed={topTab === t.id}
-            className={`flex h-7 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] px-4 text-[11px] font-semibold uppercase tracking-wide transition-colors sm:flex-none sm:min-w-[140px] ${
-              topTab === t.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"
-            }`}
+            className={`${INK_TOGGLE} flex h-7 flex-1 items-center justify-center gap-1.5 whitespace-nowrap text-[11px] uppercase tracking-wide sm:flex-none sm:min-w-[140px] ${topTab === t.id ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
           >
             {t.icon} {t.label}
           </button>
@@ -242,7 +241,7 @@ const PlansList = ({
                   key={p.id}
                   type="button"
                   onClick={() => onOpenPlan(p.id)}
-                  className="group w-full min-w-0 rounded-2xl border border-border/60 bg-card p-3 text-left shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                  className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full min-w-0`}
                 >
                   <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
@@ -443,11 +442,9 @@ const CreatePlanForm = ({ sessionId, onCreated }: { sessionId: string; onCreated
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleClass(c)}
-                className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[3px] border px-3 text-xs font-semibold transition-colors ${
-                  on
-                    ? `${colorFor(c).bg} ${colorFor(c).text} border-current`
-                    : "border-border/60 bg-card text-muted-foreground hover:border-primary/40"
-                }`}
+                className={`${INK_TOGGLE} ${on
+                    ? `${colorFor(c).bg} ${colorFor(c).text}`
+                    : INK_TOGGLE_OFF}`}
               >
                 {on && <Check className="h-3 w-3" />}
                 Class {c}
@@ -506,7 +503,7 @@ const CreatePlanForm = ({ sessionId, onCreated }: { sessionId: string; onCreated
         </div>
       )}
 
-      <Button onClick={handleCreate} disabled={createMut.isPending} className={`${thinBtn} w-full sm:w-auto`}>
+      <Button onClick={handleCreate} disabled={createMut.isPending} className={`${INK_BTN} w-full sm:w-auto`}>
         {createMut.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
         Create Plan
       </Button>
@@ -523,10 +520,13 @@ const PlanEditor = ({ planId, onBack }: { planId: string; onBack: () => void }) 
 
   if (isLoading || !plan) {
     return (
-      <div className="space-y-4">
-        <Button variant="ghost" size="sm" onClick={onBack} className={thinBtn}><ArrowLeft /> Back</Button>
+      <div className="space-y-4" role="status" aria-label="Loading seating plan">
+        <Button variant="ghost" size="sm" onClick={onBack} className={`${INK_BTN}`}><ArrowLeft /> Back</Button>
+        {/* Banner-shaped block, then the desk-map grid the plan renders. */}
         <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-64 rounded-2xl" />
+        <div className="grid grid-cols-8 gap-2 sm:grid-cols-12">
+          {[...Array(24)].map((_, i) => <Skeleton key={i} className="sk-stagger h-8 rounded-md" style={{ animationDelay: `${i % 12 * 100}ms` }} />)}
+        </div>
       </div>
     );
   }
@@ -545,7 +545,7 @@ const PlanEditor = ({ planId, onBack }: { planId: string; onBack: () => void }) 
             type="button"
             onClick={onBack}
             aria-label="Back to plans"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-border/60 bg-card text-foreground shadow-none transition-colors hover:bg-muted active:bg-muted"
+            className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-9 shrink-0 items-center justify-center`}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -678,7 +678,7 @@ const PlanStaffEditor = ({ plan }: { plan: SeatingPlanFull }) => {
         <div className="flex items-center justify-end gap-2">
           <Button
             type="button" size="sm" variant="ghost"
-            className="h-8 min-w-0 shrink-0 whitespace-nowrap rounded-[3px] px-3 text-[11px] font-semibold shadow-none text-primary"
+            className={`${INK_BTN} min-w-0 shrink-0`}
             onClick={() => setShowDuties(s => !s)}
           >
             {showDuties ? "Hide duties" : "Edit duties"}
@@ -789,7 +789,7 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
 
   return (
     <div className="min-w-0 space-y-2.5">
-      <Button size="sm" variant={showForm ? "ghost" : "outline"} onClick={() => setShowForm(s => !s)} className={`${thinBtn} w-full`}>
+      <Button size="sm" variant={showForm ? "ghost" : "outline"} onClick={() => setShowForm(s => !s)} className={`${INK_BTN} w-full`}>
         {showForm ? <ArrowLeft /> : <Plus />}
         {showForm ? "Close" : "Add Room"}
       </Button>
@@ -827,7 +827,7 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
                       size="sm"
                       variant="ghost"
                       aria-label="Remove invigilator"
-                      className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-destructive [&_svg]:size-3.5"
+                      className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}
                       onClick={() => setInvigilators(list => list.filter((_, i) => i !== idx))}
                     >
                       <Trash2 />
@@ -839,14 +839,14 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
                 type="button"
                 size="sm"
                 variant="outline"
-                className={`${thinBtn} w-full`}
+                className={`${INK_BTN} w-full`}
                 onClick={() => setInvigilators(list => [...list, ""])}
               >
                 <Plus /> Add Invigilator
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">Capacity: <strong className="text-foreground">{rows * cols}</strong> desks</p>
-            <Button size="sm" onClick={handleAdd} disabled={upsert.isPending} className={`${thinBtn} w-full`}>
+            <Button size="sm" onClick={handleAdd} disabled={upsert.isPending} className={`${INK_BTN} w-full`}>
               {upsert.isPending ? <Loader2 className="animate-spin" /> : <Plus />} Add Room
             </Button>
           </CardContent>
@@ -866,9 +866,7 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
               key={r.id}
               type="button"
               onClick={() => onSelect(r.id)}
-              className={`w-full min-w-0 rounded-2xl border p-2.5 text-left transition-all ${
-                active ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30" : "border-border/60 bg-card hover:border-primary/40"
-              }`}
+              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full min-w-0 ${active ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30" : "border-border/60 bg-card hover:border-primary/40"}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="min-w-0 break-words text-sm font-semibold leading-snug text-foreground">{r.name}</span>
@@ -1066,7 +1064,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
             <PrintDeskMapButton room={room} plan={plan} />
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="ghost" aria-label="Delete room" className="h-8 w-8 rounded-[3px] p-0 text-muted-foreground shadow-none hover:text-destructive [&_svg]:size-3.5">
+                <Button size="sm" variant="ghost" aria-label="Delete room" className={`${INK_BTN} ${INK_ICON} w-8`}>
                   <Trash2 />
                 </Button>
               </AlertDialogTrigger>
@@ -1078,10 +1076,10 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className={adFooter}>
-                  <AlertDialogCancel className={adBtn}>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel className={`${INK_BTN}`}>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={async () => { await delRoom.mutateAsync({ planId: plan.id, roomId: room.id }); }}
-                    className={`${adBtn} bg-destructive text-destructive-foreground hover:bg-destructive/90`}
+                    className={`${INK_BTN_DANGER}`}
                   >
                     Delete
                   </AlertDialogAction>
@@ -1097,9 +1095,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
               key={k}
               type="button"
               onClick={() => setView(k)}
-              className={`h-8 whitespace-nowrap rounded-[3px] px-2 text-xs font-semibold transition-all ${
-                view === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"
-              }`}
+              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${view === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"}`}
             >
               {label}
             </button>
@@ -1190,7 +1186,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
                         size="sm"
                         variant="ghost"
                         aria-label="Remove invigilator"
-                        className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-destructive [&_svg]:size-3.5"
+                        className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}
                         onClick={() => {
                           const next = invigilatorsInput.filter((_, i) => i !== idx);
                           setInvigilatorsInput(next);
@@ -1245,7 +1241,7 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
                 type="button"
                 size="sm"
                 variant="outline"
-                className={`${thinBtn} w-full`}
+                className={`${INK_BTN} w-full`}
                 onClick={() => setInvigilatorsInput(list => [...list, ""])}
               >
                 <Plus /> Add Invigilator
@@ -1350,7 +1346,7 @@ const GenerateSeatingButton = ({ plan }: { plan: SeatingPlanFull }) => {
   if (isUpdate) return null;
 
   return (
-    <Button size="sm" onClick={handleGenerate} disabled={disabled} className={`${thinBtn} w-full sm:w-auto`}>
+    <Button size="sm" onClick={handleGenerate} disabled={disabled} className={`${INK_BTN} w-full sm:w-auto`}>
       {genMut.isPending ? <Loader2 className="animate-spin" /> : <Wand2 />}
       Generate Seating
     </Button>
@@ -1362,7 +1358,7 @@ const DeletePlanButton = ({ planId, sessionId, onDeleted }: { planId: string; se
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm" className={`${thinBtn} w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive`}>
+        <Button variant="outline" size="sm" className={`${INK_BTN_DANGER} w-full`}>
           <Trash2 /> Delete Plan
         </Button>
       </AlertDialogTrigger>
@@ -1374,10 +1370,10 @@ const DeletePlanButton = ({ planId, sessionId, onDeleted }: { planId: string; se
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className={adFooter}>
-          <AlertDialogCancel className={adBtn}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel className={`${INK_BTN}`}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={async () => { await delMut.mutateAsync({ planId, sessionId }); onDeleted(); }}
-            className={`${adBtn} bg-destructive text-destructive-foreground hover:bg-destructive/90`}
+            className={`${INK_BTN_DANGER}`}
           >
             Delete Plan
           </AlertDialogAction>
@@ -1481,7 +1477,7 @@ const PrintDeskMapButton = ({ room, plan }: { room: RoomWithAssignments; plan: S
     setBusy(false);
   };
   return (
-    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${thinBtn} border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30`}>
+    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${INK_BTN}`}>
       {busy ? <Loader2 className="animate-spin" /> : <Printer />}
       Print Desk Map
     </Button>
@@ -1555,7 +1551,7 @@ const QrStickerSheetButton = ({ plan }: { plan: SeatingPlanFull }) => {
     setBusy(false);
   };
   return (
-    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${thinBtn} w-full border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:hover:bg-amber-950/30`}>
+    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${INK_BTN} w-full`}>
       {busy ? <Loader2 className="animate-spin" /> : <Tag />}
       Desk Sticker
     </Button>
@@ -1767,7 +1763,7 @@ const DutiesPdfButton = ({ plan }: { plan: SeatingPlanFull }) => {
   };
 
   return (
-    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${thinBtn} w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500/40 dark:text-emerald-300 dark:hover:bg-emerald-950/30`}>
+    <Button size="sm" variant="outline" onClick={handle} disabled={busy} className={`${INK_BTN} w-full`}>
       {busy ? <Loader2 className="animate-spin" /> : <FileText />}
       Duties PDF
     </Button>

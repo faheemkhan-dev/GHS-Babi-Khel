@@ -330,9 +330,17 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
     return (
       <div className="rs-fade-up mx-auto max-w-xl space-y-2.5">
         <div className="relative overflow-hidden rounded-3xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-5 shadow-elevated">
-          <div className="flex items-center justify-center gap-2.5 py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-gold-strong" />
-            <p className="text-sm font-semibold text-foreground">Fetching your slip from BISE Peshawar…</p>
+          {/* Skeleton of the slip that is coming — header bar, then rows of
+              label/value lines, same card shape as the real slip. */}
+          <div className="space-y-3 py-6" role="status" aria-label="Fetching your slip from BISE Peshawar">
+            <div className="sk-block mx-auto h-5 w-2/3 rounded-sm" />
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3">
+                <div className="sk-block h-3.5 w-24 shrink-0 rounded-sm" />
+                <div className="sk-block h-3.5 flex-1 rounded-sm" />
+              </div>
+            ))}
+            <div className="sk-block mx-auto h-9 w-40 rounded-none" />
           </div>
         </div>
       </div>

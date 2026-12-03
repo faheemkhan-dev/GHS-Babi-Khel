@@ -1,13 +1,13 @@
 import { ReactNode, useRef } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2 } from "lucide-react";
+import { SkeletonAdminShell } from "@/components/shared/SkeletonPages";
 
-const Spinner = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <Loader2 className="w-8 h-8 animate-spin text-primary" />
-  </div>
-);
+/* While the admin session/profile resolves we paint a page-shaped skeleton
+   of the dashboard itself (sidebar rail, header, stat cards, table) instead
+   of a bare spinning circle — the admin sees the console taking form, and
+   the transition to the real dashboard has no layout jump. */
+const Spinner = () => <SkeletonAdminShell />;
 
 const AdminProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, profile, loading, hasCachedSession, sessionPending } = useAuth();

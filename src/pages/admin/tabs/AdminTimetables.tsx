@@ -37,6 +37,7 @@ import {
   useTodayTimetableOverrides, useAssignSubstitutes, useClearTodayOverrides,
   type SubstitutionResult,
 } from "@/hooks/useTimetableOverrides";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
 
 const classes = ["6", "7", "8", "9", "10"];
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -94,7 +95,7 @@ const defaultPeriodNames = (): Record<string, string> => {
 };
 
 // ─── Shared rectangular dialog button style ─────────────────────────────────
-const RECT_BTN = "h-9 gap-1.5 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
+const RECT_BTN = "gap-1.5 whitespace-nowrap";
 
 // ─── PDF picker: choose which class timetable to download ──────────────────
 function TimetablePdfDialog({
@@ -148,7 +149,7 @@ function TimetablePdfDialog({
                 variant="outline"
                 disabled={busy !== null || n === 0}
                 onClick={() => download(c)}
-                className={`${RECT_BTN} h-9 w-full normal-case tracking-normal border-border/70`}
+                className={`${INK_BTN} w-full`}
               >
                 {busy === c ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                 Class {ord(c)}
@@ -157,7 +158,7 @@ function TimetablePdfDialog({
           })}
         </div>
         <DialogFooter className="sm:justify-center">
-          <Button variant="outline" onClick={onClose} className={`${RECT_BTN} min-w-[120px]`}>Close</Button>
+          <Button variant="outline" onClick={onClose} className={`${INK_BTN} min-w-[120px]`}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -467,10 +468,10 @@ function TimetableImportDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-2">
-          <Button variant="outline" onClick={downloadSample} disabled={busy !== null} className={`${RECT_BTN} w-full max-w-[240px]`}>
+          <Button variant="outline" onClick={downloadSample} disabled={busy !== null} className={`${INK_BTN} w-full`}>
             {busy === "sample" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download Sample
           </Button>
-          <label className={`${RECT_BTN} w-full max-w-[240px] cursor-pointer border border-primary bg-primary text-primary-foreground hover:bg-primary/90 ${busy !== null ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`${INK_BTN} w-full max-w-[240px] cursor-pointer ${busy !== null ? "pointer-events-none opacity-60" : ""}`}>
             {busy === "parse" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Import Timetable
             <input
               type="file"
@@ -501,7 +502,7 @@ function TimetableImportDialog({
               <Button
                 onClick={confirmImport}
                 disabled={busy !== null || parsed.errors.length > 0 || total === 0}
-                className={`${RECT_BTN} min-w-[200px] border border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
+                className={`${INK_BTN} min-w-[200px]`}
               >
                 {busy === "import" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Confirm Import ({total})
               </Button>
@@ -510,7 +511,7 @@ function TimetableImportDialog({
         )}
 
         <DialogFooter className="sm:justify-center">
-          <Button variant="outline" onClick={onClose} disabled={busy === "import"} className={`${RECT_BTN} min-w-[120px]`}>Close</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy === "import"} className={`${INK_BTN} min-w-[120px]`}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -544,8 +545,8 @@ function ConflictDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-row gap-2">
-          <Button variant="outline" onClick={onCancel} className="h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none">Cancel</Button>
-          <Button onClick={onSwap} className="h-9 flex-1 gap-1.5 rounded-full px-4 text-xs font-semibold shadow-none bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button variant="outline" onClick={onCancel} className={`${INK_BTN} flex-1`}>Cancel</Button>
+          <Button onClick={onSwap} className={`${INK_BTN} flex-1`}>
             <Copy className="w-3.5 h-3.5" /> Swap Assignment
           </Button>
         </DialogFooter>
@@ -974,7 +975,7 @@ function roundRect(
 // Mobile-friendly: full-width buttons, large tap targets, no horizontal
 // scrolling, stacks vertically on narrow screens.
 // ─────────────────────────────────────────────────────────────────────────────
-const SUB_BTN = "h-8 w-fit max-w-full gap-1.5 whitespace-nowrap rounded-[3px] px-3 text-[11px] font-semibold normal-case tracking-normal shadow-none inline-flex items-center justify-center";
+const SUB_BTN = "w-fit max-w-full gap-1.5 whitespace-nowrap normal-case tracking-normal";
 
 function SubstituteTeacherDialog({
   teachers, allTimetableEntries, onClose,
@@ -1078,7 +1079,7 @@ function SubstituteTeacherDialog({
                 <Button
                   variant="outline"
                   role="combobox"
-                  className="w-full justify-between rounded-[3px] font-normal h-auto min-h-9 py-1.5 text-sm"
+                  className={`${INK_BTN} w-full justify-between`}
                 >
                   <span className="text-left flex-1 truncate">
                     {selectedTeachers.length === 0
@@ -1105,7 +1106,7 @@ function SubstituteTeacherDialog({
                         type="button"
                         key={t.id}
                         onClick={() => toggleTeacher(t.full_name)}
-                        className="w-full flex items-center gap-2 px-2 py-2 rounded-md hover:bg-secondary text-left text-sm"
+                        className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full items-center`}
                       >
                         <span
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
@@ -1132,7 +1133,7 @@ function SubstituteTeacherDialog({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full text-xs h-7"
+                      className={`${INK_BTN_DANGER} w-full`}
                       onClick={() => setSelectedTeachers([])}
                     >
                       Clear all
@@ -1154,7 +1155,7 @@ function SubstituteTeacherDialog({
                     <button
                       type="button"
                       onClick={() => toggleTeacher(name)}
-                      className="p-0.5 rounded-full hover:bg-primary/20 transition-colors"
+                      className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}
                       aria-label={`Remove ${name}`}
                     >
                       <XIcon className="w-3 h-3" />
@@ -1170,7 +1171,7 @@ function SubstituteTeacherDialog({
             <Button
               onClick={handleAssign}
               disabled={selectedTeachers.length === 0 || assignMutation.isPending}
-              className={SUB_BTN + " border-primary bg-primary text-primary-foreground hover:bg-primary/90"}
+              className={`${INK_BTN}`}
             >
               {assignMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserCheck className="w-3.5 h-3.5" />}
               Assign Substitutes for Today ({selectedTeachers.length})
@@ -1180,7 +1181,7 @@ function SubstituteTeacherDialog({
               <Button
                 onClick={handleDownloadImage}
                 variant="outline"
-                className={SUB_BTN + " border-primary/50 text-primary hover:bg-primary/10"}
+                className={`${INK_BTN}`}
               >
                 <ImageIcon className="w-3.5 h-3.5" /> WhatsApp PNG
               </Button>
@@ -1191,7 +1192,7 @@ function SubstituteTeacherDialog({
                 onClick={handleClear}
                 variant="outline"
                 disabled={clearMutation.isPending}
-                className={SUB_BTN + " border-destructive/40 text-destructive hover:bg-destructive/10"}
+                className={`${INK_BTN_DANGER}`}
               >
                 {clearMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 Clear Today's Substitutes ({todayOverrides.length})
@@ -1300,7 +1301,7 @@ function SubstituteTeacherDialog({
         </div>
 
         <DialogFooter className="sm:justify-center">
-          <Button variant="outline" onClick={onClose} className={SUB_BTN}>Close</Button>
+          <Button variant="outline" onClick={onClose} className={`${INK_BTN}`}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1604,21 +1605,44 @@ const AdminTimetables = () => {
     setConflictCellKey(null);
   };
 
-  if (isLoading) return <div className="space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>;
+  // Page-shaped skeleton: header + class tab pills + a period-rows table.
+  if (isLoading) return (
+    <div className="space-y-4" role="status" aria-label="Loading timetable">
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-3 w-64" />
+        </div>
+        <Skeleton className="h-8 w-24 rounded-none" />
+      </div>
+      <div className="flex gap-1.5">
+        {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-8 w-16 rounded-[3px]" />)}
+      </div>
+      <div className="hidden space-y-2 md:block">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="sk-stagger grid grid-cols-[5rem_repeat(6,minmax(0,1fr))] gap-2">
+            <Skeleton className="h-10" />
+            {[...Array(6)].map((_, j) => <Skeleton key={j} className="h-10" />)}
+          </div>
+        ))}
+      </div>
+      <div className="space-y-2 md:hidden">
+        {[...Array(4)].map((_, i) => <Skeleton key={i} className="sk-stagger h-16 rounded-xl" />)}
+      </div>
+    </div>
+  );
 
   const totalConflicts = Object.keys(teacherConflicts).length + Object.keys(roomConflicts).length;
 
   // Toolbar buttons: thin (h-8), small text, square-ish corners, never wrap.
-  const toolBtn = "h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 text-[11px] font-semibold uppercase tracking-wide shadow-none inline-flex items-center justify-center";
+  const toolBtn = "min-w-0 gap-1.5 whitespace-nowrap";
   const filledCount = periods.reduce((acc, p) => acc + days.filter((d) => grid[`${p}-${d}`]?.subject).length, 0);
   const totalSlots = periods.length * days.length;
-  const btn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none";
+  const btn = "min-w-0 gap-1.5 whitespace-nowrap";
+  // Class-picker tabs now share the INK look (see src/lib/inkButton.ts):
+  // active = gold block, inactive = white block, both with the ink frame.
   const pillBtn = (active = false) =>
-    `h-8 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
-      active
-        ? "bg-primary text-primary-foreground border-primary shadow-sm"
-        : "bg-card text-muted-foreground border-border/70 hover:bg-secondary hover:text-foreground"
-    }`;
+    active ? `${INK_TOGGLE_ON} px-4` : `${INK_TOGGLE_OFF} px-4`;
 
   // Compact, reusable preview of one period cell.
   const renderCellSummary = (cell: CellData, compact = false) =>
@@ -1690,13 +1714,13 @@ const AdminTimetables = () => {
             Row 1: PDF · Substitute.   Row 2: Save · Rooms · Clear. */}
         <div className="relative space-y-2">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <Button variant="outline" onClick={() => setShowPdfDialog(true)} className={`${toolBtn} sm:min-w-[120px]`}>
+            <Button variant="outline" onClick={() => setShowPdfDialog(true)} className={`${INK_BTN} sm:min-w-[120px]`}>
               <Download className="w-3.5 h-3.5 shrink-0" /> PDF
             </Button>
             <Button
               variant="outline"
               onClick={() => setShowSubstituteDialog(true)}
-              className={`${toolBtn} sm:min-w-[120px] border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50`}
+              className={`${INK_BTN} sm:min-w-[120px]`}
             >
               <UserX className="w-3.5 h-3.5 shrink-0" /> Substitute
             </Button>
@@ -1705,15 +1729,15 @@ const AdminTimetables = () => {
             <Button
               onClick={handleSave}
               disabled={saving || isPlaceholderData}
-              className={`${toolBtn} sm:min-w-[100px] border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
+              className={`${INK_BTN} sm:min-w-[100px]`}
               title={Object.keys(teacherConflicts).length > 0 ? "Resolve all teacher conflicts before saving" : undefined}
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
             </Button>
-            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${toolBtn} sm:min-w-[100px] !normal-case !tracking-normal !px-1.5 !text-[11px]`}>
+            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${INK_BTN} sm:min-w-[100px]`}>
               <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sam
             </Button>
-            <Button variant="outline" onClick={() => { setClearTargets([cls]); setShowClearDialog(true); }} className={`${toolBtn} sm:min-w-[100px] border-destructive/40 text-destructive hover:bg-destructive/10`}>
+            <Button variant="outline" onClick={() => { setClearTargets([cls]); setShowClearDialog(true); }} className={`${INK_BTN_DANGER} sm:min-w-[100px]`}>
               <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
             </Button>
           </div>
@@ -1728,7 +1752,7 @@ const AdminTimetables = () => {
               key={c}
               type="button"
               onClick={() => setCls(c)}
-              className={pillBtn(cls === c)}
+              className={`${INK_TOGGLE} ${pillBtn(cls === c)}`}
             >
               Class {c}
             </button>
@@ -1745,11 +1769,9 @@ const AdminTimetables = () => {
                 key={d}
                 type="button"
                 onClick={() => setMobileDay(d)}
-                className={`h-8 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
-                  mobileDay === d
+                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${mobileDay === d
                     ? "bg-gradient-to-r from-primary to-primary-light text-primary-foreground border-primary shadow-sm"
-                    : "bg-card text-muted-foreground border-border/70 hover:bg-secondary"
-                }`}
+                    : "bg-card text-muted-foreground border-border/70 hover:bg-secondary"}`}
               >
                 {d.slice(0, 3)}
               </button>
@@ -1758,7 +1780,7 @@ const AdminTimetables = () => {
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-full shadow-none shrink-0"
+            className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}
             title={`Copy ${mobileDay} to other days`}
             onClick={() => { setCopyDayDialog(mobileDay); setCopyDayTargets([]); }}
           >
@@ -1828,7 +1850,7 @@ const AdminTimetables = () => {
                         type="button"
                         title={`Copy ${d}'s schedule to other days`}
                         onClick={() => { setCopyDayDialog(d); setCopyDayTargets([]); }}
-                        className="text-muted-foreground/70 hover:text-primary transition-colors"
+                        className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}
                       >
                         <Copy className="w-3 h-3" />
                       </button>
@@ -1940,7 +1962,7 @@ const AdminTimetables = () => {
             <DialogFooter className="flex-row gap-2 sm:justify-between pt-1">
               <Button
                 variant="outline"
-                className={`${btn} flex items-center justify-center border-destructive/40 text-destructive hover:bg-destructive/10 flex-1 sm:flex-none`}
+                className={`${INK_BTN_DANGER} items-center justify-center flex-1 sm:flex-none`}
                 onClick={() => {
                   (["subject", "teacher", "start_time", "end_time", "room", "meet_link"] as (keyof CellData)[]).forEach((f) => updateCell(editingCell, f, ""));
                   setEditingCell(null);
@@ -1948,7 +1970,7 @@ const AdminTimetables = () => {
               >
                 <Trash2 className="w-3.5 h-3.5" /> Clear
               </Button>
-              <Button className={`${btn} flex items-center justify-center bg-primary px-5 text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none`} onClick={() => setEditingCell(null)}>
+              <Button className={`${INK_BTN} items-center justify-center flex-1 sm:flex-none`} onClick={() => setEditingCell(null)}>
                 <Check className="w-3.5 h-3.5" /> Done
               </Button>
             </DialogFooter>
@@ -1992,9 +2014,9 @@ const AdminTimetables = () => {
               })}
             </div>
             <DialogFooter className="flex-row gap-2 sm:justify-end">
-              <Button variant="outline" className={`${btn} flex-1 sm:flex-none`} onClick={() => { setCopyDayDialog(null); setCopyDayTargets([]); }}>Cancel</Button>
+              <Button variant="outline" className={`${INK_BTN} flex-1 sm:flex-none`} onClick={() => { setCopyDayDialog(null); setCopyDayTargets([]); }}>Cancel</Button>
               <Button
-                className={`${btn} flex-1 bg-primary px-5 text-primary-foreground hover:bg-primary/90 sm:flex-none`}
+                className={`${INK_BTN} flex-1 sm:flex-none`}
                 disabled={!copyDayTargets.length}
                 onClick={() => handleCopyDayToOthers(copyDayDialog, copyDayTargets)}
               >
@@ -2020,7 +2042,7 @@ const AdminTimetables = () => {
                     key={c}
                     type="button"
                     onClick={() => setClearTargets((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]))}
-                    className={`flex h-9 items-center justify-center gap-1.5 rounded-[3px] border text-xs font-semibold transition-colors ${on ? "border-destructive bg-destructive/10 text-destructive" : "border-border/70 text-muted-foreground hover:bg-secondary"}`}
+                    className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap items-center justify-center ${on ? "border-destructive bg-destructive/10 text-destructive" : "border-border/70 text-muted-foreground hover:bg-secondary"}`}
                   >
                     <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-[2px] border ${on ? "border-destructive bg-destructive text-destructive-foreground" : "border-border"}`}>
                       {on && <Check className="h-2.5 w-2.5" />}
@@ -2032,14 +2054,14 @@ const AdminTimetables = () => {
               <button
                 type="button"
                 onClick={() => setClearTargets(clearTargets.length === classes.length ? [] : [...classes])}
-                className="col-span-2 h-9 rounded-[3px] border border-border/70 text-xs font-semibold text-muted-foreground hover:bg-secondary"
+                className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap col-span-2`}
               >
                 {clearTargets.length === classes.length ? "Unselect All" : "Select All"}
               </button>
             </div>
             <DialogFooter className="flex-row justify-center gap-2 sm:justify-center">
-              <Button variant="outline" disabled={clearing} onClick={() => setShowClearDialog(false)} className={`${RECT_BTN} min-w-[100px]`}>Cancel</Button>
-              <Button disabled={clearing || !clearTargets.length} onClick={handleClear} className={`${RECT_BTN} min-w-[120px] bg-destructive text-destructive-foreground hover:bg-destructive/90`}>
+              <Button variant="outline" disabled={clearing} onClick={() => setShowClearDialog(false)} className={`${INK_BTN_DANGER} min-w-[100px]`}>Cancel</Button>
+              <Button disabled={clearing || !clearTargets.length} onClick={handleClear} className={`${INK_BTN_DANGER} min-w-[120px]`}>
                 {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} Clear ({clearTargets.length})
               </Button>
             </DialogFooter>

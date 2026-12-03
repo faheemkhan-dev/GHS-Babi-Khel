@@ -66,6 +66,7 @@ import {
   sortColumns, computeAttendanceRows, drawAttendanceTable, attendanceOrientation, pdfLegend,
   safeFile, pdfBrandHeader, pdfSummaryTiles, pdfFooters, pdfSignatures,
 } from "./exam-rolls/pdfHelpers";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
 
 /**
  * Roll-number session status, countdown-aware:
@@ -1853,7 +1854,7 @@ const AdminExamRollNumbers = () => {
               role="tab"
               aria-selected={active}
               onClick={() => setMainTab(key as any)}
-              className={`flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold leading-none whitespace-nowrap transition-colors ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 items-center justify-center ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{label}</span>
@@ -1871,7 +1872,7 @@ const AdminExamRollNumbers = () => {
           {view === "list" && (
             <>
               <div className="flex items-center justify-end">
-                <Button onClick={() => setView("create")} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md px-4 text-xs font-semibold shadow-none"><Plus className="w-3.5 h-3.5" /> Generate New</Button>
+                <Button onClick={() => setView("create")} className={`${INK_BTN} min-w-0`}><Plus className="w-3.5 h-3.5" /> Generate New</Button>
               </div>
               {loadingSessions ? (
                 <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>
@@ -1926,12 +1927,12 @@ const AdminExamRollNumbers = () => {
                           </div>
                         </div>
                         <div className="mt-3 flex items-center gap-2 border-t border-border/60 pt-3">
-                          <Button variant="outline" size="sm" onClick={() => { setSelectedSession(s); setView("detail"); }} className="h-9 min-w-0 flex-1 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-4 text-xs font-semibold shadow-none sm:flex-none"><Eye className="w-3.5 h-3.5" /> View</Button>
+                          <Button variant="outline" size="sm" onClick={() => { setSelectedSession(s); setView("detail"); }} className={`${INK_BTN} min-w-0 flex-1 sm:flex-none`}><Eye className="w-3.5 h-3.5" /> View</Button>
                           <AlertDialog>
-                            <AlertDialogTrigger asChild><Button variant="ghost" size="sm" aria-label="Delete session" className="h-9 w-9 shrink-0 rounded-md p-0 text-destructive shadow-none hover:bg-destructive/10"><Trash2 className="w-4 h-4" /></Button></AlertDialogTrigger>
+                            <AlertDialogTrigger asChild><Button variant="ghost" size="sm" aria-label="Delete session" className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}><Trash2 className="w-4 h-4" /></Button></AlertDialogTrigger>
                             <AlertDialogContent className="rounded-lg">
                               <AlertDialogHeader><AlertDialogTitle>Delete "{s.title}"?</AlertDialogTitle><AlertDialogDescription>This will permanently delete all roll numbers.</AlertDialogDescription></AlertDialogHeader>
-                              <AlertDialogFooter className="flex-row gap-2 sm:space-x-0"><AlertDialogCancel className="mt-0 h-9 flex-1 rounded-md px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteSession.mutate(s.id)} className="h-9 flex-1 rounded-md bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none">Delete</AlertDialogAction></AlertDialogFooter>
+                              <AlertDialogFooter className="flex-row gap-2 sm:space-x-0"><AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteSession.mutate(s.id)} className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}>Delete</AlertDialogAction></AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
                         </div>
@@ -1947,7 +1948,7 @@ const AdminExamRollNumbers = () => {
           {view === "create" && (
             <div className="space-y-5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="outline" size="sm" onClick={() => setView("list")} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none"><ArrowLeft className="w-3.5 h-3.5" /> Back</Button>
+                <Button variant="outline" size="sm" onClick={() => setView("list")} className={`${INK_BTN} min-w-0`}><ArrowLeft className="w-3.5 h-3.5" /> Back</Button>
                 <h2 className="min-w-0 flex-1 truncate text-[15px] font-heading font-bold leading-tight tracking-tight text-foreground sm:text-xl">Generate Exam Roll Numbers</h2>
               </div>
               <Card className="overflow-hidden rounded-lg border-border/60 shadow-sm"><CardHeader><CardTitle className="text-base">Session Details</CardTitle></CardHeader>
@@ -1964,7 +1965,7 @@ const AdminExamRollNumbers = () => {
                 <CardContent className="space-y-4">
                   <div className="flex flex-wrap gap-2">
                     {ALL_CLASSES.map(cls => (
-                      <button key={cls} onClick={() => toggleClass(cls)} className={`h-9 shrink-0 rounded-md border px-4 text-xs font-semibold whitespace-nowrap transition-all ${selectedClasses.includes(cls) ? "bg-primary text-primary-foreground border-primary shadow-sm" : "border-border/60 bg-card text-muted-foreground hover:bg-background hover:text-foreground"}`}>Class {cls}</button>
+                      <button key={cls} onClick={() => toggleClass(cls)} className={`${INK_TOGGLE} ${selectedClasses.includes(cls) ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}>Class {cls}</button>
                     ))}
                   </div>
                   {/* ── Import students (CSV) ── */}
@@ -1976,10 +1977,10 @@ const AdminExamRollNumbers = () => {
                       onChange={e => handleRosterFile(e.target.files?.[0])}
                     />
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button type="button" variant="outline" size="sm" onClick={() => rosterInputRef.current?.click()} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none">
+                      <Button type="button" variant="outline" size="sm" onClick={() => rosterInputRef.current?.click()} className={`${INK_BTN} min-w-0`}>
                         <FileUp className="h-3.5 w-3.5" /> {csvRoster.length > 0 ? "Replace CSV" : "Import CSV"}
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={downloadRosterTemplate} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold text-muted-foreground shadow-none">
+                      <Button type="button" variant="ghost" size="sm" onClick={downloadRosterTemplate} className={`${INK_BTN} min-w-0`}>
                         <Download className="h-3.5 w-3.5" /> Sample
                       </Button>
                     </div>
@@ -2008,8 +2009,8 @@ const AdminExamRollNumbers = () => {
                           <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">{idx + 1}</span>
                           <span className="flex-1 font-medium">Class {cls}</span>
                           <div className="flex gap-1">
-                            <Button size="icon" variant="ghost" className="h-7 w-7 rounded-md" disabled={idx === 0} onClick={() => moveClass(cls, "up")}><ChevronUp className="w-4 h-4" /></Button>
-                            <Button size="icon" variant="ghost" className="h-7 w-7 rounded-md" disabled={idx === arr.length - 1} onClick={() => moveClass(cls, "down")}><ChevronDown className="w-4 h-4" /></Button>
+                            <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON}`} disabled={idx === 0} onClick={() => moveClass(cls, "up")}><ChevronUp className="w-4 h-4" /></Button>
+                            <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON}`} disabled={idx === arr.length - 1} onClick={() => moveClass(cls, "down")}><ChevronDown className="w-4 h-4" /></Button>
                           </div>
                         </div>
                       ))}
@@ -2017,7 +2018,7 @@ const AdminExamRollNumbers = () => {
                   )}
                 </CardContent>
               </Card>
-              <Button onClick={handleGenerate} disabled={generating || selectedClasses.length === 0 || !formTitle.trim() || csvRoster.length === 0} className="w-full gap-1.5 whitespace-nowrap rounded-md px-5 text-sm font-semibold shadow-none" size="lg">
+              <Button onClick={handleGenerate} disabled={generating || selectedClasses.length === 0 || !formTitle.trim() || csvRoster.length === 0} className={`${INK_BTN} w-full`} size="lg">
                 {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating...</> : <><RefreshCw className="w-4 h-4" /> Generate Roll Numbers</>}
               </Button>
             </div>
@@ -2028,7 +2029,7 @@ const AdminExamRollNumbers = () => {
             <div className="space-y-5">
               <div className="rounded-lg border border-border/60 bg-card p-3 shadow-sm sm:p-4">
                 <div className="flex items-center gap-2.5">
-                  <Button variant="outline" size="icon" aria-label="Back" onClick={() => { setView("list"); setDetailSearch(""); setShowCountdown(false); }} className="h-9 w-9 shrink-0 rounded-md border-border/60 shadow-none"><ArrowLeft className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="icon" aria-label="Back" onClick={() => { setView("list"); setDetailSearch(""); setShowCountdown(false); }} className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}><ArrowLeft className="h-4 w-4" /></Button>
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-base font-heading font-bold leading-tight sm:text-xl">{selectedSession.title}</h2>
                     <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{sessionTermLabel(selectedSession.exam_term)} {selectedSession.exam_year} · {rollNumbers.length} students</p>
@@ -2041,8 +2042,8 @@ const AdminExamRollNumbers = () => {
                   })()}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={downloadPrint} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none"><QrCode className="h-3.5 w-3.5" /><span className="truncate">Slips</span></Button>
-                  <Button onClick={() => togglePublish(selectedSession)} className={`h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold shadow-none text-white ${rollSessionStatus(selectedSession) === "live" ? "bg-slate-700 hover:bg-slate-800" : "bg-emerald-600 hover:bg-emerald-700"}`}>
+                  <Button variant="outline" onClick={downloadPrint} className={`${INK_BTN} min-w-0`}><QrCode className="h-3.5 w-3.5" /><span className="truncate">Slips</span></Button>
+                  <Button onClick={() => togglePublish(selectedSession)} className={`${INK_BTN} min-w-0 ${rollSessionStatus(selectedSession) === "live" ? "bg-slate-700 hover:bg-slate-800" : "bg-emerald-600 hover:bg-emerald-700"}`}>
                     {rollSessionStatus(selectedSession) === "live" ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span className="truncate">{rollSessionStatus(selectedSession) === "live" ? "Unpublish" : rollSessionStatus(selectedSession) === "scheduled" ? "Go Live" : "Publish"}</span>
                   </Button>
@@ -2051,7 +2052,7 @@ const AdminExamRollNumbers = () => {
                   variant="outline"
                   onClick={() => setShowCountdown(v => !v)}
                   aria-expanded={showCountdown}
-                  className="mt-2 h-9 w-full min-w-0 gap-1.5 whitespace-nowrap rounded-md border-indigo-300 px-3 text-xs font-semibold text-indigo-700 shadow-none hover:bg-indigo-50 dark:border-indigo-500/40 dark:text-indigo-300 dark:hover:bg-indigo-950/30"
+                  className={`${INK_BTN} mt-2 w-full min-w-0`}
                 >
                   <Timer className="h-3.5 w-3.5" />
                   <span className="truncate">Countdown{rollSessionStatus(selectedSession) === "scheduled" ? " · Running" : ""}</span>
@@ -2090,10 +2091,10 @@ const AdminExamRollNumbers = () => {
                   </div>
                   <div className="space-y-1"><Label className="text-[11px] font-semibold text-muted-foreground">Message</Label><Input className="h-9 rounded-md border-border/60 bg-card px-3 text-sm shadow-none" value={countdownLabel} onChange={e => setCountdownLabel(e.target.value)} /></div>
                   <div className="flex gap-2">
-                    <Button onClick={() => saveCountdown(selectedSession)} disabled={savingCountdown} className="h-9 min-w-0 flex-1 gap-1.5 whitespace-nowrap rounded-md bg-indigo-600 px-4 text-xs font-semibold shadow-none text-white hover:bg-indigo-700">
+                    <Button onClick={() => saveCountdown(selectedSession)} disabled={savingCountdown} className={`${INK_BTN} min-w-0 flex-1`}>
                       {savingCountdown ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Timer className="h-3.5 w-3.5" />} Set
                     </Button>
-                    {selectedSession.publish_at && <Button variant="outline" onClick={() => clearCountdown(selectedSession)} className="h-9 min-w-0 whitespace-nowrap rounded-md border-destructive/40 px-4 text-xs font-semibold shadow-none text-destructive hover:bg-destructive/10">Remove</Button>}
+                    {selectedSession.publish_at && <Button variant="outline" onClick={() => clearCountdown(selectedSession)} className={`${INK_BTN_DANGER} min-w-0`}>Remove</Button>}
                   </div>
                 </CardContent>
               </Card>
@@ -2275,7 +2276,7 @@ const AdminExamRollNumbers = () => {
                   ["scan", "Paper Attendance", ScanLine],
                   ["overview", "Class Overview", FileSpreadsheet],
                 ] as const).map(([key, label, Icon]) => (
-                  <button key={key} onClick={() => setAttTab(key)} className={`flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-md px-4 text-xs font-semibold leading-none whitespace-nowrap transition-all ${attTab === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}>
+                  <button key={key} onClick={() => setAttTab(key)} className={`${INK_TOGGLE} flex-1 ${attTab === key ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}>
                     <Icon className="h-3.5 w-3.5 shrink-0" /><span className="whitespace-nowrap">{label}</span>
                   </button>
                 ))}
@@ -2323,7 +2324,7 @@ const AdminExamRollNumbers = () => {
                         <span className="text-xs font-semibold text-left">{paperWindowMessage(attWindowStatus, attDisplayPaperStart, attDisplayPaperEnd)}</span>
                       </div>
                     )}
-                    <Button onClick={handleInitSheet} disabled={initAttendance.isPending || initBusy || attRollNumbers.length === 0 || !canMarkAtt} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md px-5 text-xs font-semibold shadow-none">
+                    <Button onClick={handleInitSheet} disabled={initAttendance.isPending || initBusy || attRollNumbers.length === 0 || !canMarkAtt} className={`${INK_BTN} min-w-0`}>
                       {initAttendance.isPending || initBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardCheck className="w-3.5 h-3.5" />} Initialize
                     </Button>
                   </CardContent>
@@ -2344,14 +2345,14 @@ const AdminExamRollNumbers = () => {
 
                   {/* Action bar */}
                   <div className="grid grid-cols-3 gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setShowManualList(v => !v)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none">
+                    <Button variant="outline" size="sm" onClick={() => setShowManualList(v => !v)} className={`${INK_BTN} min-w-0`}>
                       {showManualList ? <><ArrowLeft className="h-3.5 w-3.5 shrink-0" /> <span>Back</span></> : <><ClipboardCheck className="h-3.5 w-3.5 shrink-0" /> <span>Manual</span></>}
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => setShowScanner(!showScanner)} disabled={!canMarkAtt} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-emerald-600 bg-emerald-600 px-3 text-xs font-semibold shadow-none text-white hover:bg-emerald-700 hover:text-white disabled:opacity-50">
+                    <Button variant="outline" size="sm" onClick={() => setShowScanner(!showScanner)} disabled={!canMarkAtt} className={`${INK_BTN} min-w-0`}>
                       <Camera className="h-3.5 w-3.5 shrink-0" /> <span>{showScanner ? "Close" : "Scan QR"}</span>
                     </Button>
                     <Button variant="outline" size="sm" onClick={handleDeleteSheet}
-                      className={`h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold shadow-none ${confirmDelete ? "bg-red-500 text-white hover:bg-red-600" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}>
+                      className={`${INK_BTN_DANGER} min-w-0 ${confirmDelete ? "bg-red-500 text-white hover:bg-red-600" : "border-destructive/40 text-destructive hover:bg-destructive/10"}`}>
                       <Trash2 className="h-3.5 w-3.5 shrink-0" /> <span>{confirmDelete ? "Confirm?" : "Delete"}</span>
                     </Button>
                   </div>
@@ -2361,7 +2362,7 @@ const AdminExamRollNumbers = () => {
                     <Card className="border-emerald-200 dark:border-emerald-800/50 overflow-hidden">
                       <CardHeader className="p-3 pb-1 sm:p-4 sm:pb-2">
                         <CardTitle className="text-sm sm:text-base flex items-center gap-2">
-                          <Button type="button" variant="outline" size="sm" aria-label="Back" onClick={() => setShowScanner(false)} className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none"><ArrowLeft className="h-3.5 w-3.5" /> Back</Button>
+                          <Button type="button" variant="outline" size="sm" aria-label="Back" onClick={() => setShowScanner(false)} className={`${INK_BTN} shrink-0`}><ArrowLeft className="h-3.5 w-3.5" /> Back</Button>
                           <span>Scan QR</span>
                           {/* Live indicator */}
                           <span className="flex items-center gap-1 ml-auto">
@@ -2466,7 +2467,7 @@ const AdminExamRollNumbers = () => {
                                     const c = statusConfig[st];
                                     return <button key={st} onClick={() => handleStatusChange(att, st)}
                                       disabled={!canMarkAtt}
-                                      className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${status === st ? `${c.bg} ${c.color} border-current` : "bg-secondary/50 text-muted-foreground border-transparent hover:border-border"}`}>{c.label}</button>;
+                                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap flex-1 ${status === st ? `${c.bg} ${c.color} border-current` : "bg-secondary/50 text-muted-foreground border-transparent hover:border-border"}`}>{c.label}</button>;
                                   })}
                                 </div>
                               )}
@@ -2506,7 +2507,7 @@ const AdminExamRollNumbers = () => {
                                           const c = statusConfig[st];
                                           return <button key={st} onClick={() => handleStatusChange(att, st)}
                                             disabled={!canMarkAtt}
-                                            className={`px-2 py-1 rounded text-[10px] font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed ${status === st ? `${c.bg} ${c.color} ring-1 ring-current` : "text-muted-foreground hover:text-foreground"}`}>{c.label}</button>;
+                                            className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${status === st ? `${c.bg} ${c.color} ring-1 ring-current` : "text-muted-foreground hover:text-foreground"}`}>{c.label}</button>;
                                         })}
                                       </div>
                                     )}</td>
@@ -2549,7 +2550,7 @@ const AdminExamRollNumbers = () => {
                     <p className="text-xs font-semibold leading-tight">Whole School</p>
                     <p className="truncate text-[11px] text-muted-foreground">{overviewByClass.length} classes · {overviewByClass.reduce((a, s) => a + s.students.length, 0)} students</p>
                   </div>
-                  <Button size="sm" onClick={exportSchoolOverviewPDF} className="h-9 shrink-0 gap-1.5 whitespace-nowrap rounded-md px-4 text-xs font-semibold shadow-none">
+                  <Button size="sm" onClick={exportSchoolOverviewPDF} className={`${INK_BTN} shrink-0`}>
                     <FileText className="h-3.5 w-3.5" /> All Classes PDF
                   </Button>
                 </div>
@@ -2569,7 +2570,7 @@ const AdminExamRollNumbers = () => {
                       <CardTitle className="text-base">Class {section.cls}</CardTitle>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Badge variant="secondary">{section.students.length} students · {section.columns.length} papers</Badge>
-                        <Button variant="outline" size="sm" onClick={() => exportOverviewPDF(section.cls, section)} disabled={!section.students.length} className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none">
+                        <Button variant="outline" size="sm" onClick={() => exportOverviewPDF(section.cls, section)} disabled={!section.students.length} className={`${INK_BTN} min-w-0`}>
                           <FileText className="h-3.5 w-3.5" /> Export PDF
                         </Button>
                         {/* Problem 1 fix: "Delete All Class Attendance" button.
@@ -2579,7 +2580,7 @@ const AdminExamRollNumbers = () => {
                             the class's exam attendance over from scratch. */}
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="outline" size="sm" disabled={!section.students.length || deleteClassAttendance.isPending} className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-destructive/40 px-3 text-xs font-semibold shadow-none text-destructive hover:bg-destructive/10">
+                            <Button variant="outline" size="sm" disabled={!section.students.length || deleteClassAttendance.isPending} className={`${INK_BTN_DANGER} min-w-0`}>
                               <Trash2 className="h-3.5 w-3.5" /> Delete All
                             </Button>
                           </AlertDialogTrigger>
@@ -2591,10 +2592,10 @@ const AdminExamRollNumbers = () => {
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                              <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-md px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
+                              <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={() => deleteClassAttendance.mutate({ sessionId: attSession, cls: section.cls })}
-                                className="h-9 flex-1 rounded-md bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none"
+                                className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}
                               >
                                 Delete Everything
                               </AlertDialogAction>
@@ -2613,7 +2614,7 @@ const AdminExamRollNumbers = () => {
                               {col.subject}<br /><span className="font-normal text-[10px] text-muted-foreground/70">{col.date}</span>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                  <button className="block mx-auto mt-1 text-destructive/60 hover:text-destructive" title={`Delete ${col.subject} attendance for Class ${section.cls}`}>
+                                  <button className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap mx-auto mt-1`} title={`Delete ${col.subject} attendance for Class ${section.cls}`}>
                                     <Trash2 className="w-3 h-3" />
                                   </button>
                                 </AlertDialogTrigger>
@@ -2623,11 +2624,11 @@ const AdminExamRollNumbers = () => {
                                     <AlertDialogDescription>This deletes the entire attendance sheet for {col.subject} (all dates) for all Class {section.cls} students. This cannot be undone.</AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                                    <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-md px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
+                                    <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
                                     <AlertDialogAction
                                       // No examDate passed → deletes ALL dates for this subject+class (rev. 12).
                                       onClick={() => deleteAttendance.mutate({ sessionId: attSession, cls: section.cls, subject: col.subject })}
-                                      className="h-9 flex-1 rounded-md bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none"
+                                      className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}
                                     >
                                       Delete
                                     </AlertDialogAction>
@@ -2672,13 +2673,13 @@ const AdminExamRollNumbers = () => {
           {attTab === "overview" && attSession && attClass && !isAllClassesMode && (
             <>
               <div className="flex items-center gap-2 flex-wrap">
-                <Button variant="outline" size="sm" onClick={() => exportOverviewPDF()} disabled={!overviewPivot.students.length} className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-border/60 px-3 text-xs font-semibold shadow-none"><FileText className="h-3.5 w-3.5" /> Export PDF</Button>
+                <Button variant="outline" size="sm" onClick={() => exportOverviewPDF()} disabled={!overviewPivot.students.length} className={`${INK_BTN} min-w-0`}><FileText className="h-3.5 w-3.5" /> Export PDF</Button>
                 <Badge variant="secondary">{overviewPivot.students.length} students · {overviewPivot.columns.length} papers</Badge>
                 {/* Problem 1 fix: "Delete All Class Attendance" button for single-class mode.
                     Wipes EVERY attendance row for this class in this session. */}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={!overviewPivot.students.length || deleteClassAttendance.isPending} className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-md border-destructive/40 px-3 text-xs font-semibold shadow-none text-destructive hover:bg-destructive/10">
+                    <Button variant="outline" size="sm" disabled={!overviewPivot.students.length || deleteClassAttendance.isPending} className={`${INK_BTN_DANGER} min-w-0`}>
                       <Trash2 className="h-3.5 w-3.5" /> Delete All
                     </Button>
                   </AlertDialogTrigger>
@@ -2690,10 +2691,10 @@ const AdminExamRollNumbers = () => {
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                      <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-md px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
+                      <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => deleteClassAttendance.mutate({ sessionId: attSession, cls: attClass })}
-                        className="h-9 flex-1 rounded-md bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none"
+                        className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}
                       >
                         Delete Everything
                       </AlertDialogAction>
@@ -2759,7 +2760,7 @@ const AdminExamRollNumbers = () => {
                             {col.subject}<br /><span className="font-normal text-[10px] text-muted-foreground/70">{col.date}</span>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <button className="block mx-auto mt-1 text-destructive/60 hover:text-destructive" title={`Delete ${col.subject} attendance`}>
+                                <button className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap mx-auto mt-1`} title={`Delete ${col.subject} attendance`}>
                                   <Trash2 className="w-3 h-3" />
                                 </button>
                               </AlertDialogTrigger>
@@ -2769,11 +2770,11 @@ const AdminExamRollNumbers = () => {
                                   <AlertDialogDescription>This deletes the entire attendance sheet for {col.subject} (all dates) for Class {attClass}. This cannot be undone.</AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                                  <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-md px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
+                                  <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
                                   <AlertDialogAction
                                     // No examDate passed → deletes ALL dates for this subject+class (rev. 12).
                                     onClick={() => deleteAttendance.mutate({ sessionId: attSession, cls: attClass, subject: col.subject })}
-                                    className="h-9 flex-1 rounded-md bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none"
+                                    className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}
                                   >
                                     Delete
                                   </AlertDialogAction>

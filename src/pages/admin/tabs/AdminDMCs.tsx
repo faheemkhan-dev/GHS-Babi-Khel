@@ -39,6 +39,7 @@ import { ArrowLeft, FileDown, Loader2, ShieldAlert, FileText } from "lucide-reac
 import toast from "react-hot-toast";
 import { useSchoolSettings } from "@/hooks/useSchoolSettings";
 import { examTypeLabel, examTypeLabelInText } from "@/utils/examTypeLabel";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -1082,7 +1083,7 @@ function AdminDMCs({ cls, examType, year, onBack }: AdminDMCsProps) {
               type="button"
               onClick={onBack}
               aria-label="Back to Manage Results"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-border/70 text-foreground transition-colors hover:bg-muted"
+              className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-9 shrink-0 items-center justify-center`}
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -1103,8 +1104,8 @@ function AdminDMCs({ cls, examType, year, onBack }: AdminDMCsProps) {
         <div>
           <span className={label}>Scope</span>
           <div className={segWrap}>
-            <button type="button" onClick={() => { setScope("class"); setSelectedStudentId("all"); }} className={seg(scope === "class")}>By Class</button>
-            <button type="button" onClick={() => { setScope("school"); setSelectedStudentId("all"); }} className={seg(scope === "school")}>Whole School</button>
+            <button type="button" onClick={() => { setScope("class"); setSelectedStudentId("all"); }} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${seg(scope === "class")}`}>By Class</button>
+            <button type="button" onClick={() => { setScope("school"); setSelectedStudentId("all"); }} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${seg(scope === "school")}`}>Whole School</button>
           </div>
         </div>
 
@@ -1112,10 +1113,10 @@ function AdminDMCs({ cls, examType, year, onBack }: AdminDMCsProps) {
         <div>
           <span className={label}>Term</span>
           <div className={segWrap}>
-            <button type="button" onClick={() => setTerm(0)} className={seg(term === 0)}>
+            <button type="button" onClick={() => setTerm(0)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${seg(term === 0)}`}>
               {scope === "class" ? examTypeLabel(termLabelPair[0]) : "1st Term"}
             </button>
-            <button type="button" onClick={() => setTerm(1)} className={seg(term === 1)}>
+            <button type="button" onClick={() => setTerm(1)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${seg(term === 1)}`}>
               {scope === "class" ? examTypeLabel(termLabelPair[1]) : "2nd Term"}
             </button>
           </div>
@@ -1165,7 +1166,7 @@ function AdminDMCs({ cls, examType, year, onBack }: AdminDMCsProps) {
             <Button
               onClick={handleGenerateSingle}
               disabled={generating || rankedResults.length === 0}
-              className="h-9 gap-2 rounded-[3px] bg-primary px-4 text-[12px] font-medium tracking-wide text-primary-foreground shadow-none hover:bg-primary/90"
+              className={`${INK_BTN}`}
             >
               {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
               Generate DMC
@@ -1175,11 +1176,9 @@ function AdminDMCs({ cls, examType, year, onBack }: AdminDMCsProps) {
             onClick={handleGenerateBatch}
             disabled={generating || rankedResults.length === 0}
             variant={selectedStudentId !== "all" ? "outline" : "default"}
-            className={`h-9 gap-2 rounded-[3px] px-4 text-[12px] font-medium tracking-wide shadow-none ${
-              selectedStudentId !== "all"
+            className={`${INK_BTN} ${selectedStudentId !== "all"
                 ? "border-border/70 hover:bg-muted"
-                : "bg-primary text-primary-foreground hover:bg-primary/90 sm:col-span-2"
-            }`}
+                : "bg-primary text-primary-foreground hover:bg-primary/90 sm:col-span-2"}`}
           >
             {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
             {scope === "school"

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import type { Html5Qrcode } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
 import { Camera, X, AlertCircle, Loader2, ScanLine } from "lucide-react";
+import { INK_BTN } from "@/lib/inkButton";
 
 // ── Camera QR Scanner component (html5-qrcode) ──────────────────────────────────
 // MOBILE & LAPTOP OPTIMIZED:
@@ -192,7 +193,7 @@ export default function QRScanner({ onScan, enabled }: { onScan: (data: string) 
   return (
     <div className="space-y-2">
       {!active ? (
-        <Button onClick={start} disabled={!enabled} className="h-9 w-full gap-2 rounded-full bg-emerald-500 text-xs font-semibold text-white shadow-none hover:bg-emerald-600">
+        <Button onClick={start} disabled={!enabled} className={`${INK_BTN} h-9 w-full`}>
           <Camera className="h-3.5 w-3.5" /> {error ? "Retry Camera" : "Starting Camera…"}
         </Button>
       ) : (

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, QrCode, XCircle, AlertTriangle } from "lucide-react";
+import { INK_BTN, INK_ICON } from "@/lib/inkButton";
 
 /** What the confirm card shows. Everything here comes from the trusted
  *  roster — never from the text inside the QR. */
@@ -60,7 +61,7 @@ export default function ScanConfirmSheet({ preview, onConfirm, onCancel }: Props
             type="button"
             onClick={onCancel}
             aria-label="Dismiss — not this student"
-            className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition hover:bg-red-50 hover:text-red-600 active:scale-90"
+            className={`${INK_BTN} ${INK_ICON} absolute right-2.5 top-2.5`}
           >
             <XCircle className="h-5 w-5" />
           </button>
@@ -98,7 +99,7 @@ export default function ScanConfirmSheet({ preview, onConfirm, onCancel }: Props
               size="lg"
               autoFocus
               variant="outline"
-              className="mt-3 h-12 w-full gap-2 rounded-xl border-amber-400 text-base font-bold text-amber-700"
+              className={`${INK_BTN} mt-3 h-12 w-full`}
               onClick={onCancel}
             >
               <CheckCircle2 className="h-5 w-5" />
@@ -108,7 +109,7 @@ export default function ScanConfirmSheet({ preview, onConfirm, onCancel }: Props
             <Button
               size="lg"
               autoFocus
-              className="mt-3 h-12 w-full gap-2 rounded-xl bg-emerald-500 text-base font-bold text-white shadow-md transition-transform hover:bg-emerald-600 active:scale-[0.98]"
+              className={`${INK_BTN} mt-3 h-12 w-full`}
               onClick={onConfirm}
             >
               <CheckCircle2 className="h-5 w-5" />

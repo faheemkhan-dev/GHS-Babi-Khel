@@ -67,9 +67,14 @@ function TrackPanel({ query, onQueryChange, onSubmit, loading, searched, results
 
       {/* results — inline, right under the card */}
       {loading && (
-        <div className="py-8 text-center text-sm text-muted-foreground">
-          <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin" />
-          Searching…
+        // Gray blocks shaped like the status cards that follow.
+        <div className="space-y-2.5 py-2" role="status" aria-label="Searching">
+          {[0, 1].map((i) => (
+            <div key={i} className="sk-block sk-stagger rounded-2xl border border-border/60 p-4">
+              <div className="sk-block mb-2 h-4 w-1/3 rounded-sm" />
+              <div className="sk-block h-3 w-2/3 rounded-sm" />
+            </div>
+          ))}
         </div>
       )}
       {searched && !loading && results && results.length === 0 && (

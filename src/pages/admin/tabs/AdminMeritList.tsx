@@ -59,6 +59,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { format, formatDistanceToNow, isAfter } from "date-fns";
 import { examTypeLabel } from "@/utils/examTypeLabel";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const medalLabel = (pos: number) =>
@@ -1099,7 +1100,7 @@ function PublishDialog({
   const selectedTheme = THEME_PRESETS.find(t => t.id === theme) || THEME_PRESETS[0];
   const sectionLabel = "mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
-  const quick = "inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted";
+  const quick = "gap-1.5";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
@@ -1133,7 +1134,7 @@ function PublishDialog({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 shrink-0 items-center justify-center`}
           >
             <X className="h-4 w-4" />
           </button>
@@ -1172,11 +1173,7 @@ function PublishDialog({
                   key={t.id}
                   onClick={() => setTheme(t.id)}
                   aria-pressed={theme === t.id}
-                  className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold transition-all ${
-                    theme === t.id
-                      ? "border-foreground/70 bg-foreground/5 text-foreground"
-                      : "border-border/70 text-muted-foreground hover:border-foreground/30"
-                  }`}
+                  className={`${INK_TOGGLE} items-center gap-2 py-1.5 pl-1.5 pr-3.5 ${theme === t.id ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
                 >
                   <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${t.from} ${t.to}`}>
                     {theme === t.id && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
@@ -1204,16 +1201,16 @@ function PublishDialog({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <button onClick={() => hideTopNOverall(3)} className={quick}>
+                  <button onClick={() => hideTopNOverall(3)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
                     <Crown className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3
                   </button>
                   {isMultiClass && (
-                    <button onClick={() => hideTopNPerClass(3)} className={quick}>
+                    <button onClick={() => hideTopNPerClass(3)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
                       <ListFilter className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3 per class
                     </button>
                   )}
                   {hiddenIds.size > 0 && (
-                    <button onClick={showAll} className={quick}>
+                    <button onClick={showAll} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
                       <Eye className="h-3.5 w-3.5" /> Show all
                     </button>
                   )}
@@ -1282,11 +1279,7 @@ function PublishDialog({
                   key={mode}
                   onClick={() => setPublishMode(mode)}
                   aria-pressed={publishMode === mode}
-                  className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
-                    publishMode === mode
-                      ? "bg-card text-foreground shadow-sm ring-1 ring-border/70"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`${INK_TOGGLE} h-auto w-full justify-center py-2.5 text-sm ${publishMode === mode ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" /> {label}
                 </button>
@@ -1311,8 +1304,8 @@ function PublishDialog({
 
         {/* Footer */}
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border/60 bg-card px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-          <Button variant="outline" onClick={onClose} className="h-10 w-full rounded-full px-5 text-sm font-semibold shadow-none sm:w-auto">Cancel</Button>
-          <Button onClick={handleSave} disabled={saveMut.isPending} className="h-10 w-full gap-2 rounded-full px-6 text-sm font-semibold shadow-none sm:w-auto">
+          <Button variant="outline" onClick={onClose} className={`${INK_BTN} w-full sm:w-auto`}>Cancel</Button>
+          <Button onClick={handleSave} disabled={saveMut.isPending} className={`${INK_BTN} w-full sm:w-auto`}>
             {saveMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : publishMode === "now" ? <Send className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
             {publishMode === "now" ? "Publish" : "Schedule"}
           </Button>
@@ -1411,7 +1404,7 @@ function PublishedList({ records }: { records: MeritListRow[] }) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 rounded-full shadow-none text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                  className={`${INK_BTN} ${INK_ICON} w-8 shrink-0`}
                   onClick={async () => {
                     if (!confirm("Delete this merit list? Students will no longer see it.")) return;
                     try {
@@ -1546,10 +1539,10 @@ function SchoolMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass, year, title: existing?.title, kind: "school" })} variant="outline" className={`${INK_BTN} min-w-0`}>
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className={`${INK_BTN} min-w-0`}>
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update Merit List" : "Publish Merit List"}
             </Button>
@@ -1578,7 +1571,19 @@ function SchoolMeritTab() {
       {!validYear ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">Enter a valid year to view school merit list.</div>
       ) : isLoading ? (
-        <div className="space-y-2">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 rounded-lg" />)}</div>
+        // Merit-list shaped skeleton: rank rows (medal chip + name + marks).
+        <div className="space-y-2" role="status" aria-label="Loading merit list">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="sk-stagger flex items-center gap-3 rounded-lg border border-border/60 bg-card p-3">
+              <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-1/5" />
+              </div>
+              <Skeleton className="h-6 w-14" />
+            </div>
+          ))}
+        </div>
       ) : totalStudents === 0 ? (
         <Card><CardContent className="p-10 text-center">
           <School className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
@@ -1714,7 +1719,7 @@ function BiseMeritTab() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-gold text-gold-strong hover:bg-gold-soft dark:border-gold/40 dark:text-gold dark:hover:bg-amber-950/30 shrink-0"
+              className={`${INK_BTN} min-w-0 shrink-0`}
               onClick={async () => {
                 setIsRetryingMissing(true);
                 try {
@@ -1742,10 +1747,10 @@ function BiseMeritTab() {
       {!isLoading && totalStudents > 0 && (
         <div className="space-y-2.5">
           <div className="flex gap-2 flex-wrap items-center">
-            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-blue-300 text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button onClick={() => generateMeritPDF({ byClass: biseByClass, year, title: existing?.title, kind: "bise", examLabel: examType })} variant="outline" className={`${INK_BTN} min-w-0`}>
               <Download className="w-3.5 h-3.5" /> Download PDF
             </Button>
-            <Button onClick={() => setPublishOpen(true)} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none">
+            <Button onClick={() => setPublishOpen(true)} className={`${INK_BTN} min-w-0`}>
               <Plus className="w-3.5 h-3.5" />
               {existing ? "Update BISE Merit List" : "Publish BISE Merit List"}
             </Button>
@@ -1774,7 +1779,18 @@ function BiseMeritTab() {
       {!validYear ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">Enter a valid year to view BISE merit list.</div>
       ) : isLoading ? (
-        <div className="space-y-2">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 rounded-lg" />)}</div>
+        <div className="space-y-2" role="status" aria-label="Loading BISE merit list">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="sk-stagger flex items-center gap-3 rounded-lg border border-border/60 bg-card p-3">
+              <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-1/5" />
+              </div>
+              <Skeleton className="h-6 w-14" />
+            </div>
+          ))}
+        </div>
       ) : totalStudents === 0 ? (
         <Card><CardContent className="p-10 text-center">
           <BookOpen className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
@@ -1802,7 +1818,9 @@ function BiseMeritTab() {
 // ─── Main Component ────────────────────────────────────────────────────────────
 const AdminMeritList = () => {
   const { data: records = [] } = useMeritListRecords();
-  const tabCls = "h-8 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm";
+  // Main tabs share the Admission-page ink look (see src/lib/inkButton.ts):
+  // square corners, thin ink border + bottom shadow, gold block when active.
+  const tabCls = `${INK_TOGGLE} shrink-0 px-4 bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-gold data-[state=active]:text-gold-ink data-[state=active]:shadow-[0_2px_0_hsl(var(--foreground))]`;
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
       <HeroBanner

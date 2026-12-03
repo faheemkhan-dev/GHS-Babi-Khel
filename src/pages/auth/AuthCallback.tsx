@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Clock, XCircle } from "lucide-react";
+import { Clock, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import { SkeletonAuthPage } from "@/components/shared/SkeletonPages";
 
 function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
   return Promise.race([
@@ -93,14 +94,8 @@ const AuthCallback = () => {
   }, [navigate]);
 
   if (status === "checking") {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground">Finishing sign-in…</p>
-        </div>
-      </div>
-    );
+    // Skeleton shaped like the sign-in card this flow is about to land on.
+    return <SkeletonAuthPage />;
   }
 
   if (status === "pending") {

@@ -22,6 +22,7 @@ import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { triggerConfetti } from "@/lib/confetti";
 import { detectTextLanguage } from "@/lib/newsUtils";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface PollOption { id: string; text: string; votes: number; }
@@ -189,23 +190,39 @@ const NoticesSection = () => {
 
   const renderNoticeActions = (n: any) => (
     <div className="flex items-center gap-0.5 shrink-0">
-      <Button size="icon" variant="ghost" className="h-8 w-8 shadow-none text-muted-foreground hover:text-primary" onClick={() => openEdit(n)}><Pencil className="w-3.5 h-3.5" /></Button>
-      <AlertDialog><AlertDialogTrigger asChild><Button size="icon" variant="ghost" className="h-8 w-8 shadow-none text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button></AlertDialogTrigger>
+      <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`} onClick={() => openEdit(n)}><Pencil className="w-3.5 h-3.5" /></Button>
+      <AlertDialog><AlertDialogTrigger asChild><Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`}><Trash2 className="w-3.5 h-3.5" /></Button></AlertDialogTrigger>
         <AlertDialogContent className="rounded-2xl"><AlertDialogHeader><AlertDialogTitle>Delete notice?</AlertDialogTitle><AlertDialogDescription>This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel className="h-9 min-w-0 flex-1 rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteMut.mutate(n.id)} className="h-9 min-w-0 flex-1 rounded-full px-4 text-xs font-semibold shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:flex-none">Delete</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel className={`${INK_BTN} min-w-0 flex-1 sm:flex-none`}>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteMut.mutate(n.id)} className={`${INK_BTN_DANGER} min-w-0 flex-1 sm:flex-none`}>Delete</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent></AlertDialog>
     </div>
   );
 
   const pollVotes = (n: any) => (n.poll_options || []).reduce((s: number, o: any) => s + (o.votes || 0), 0);
 
-  if (isLoading) return <div className="space-y-2">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12" />)}</div>;
+  // Page-shaped skeleton: notice cards with a bold title line + body lines,
+  // exactly the shape of the list that replaces them.
+  if (isLoading) return (
+    <div className="space-y-4" role="status" aria-label="Loading notices">
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-8 w-28 rounded-none" />
+      </div>
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="sk-stagger rounded-2xl border border-border/60 bg-card p-4">
+          <Skeleton className="mb-2 h-5 w-2/3" />
+          <Skeleton className="mb-1.5 h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-4/5" />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-xs text-muted-foreground sm:text-sm">Manage school notices and announcements</p>
-        <Button onClick={openAdd} className="h-9 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none bg-primary text-primary-foreground hover:bg-primary/90"><Plus className="w-3.5 h-3.5" /> Add Notice</Button>
+        <Button onClick={openAdd} className={`${INK_BTN} min-w-0 shrink-0`}><Plus className="w-3.5 h-3.5" /> Add Notice</Button>
       </div>
 
       {notices.length === 0 && (
@@ -300,9 +317,9 @@ const NoticesSection = () => {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <Button variant="outline" size="sm" className="h-9 min-w-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none border-border/60" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
+          <Button variant="outline" size="sm" className={`${INK_BTN} min-w-0`} disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
           <span className="text-sm text-muted-foreground">Page {page + 1} of {totalPages}</span>
-          <Button variant="outline" size="sm" className="h-9 min-w-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none border-border/60" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
+          <Button variant="outline" size="sm" className={`${INK_BTN} min-w-0`} disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
         </div>
       )}
 
@@ -351,7 +368,7 @@ const NoticesSection = () => {
                     )}
                     <Button
                       type="button" size="icon" variant="ghost"
-                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      className={`${INK_BTN} ${INK_ICON} shrink-0`}
                       disabled={form.poll_options.length <= MIN_POLL_OPTIONS}
                       onClick={() => removePollOption(opt.id)}
                     >
@@ -360,7 +377,7 @@ const NoticesSection = () => {
                   </div>
                 ))}
                 {form.poll_options.length < MAX_POLL_OPTIONS && (
-                  <Button type="button" variant="outline" size="sm" className="mt-1 h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-border/60" onClick={addPollOption}>
+                  <Button type="button" variant="outline" size="sm" className={`${INK_BTN} mt-1 min-w-0`} onClick={addPollOption}>
                     <Plus className="w-3.5 h-3.5" /> Add Option
                   </Button>
                 )}
@@ -368,7 +385,7 @@ const NoticesSection = () => {
                   <Label>Poll Closes At (optional)</Label>
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className="w-full justify-start gap-2 mt-1">
+                      <Button variant="outline" className={`${INK_BTN} w-full justify-start mt-1`}>
                         <CalendarIcon className="w-4 h-4" />
                         {form.poll_closes_at ? format(form.poll_closes_at, "dd MMM yyyy") : "Stays open until unpublished"}
                       </Button>
@@ -398,7 +415,7 @@ const NoticesSection = () => {
               <Label>Expires At (optional)</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start gap-2 mt-1">
+                  <Button variant="outline" className={`${INK_BTN} w-full justify-start mt-1`}>
                     <CalendarIcon className="w-4 h-4" />
                     {form.expires_at ? format(form.expires_at, "dd MMM yyyy") : "No expiry"}
                   </Button>
@@ -410,8 +427,8 @@ const NoticesSection = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" className="h-9 min-w-0 flex-1 gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none border-border/60 sm:flex-none" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="h-9 min-w-0 flex-1 gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold shadow-none bg-primary text-primary-foreground hover:bg-primary/90 sm:flex-none">{saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save</Button>
+            <Button variant="outline" className={`${INK_BTN} min-w-0 flex-1 sm:flex-none`} onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className={`${INK_BTN} min-w-0 flex-1 sm:flex-none`}>{saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

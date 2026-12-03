@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CloudOff, CloudUpload, CheckCircle2, Loader2, RefreshCw, AlertTriangle, Trash2 } from "lucide-react";
 import { useOutboxSnapshot, useOnlineStatus } from "@/hooks/useAttendanceOutbox";
 import { syncNow, retryFailedItems, discardOutboxItem } from "@/lib/examAttendanceOutbox";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 /**
  * Always-visible connection / sync indicator for invigilators.
@@ -41,14 +42,14 @@ export default function SyncStatusBar() {
           <button
             type="button"
             onClick={() => (failed > 0 ? retryFailedItems() : void syncNow())}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 font-semibold shadow-sm transition active:scale-95 dark:bg-black/30"
+            className={`${INK_BTN} h-7 px-2.5 text-[11px]`}
           >
             <RefreshCw className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`} />
             {failed > 0 ? "Retry" : "Sync now"}
           </button>
         )}
         {(failed > 0 || pending > 0) && (
-          <button type="button" onClick={() => setOpen(o => !o)} className="shrink-0 rounded-full px-2 py-1 font-semibold underline">
+          <button type="button" onClick={() => setOpen(o => !o)} className={`${INK_BTN} h-7 px-2.5 text-[11px]`}>
             {open ? "Hide" : "Details"}
           </button>
         )}
@@ -68,7 +69,7 @@ export default function SyncStatusBar() {
                   {i.lastError ? i.lastError : `Scanned ${new Date(i.scannedAt).toLocaleTimeString()} · waiting to send`}
                 </p>
               </div>
-              <button type="button" aria-label="Discard this scan" onClick={() => discardOutboxItem(i.key)} className="shrink-0 rounded-full p-1.5 hover:bg-red-100 active:scale-90">
+              <button type="button" aria-label="Discard this scan" onClick={() => discardOutboxItem(i.key)} className={`${INK_BTN_DANGER} ${INK_ICON} h-7 w-7`}>
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </li>

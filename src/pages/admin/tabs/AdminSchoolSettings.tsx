@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useDropzone } from "react-dropzone";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 /* ─── Field primitives ───────────────────────────────────────────
    One labelled field, used for every input on the page, so label /
@@ -129,7 +130,7 @@ const SaveErrorPanel = ({ message, onDismiss }: { message: string; onDismiss: ()
       type="button"
       onClick={onDismiss}
       aria-label="Dismiss error"
-      className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0`}
     >
       <X className="h-4 w-4" />
     </button>
@@ -255,7 +256,7 @@ const ImageUploader = ({
               onClick={handleRemove}
               title={`Remove ${label}`}
               aria-label={`Remove ${label}`}
-              className="absolute right-2 top-2 rounded-full bg-black/70 p-1.5 text-white shadow transition-colors hover:bg-destructive"
+              className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap absolute`}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -298,7 +299,7 @@ const ImageUploader = ({
           <Button
             size="sm" variant="outline" type="button"
             onClick={() => lastFileRef.current && doUpload(lastFileRef.current)}
-            disabled={uploading} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-border/60"
+            disabled={uploading} className={`${INK_BTN} min-w-0`}
           >
             <RefreshCw className="h-3 w-3" /> Retry Upload
           </Button>
@@ -469,16 +470,16 @@ const MapPicker = ({ lat, lng, onChange }: MapPickerProps) => {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={applyManual} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-border/60">
+        <Button type="button" variant="outline" size="sm" onClick={applyManual} className={`${INK_BTN} min-w-0`}>
           <MapPin className="h-3.5 w-3.5" /> Apply Coordinates
         </Button>
-        <Button type="button" size="sm" onClick={detectLocation} disabled={detecting} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90">
+        <Button type="button" size="sm" onClick={detectLocation} disabled={detecting} className={`${INK_BTN} min-w-0`}>
           {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Navigation className="h-3.5 w-3.5" />}
           {detecting ? "Detecting…" : "Use My Device Location"}
         </Button>
         {googleMapsUrl && (
           <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
-            <Button type="button" variant="outline" size="sm" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full border-blue-300 px-3 text-xs font-semibold text-blue-700 shadow-none hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-950/30">
+            <Button type="button" variant="outline" size="sm" className={`${INK_BTN} min-w-0`}>
               <ExternalLink className="h-3.5 w-3.5" /> Verify on Google Maps
             </Button>
           </a>
@@ -676,10 +677,33 @@ const AdminSchoolSettings = () => {
     toast("Unsaved changes discarded.", { icon: "↩︎" });
   };
 
+  // Page-shaped skeleton: sticky save bar + numbered section cards, each
+  // with a heading row and a 2-col field grid — the real layout of this page.
   if (isLoading) return (
-    <div className="space-y-4">
-      <Skeleton className="h-16 rounded-2xl" />
-      {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}
+    <div className="space-y-4" role="status" aria-label="Loading school settings">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-9 w-36 rounded-none" />
+      </div>
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="sk-stagger space-y-4 rounded-2xl border border-border/60 bg-card p-5">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-9 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-44" />
+              <Skeleton className="h-3 w-60" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[...Array(4)].map((_, j) => (
+              <div key={j} className="space-y-2">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-10 rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 
@@ -727,7 +751,7 @@ const AdminSchoolSettings = () => {
             </span>
 
             {dirty && (
-              <Button type="button" variant="outline" size="sm" onClick={handleDiscard} className="hidden h-9 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full border-border/60 px-3 text-xs font-semibold shadow-none md:inline-flex">
+              <Button type="button" variant="outline" size="sm" onClick={handleDiscard} className={`${INK_BTN_DANGER} min-w-0 shrink-0`}>
                 Discard
               </Button>
             )}
@@ -736,7 +760,7 @@ const AdminSchoolSettings = () => {
               type="button"
               onClick={handleSave}
               disabled={saving || uploadsInFlight > 0 || !dirty}
-              className={cn("h-9 min-w-0 shrink-0 gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90 sm:px-4", !dirty && !saving && "opacity-70")}
+              className={`${INK_BTN} min-w-0 shrink-0 ${!dirty} ${!saving}`}
             >
               {uploadsInFlight > 0 ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">Uploading…</span></>
                 : saving ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="hidden sm:inline">Saving…</span></>
@@ -936,14 +960,14 @@ const AdminSchoolSettings = () => {
           </p>
           <div className="flex items-center gap-2">
             {dirty && (
-              <Button type="button" variant="outline" onClick={handleDiscard} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full border-border/60 px-3 text-xs font-semibold text-muted-foreground shadow-none">
+              <Button type="button" variant="outline" onClick={handleDiscard} className={`${INK_BTN_DANGER} min-w-0`}>
                 Discard changes
               </Button>
             )}
             <Button
               type="button" onClick={handleSave}
               disabled={saving || uploadsInFlight > 0 || !dirty}
-              className="h-9 min-w-[170px] gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90"
+              className={`${INK_BTN} min-w-[170px]`}
             >
               {uploadsInFlight > 0 ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading…</>
                 : saving ? <><Loader2 className="h-4 w-4 animate-spin" />Saving…</>

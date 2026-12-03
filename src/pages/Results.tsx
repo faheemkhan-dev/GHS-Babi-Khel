@@ -384,6 +384,7 @@ function ScheduledResultsBanner() {
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Search, Trophy, ExternalLink, AlertCircle, Share2, Hash, RotateCcw, ShieldCheck, Zap, Lock } from "lucide-react";
+import { SkeletonSearchPage } from "@/components/shared/SkeletonPages";
 import PageLayout from "@/components/layout/PageLayout";
 import PageBanner from "@/components/shared/PageBanner";
 import { supabase } from "@/lib/supabase";
@@ -3186,20 +3187,13 @@ const Results = () => {
               // Neutral skeleton — mirrors the search-card shape without
               // committing to either SCHOOL or BISE mode, so nothing
               // incorrect is ever shown even for a fraction of a second.
-              <div className="bg-card rounded-2xl shadow-elevated p-5 border border-border animate-pulse">
-                <div className="h-3 w-16 bg-muted rounded mb-2" />
-                <div className="h-11 w-full bg-muted rounded-xl mb-3" />
-                <div className="h-11 w-full bg-muted rounded-xl mb-3" />
-                <div className="h-11 w-full bg-muted rounded-xl" />
-              </div>
+              <SkeletonSearchPage />
             ) : showBiseMode ? <BiseResultSearch />
               : hasActiveSchedule ? null
               : awaitingPublish ? (
-                <div className="bg-card rounded-2xl shadow-elevated p-8 border border-border text-center">
-                  <Loader2 className="w-8 h-8 mx-auto text-primary animate-spin" />
-                  <p className="mt-3 text-lg font-bold text-foreground">Publishing results…</p>
-                  <p className="text-sm text-muted-foreground mt-1">Your result will appear in a moment.</p>
-                </div>
+                // Skeleton shaped like the result card that is about to drop —
+                // gray blocks instead of a spinning circle.
+                <SkeletonSearchPage />
               ) : <ResultCardSearch />}
           </div>
         </div>

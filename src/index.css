@@ -392,6 +392,23 @@
     animation: skeleton-pulse 1.5s ease-in-out infinite;
   }
 
+  /* ── Page-shaped skeleton screens (src/components/shared/SkeletonPages.tsx) ──
+     Gray blocks that mirror the page being loaded, replacing the old spinning
+     circle. Same GPU-safe opacity pulse as .skeleton-shimmer (no background-
+     position sweep, no new compositing layers). .sk-stagger offsets each
+     block's phase so a list of blocks doesn't pulse in perfect unison —
+     cheap (animation-delay only) but reads as intentional design. */
+  .sk-block {
+    background: hsl(var(--muted));
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+  }
+  .sk-stagger {
+    animation-delay: calc(var(--sk-i, 0) * 120ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; opacity: 0.7; }
+  }
+
   @keyframes skeleton-pulse {
     0%, 100% { opacity: 1; }
     50%       { opacity: 0.45; }

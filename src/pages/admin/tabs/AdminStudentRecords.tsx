@@ -29,6 +29,7 @@ import {
   ChevronLeft, ChevronRight, AlertTriangle, X, Loader2, ShieldAlert, FolderOpen,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 const CLASS_OPTIONS = ["5", "6", "7", "8", "9", "10"];
 
@@ -598,10 +599,10 @@ export default function AdminStudentRecords() {
 
   const renderRowActions = (r: StudentRecord) => (
     <div className="flex items-center gap-0.5 shrink-0">
-      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full text-muted-foreground shadow-none hover:text-primary" onClick={() => openEdit(r)} aria-label="Edit">
+      <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`} onClick={() => openEdit(r)} aria-label="Edit">
         <Pencil className="w-3.5 h-3.5" />
       </Button>
-      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full text-muted-foreground shadow-none hover:text-destructive" onClick={() => setDeleteTarget(r)} aria-label="Delete">
+      <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`} onClick={() => setDeleteTarget(r)} aria-label="Delete">
         <Trash2 className="w-3.5 h-3.5" />
       </Button>
     </div>
@@ -628,23 +629,23 @@ export default function AdminStudentRecords() {
             Sample / Import / Export share row 2 (3 equal columns). */}
         <div className="relative mt-3 grid grid-cols-6 gap-2 border-t border-border/60 pt-3 sm:flex sm:flex-wrap sm:items-center">
           <input type="file" ref={fileInputRef} accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileSelected} />
-          <Button onClick={openAdd} className="col-span-3 h-8 min-w-0 justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90">
+          <Button onClick={openAdd} className={`${INK_BTN} col-span-3 min-w-0 justify-center`}>
             <Plus className="w-3.5 h-3.5 shrink-0" /> Add Record
           </Button>
           <Button
             variant="outline"
-            className="col-span-3 h-8 min-w-0 justify-center gap-1.5 whitespace-nowrap rounded-full border-destructive/40 px-3 text-xs font-semibold text-destructive shadow-none hover:bg-destructive/10 sm:order-last sm:ml-auto"
+            className={`${INK_BTN_DANGER} col-span-3 min-w-0 justify-center sm:order-last sm:ml-auto`}
             onClick={() => setDeleteAllOpen(true)}
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> Delete All
           </Button>
-          <Button variant="outline" onClick={handleSample} className="col-span-2 h-8 min-w-0 justify-center gap-1 whitespace-nowrap rounded-full border-border/60 px-2 text-xs font-semibold shadow-none">
+          <Button variant="outline" onClick={handleSample} className={`${INK_BTN} col-span-2 min-w-0 justify-center`}>
             <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 text-emerald-600" /> Sample
           </Button>
-          <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="col-span-2 h-8 min-w-0 justify-center gap-1 whitespace-nowrap rounded-full border-border/60 px-2 text-xs font-semibold shadow-none">
+          <Button variant="outline" onClick={() => fileInputRef.current?.click()} className={`${INK_BTN} col-span-2 min-w-0 justify-center`}>
             <FileUp className="w-3.5 h-3.5 shrink-0" /> Import
           </Button>
-          <Button variant="outline" onClick={handleExport} disabled={exporting} className="col-span-2 h-8 min-w-0 justify-center gap-1 whitespace-nowrap rounded-full border-border/60 px-2 text-xs font-semibold shadow-none">
+          <Button variant="outline" onClick={handleExport} disabled={exporting} className={`${INK_BTN} col-span-2 min-w-0 justify-center`}>
             {exporting ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <FileDown className="w-3.5 h-3.5 shrink-0" />}
             Export
           </Button>
@@ -681,8 +682,20 @@ export default function AdminStudentRecords() {
 
       {/* List */}
       {isLoading ? (
-        <div className="space-y-2">
-          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+        // Register-shaped skeleton: rows with avatar + name/father lines +
+        // class chip + status pill — the same card list that follows.
+        <div className="space-y-2" role="status" aria-label="Loading student records">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="sk-stagger flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/5" />
+                <Skeleton className="h-3 w-1/4" />
+              </div>
+              <Skeleton className="hidden h-6 w-16 rounded-full sm:block" />
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+          ))}
         </div>
       ) : rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/60 bg-card text-center py-14 text-muted-foreground">
@@ -771,11 +784,11 @@ export default function AdminStudentRecords() {
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{totalCount} record{totalCount === 1 ? "" : "s"}</span>
           <div className="flex items-center gap-2">
-            <Button size="icon" variant="outline" className="h-8 w-8 rounded-full border-border/60 shadow-none" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+            <Button size="icon" variant="outline" className={`${INK_BTN} ${INK_ICON} w-8`} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
               <ChevronLeft className="w-4 h-4" />
             </Button>
             <span>Page {page + 1} of {totalPages}</span>
-            <Button size="icon" variant="outline" className="h-8 w-8 rounded-full border-border/60 shadow-none" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>
+            <Button size="icon" variant="outline" className={`${INK_BTN} ${INK_ICON} w-8`} disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
@@ -853,8 +866,8 @@ export default function AdminStudentRecords() {
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="outline" className="h-9 flex-1 gap-1.5 whitespace-nowrap rounded-full border-border/60 px-4 text-xs font-semibold shadow-none sm:flex-none" onClick={() => setFormOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="h-9 flex-1 gap-1.5 whitespace-nowrap rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90 sm:flex-none">
+            <Button variant="outline" className={`${INK_BTN} flex-1 sm:flex-none`} onClick={() => setFormOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className={`${INK_BTN} flex-1 sm:flex-none`}>
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {editingId ? "Save Changes" : "Add Record"}
             </Button>
@@ -876,8 +889,8 @@ export default function AdminStudentRecords() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
-            <AlertDialogAction className="h-9 flex-1 rounded-full bg-red-600 px-4 text-xs font-semibold shadow-none hover:bg-red-700 sm:flex-none" onClick={handleDelete}>
+            <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
+            <AlertDialogAction className={`${INK_BTN_DANGER} flex-1 sm:flex-none`} onClick={handleDelete}>
               Yes, Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -910,9 +923,9 @@ export default function AdminStudentRecords() {
             placeholder="Type DELETE ALL to confirm"
           />
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none" onClick={() => setDeleteAllConfirmText("")}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className={`${INK_BTN_DANGER} flex-1 sm:flex-none`} onClick={() => setDeleteAllConfirmText("")}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="h-9 flex-1 rounded-full bg-red-600 px-4 text-xs font-semibold shadow-none hover:bg-red-700 disabled:opacity-50 sm:flex-none"
+              className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}
               disabled={deleteAllConfirmText !== "DELETE ALL" || deleteAllMutation.isPending}
               onClick={handleDeleteAll}
             >
@@ -962,10 +975,10 @@ export default function AdminStudentRecords() {
             </p>
           )}
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="outline" className="h-9 gap-1.5 whitespace-nowrap rounded-full border-border/60 px-4 text-xs font-semibold shadow-none flex-1 sm:flex-none" onClick={() => setImportPreview(null)}>
+            <Button variant="outline" className={`${INK_BTN} flex-1 sm:flex-none`} onClick={() => setImportPreview(null)}>
               <X className="w-3.5 h-3.5" /> Cancel
             </Button>
-            <Button onClick={confirmImport} disabled={importMutation.isPending} className="h-9 gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90 flex-1 sm:flex-none">
+            <Button onClick={confirmImport} disabled={importMutation.isPending} className={`${INK_BTN} flex-1 sm:flex-none`}>
               {importMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Import {importPreview?.length || 0} Records
             </Button>

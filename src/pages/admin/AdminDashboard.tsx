@@ -78,11 +78,23 @@ class TabBoundary extends Component<{ children: ReactNode }, { error: Error | nu
   }
 }
 
+// Page-shaped fallback while a lazy admin tab chunk downloads: page header
+// with action button, stat-card row, then a table card — the common anatomy
+// of every admin tab (overview, records, exams, settings …), so the switch
+// from skeleton to real content has no layout jump.
 const Fallback = () => (
-  <div className="space-y-4">
-    <Skeleton className="h-8 w-48" />
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+  <div className="space-y-5" role="status" aria-label="Loading section">
+    <div className="flex items-center justify-between gap-3">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-44 sm:h-8 sm:w-64" />
+        <Skeleton className="h-3 w-56 sm:w-80" />
+      </div>
+      <Skeleton className="h-8 w-24 shrink-0 rounded-none sm:w-32" />
+    </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {[...Array(4)].map((_, i) => (
+        <Skeleton key={i} className="sk-stagger h-24 rounded-xl" style={{ animationDelay: `${i * 120}ms` }} />
+      ))}
     </div>
     <Skeleton className="h-64 rounded-xl" />
   </div>

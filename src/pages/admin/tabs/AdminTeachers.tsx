@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Plus, Pencil, Trash2, Loader2, Upload, Search, GraduationCap, Phone, Mail, Users } from "lucide-react";
 import toast from "react-hot-toast";
 import type { Teacher } from "@/hooks/useTeachers";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 const emptyTeacher = {
   full_name: "", subject: "", qualification: "", experience: "",
@@ -126,12 +127,12 @@ const AdminTeachers = () => {
 
   const RowActions = ({ t }: { t: Teacher }) => (
     <div className="flex items-center gap-0.5 shrink-0">
-      <Button size="icon" variant="ghost" className="h-8 w-8 shadow-none text-muted-foreground hover:text-primary" onClick={() => openEdit(t)} aria-label="Edit">
+      <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`} onClick={() => openEdit(t)} aria-label="Edit">
         <Pencil className="w-3.5 h-3.5" />
       </Button>
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button size="icon" variant="ghost" className="h-8 w-8 shadow-none text-muted-foreground hover:text-destructive" aria-label="Delete">
+          <Button size="icon" variant="ghost" className={`${INK_BTN} ${INK_ICON} w-8`} aria-label="Delete">
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </AlertDialogTrigger>
@@ -141,16 +142,38 @@ const AdminTeachers = () => {
             <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-9 shadow-none">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteMut.mutate(t.id)} className="h-9 shadow-none bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+            <AlertDialogCancel className={`${INK_BTN}`}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteMut.mutate(t.id)} className={`${INK_BTN_DANGER}`}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
   );
 
+  // Page-shaped skeleton: teacher rows (avatar + name + subject), matching
+  // the list that is about to render.
   if (isLoading) {
-    return <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}</div>;
+    return (
+      <div className="space-y-4" role="status" aria-label="Loading teachers">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-44" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+          <Skeleton className="h-8 w-32 rounded-none" />
+        </div>
+        <Skeleton className="h-10 rounded-xl" />
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="sk-stagger flex items-center gap-3 rounded-xl border border-border/60 bg-card p-3">
+            <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-3 w-1/5" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -163,7 +186,7 @@ const AdminTeachers = () => {
             <Users className="w-3 h-3" /> {teachers.length} total · {activeCount} active
           </p>
         </div>
-        <Button onClick={openAdd} className="h-8 px-3 text-xs font-medium shadow-none gap-1 shrink-0">
+        <Button onClick={openAdd} className={`${INK_BTN} shrink-0`}>
           <Plus className="w-3.5 h-3.5" /> Add Teacher
         </Button>
       </div>
@@ -296,8 +319,8 @@ const AdminTeachers = () => {
           </div>
 
           <DialogFooter className="flex-row gap-2 sm:justify-end">
-            <Button variant="outline" onClick={() => setModalOpen(false)} className="h-8 px-4 text-xs font-medium shadow-none flex-1 sm:flex-none">Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="h-8 px-4 text-xs font-medium shadow-none gap-1.5 flex-1 sm:flex-none">
+            <Button variant="outline" onClick={() => setModalOpen(false)} className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className={`${INK_BTN} flex-1 sm:flex-none`}>
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {editing ? "Update" : "Add"} Teacher
             </Button>
           </DialogFooter>

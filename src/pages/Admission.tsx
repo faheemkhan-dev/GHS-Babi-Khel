@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Search, ChevronRight, ChevronLeft, Loader2, AlertCircle, User, BookOpen, Download, Shield, XCircle, MapPin, Phone, GraduationCap, TrendingUp, Calendar, Send, Eye, Edit3, Save, Trash2, Info, X, Briefcase, FileText, FileDown, BadgeCheck, LayoutDashboard, ArrowRight } from "lucide-react";
@@ -1422,9 +1422,16 @@ const Admission = () => {
             </div>
 
             {trackLoading && (
-              <div className="text-center py-10 text-muted-foreground text-sm">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />
-                Searching…
+              // Skeleton of the application-status cards that are coming —
+              // gray blocks shaped like the page, not a spinning circle.
+              <div className="space-y-2.5" role="status" aria-label="Searching">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="sk-block sk-stagger rounded-2xl border border-border/60 p-4" style={{ "--sk-i": i } as CSSProperties}>
+                    <div className="sk-block mb-2 h-4 w-1/3 rounded-sm" />
+                    <div className="sk-block mb-1.5 h-3 w-2/3 rounded-sm" />
+                    <div className="sk-block h-3 w-1/2 rounded-sm" />
+                  </div>
+                ))}
               </div>
             )}
             {doTrack && !trackLoading && trackResults && trackResults.length === 0 && (

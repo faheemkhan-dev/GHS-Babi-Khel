@@ -21,6 +21,7 @@ import { examTypeLabel } from "@/utils/examTypeLabel";
 import {
   useAllExamSchedule, useUpsertExamSchedule, useDeleteExamEntry, useDeleteExamScheduleBatch,
 } from "@/hooks/useNewFeatures";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
 
 const classes = ["6", "7", "8", "9", "10"];
 const getExamTypes = (cls: string) => ["9", "10"].includes(cls) ? ["Annual-I", "Annual-II"] : ["1st Semester", "2nd Semester"];
@@ -45,7 +46,7 @@ const timeRange = (start?: string | null, end?: string | null) => `${fmt12(start
 
 // Shared mobile-safe field + thin-button styles (16px font on mobile prevents iOS focus-zoom)
 const fieldCls = "h-9 w-full min-w-0 rounded-full border-border/60 bg-card px-3.5 text-base shadow-none sm:text-sm [&::-webkit-date-and-time-value]:text-left";
-const thinBtn = "h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold shadow-none [&_svg]:size-3.5";
+const thinBtn = "min-w-0 gap-1.5 whitespace-nowrap [&_svg]:size-3.5";
 
 function Section({ n, title, aside, children }: { n: number; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -564,10 +565,10 @@ export default function AdminExamSchedule() {
           )}
         </div>
         <div className="relative mt-3 grid grid-cols-2 gap-2 border-t border-border/60 pt-3 sm:flex sm:flex-wrap">
-          <Button size="sm" onClick={openAutoFill} className={`${thinBtn} flex-1 bg-primary text-primary-foreground hover:bg-primary/90 sm:flex-none`}>
+          <Button size="sm" onClick={openAutoFill} className={`${INK_BTN} flex-1 sm:flex-none`}>
             <Wand2 /> Auto Fill
           </Button>
-          <Button size="sm" variant="outline" onClick={() => { setExportCls(bulkCls); setExportExam(bulkExam); setExportTerm(getExamTypes(bulkCls).indexOf(bulkExam) === 1 ? 1 : 0); setExportOpen(true); }} className={`${thinBtn} flex-1 border-border/60 sm:flex-none`}>
+          <Button size="sm" variant="outline" onClick={() => { setExportCls(bulkCls); setExportExam(bulkExam); setExportTerm(getExamTypes(bulkCls).indexOf(bulkExam) === 1 ? 1 : 0); setExportOpen(true); }} className={`${INK_BTN} flex-1 sm:flex-none`}>
             <Download /> Download PDF
           </Button>
         </div>
@@ -633,8 +634,8 @@ export default function AdminExamSchedule() {
               aside={
                 <div className="flex shrink-0 items-center gap-2.5 text-[11px] font-semibold">
                   <span className="text-muted-foreground">{afSelectedSubjects.length}/{getSubjects(bulkCls).length}</span>
-                  <button type="button" onClick={() => setAfSelectedSubjects(getSubjects(bulkCls))} className="text-primary">All</button>
-                  <button type="button" onClick={() => setAfSelectedSubjects([])} className="text-muted-foreground">None</button>
+                  <button type="button" onClick={() => setAfSelectedSubjects(getSubjects(bulkCls))} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>All</button>
+                  <button type="button" onClick={() => setAfSelectedSubjects([])} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>None</button>
                 </div>
               }
             >
@@ -647,7 +648,7 @@ export default function AdminExamSchedule() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleAfSubject(s)}
-                      className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border/60 bg-card text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+                      className={`${INK_TOGGLE} ${on ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
                     >
                       {on && <Check className="h-3 w-3" />}
                       {s}
@@ -693,7 +694,7 @@ export default function AdminExamSchedule() {
                       setAfOverrides(cur => ({ ...cur, [subj]: { start: afDefaultStart, end: afDefaultEnd } }));
                       setAfCustomizing("");
                     }}
-                    className="h-9 w-9 shrink-0 rounded-full border-border/60 p-0 shadow-none"
+                    className={`${INK_BTN} ${INK_ICON} w-9 shrink-0`}
                   >
                     <Plus />
                   </Button>
@@ -709,7 +710,7 @@ export default function AdminExamSchedule() {
                             type="button"
                             aria-label={`Remove custom time for ${s}`}
                             onClick={() => { clearAfOverride(s); setAfCustomizing(""); }}
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
+                            className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 items-center justify-center`}
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -748,7 +749,7 @@ export default function AdminExamSchedule() {
                     type="button"
                     aria-label="Decrease rest days"
                     onClick={() => setAfGapDays(String(Math.max(0, gapNum - 1)))}
-                    className="flex h-8 w-8 items-center justify-center text-muted-foreground active:text-primary"
+                    className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 items-center justify-center`}
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -764,7 +765,7 @@ export default function AdminExamSchedule() {
                     type="button"
                     aria-label="Increase rest days"
                     onClick={() => setAfGapDays(String(Math.min(99, gapNum + 1)))}
-                    className="flex h-8 w-8 items-center justify-center text-muted-foreground active:text-primary"
+                    className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 items-center justify-center`}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -790,8 +791,8 @@ export default function AdminExamSchedule() {
           </div>
 
           <DialogFooter className="flex-row gap-2 border-t border-border/60 bg-card px-4 py-3 sm:justify-end sm:space-x-0">
-            <Button variant="outline" size="sm" onClick={() => setAutoFillOpen(false)} className={`${thinBtn} flex-1 sm:flex-none`}>Cancel</Button>
-            <Button size="sm" onClick={runAutoFill} disabled={saving} className={`${thinBtn} flex-1 sm:flex-none`}>
+            <Button variant="outline" size="sm" onClick={() => setAutoFillOpen(false)} className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</Button>
+            <Button size="sm" onClick={runAutoFill} disabled={saving} className={`${INK_BTN} flex-1 sm:flex-none`}>
               {saving ? <Loader2 className="animate-spin" /> : <Wand2 />} Generate &amp; Save
             </Button>
           </DialogFooter>
@@ -816,14 +817,14 @@ export default function AdminExamSchedule() {
               <button
                 type="button"
                 onClick={() => setExportScope("single")}
-                className={`h-8 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all ${exportScope === "single" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportScope === "single" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
               >
                 Single Class
               </button>
               <button
                 type="button"
                 onClick={() => setExportScope("all")}
-                className={`h-8 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all ${exportScope === "all" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportScope === "all" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
               >
                 All Classes
               </button>
@@ -855,7 +856,7 @@ export default function AdminExamSchedule() {
                       key={t}
                       type="button"
                       onClick={() => setExportTerm(t)}
-                      className={`h-8 min-w-0 flex-1 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all ${exportTerm === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportTerm === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
                     >
                       {t === 0 ? "1st Term" : "2nd Term"}
                     </button>
@@ -870,8 +871,8 @@ export default function AdminExamSchedule() {
           </div>
 
           <DialogFooter className="flex-row gap-2 border-t border-border/60 bg-card px-4 py-3 sm:justify-end sm:space-x-0">
-            <Button variant="outline" size="sm" onClick={() => setExportOpen(false)} className={`${thinBtn} flex-1 sm:flex-none`}>Cancel</Button>
-            <Button size="sm" onClick={runExport} className={`${thinBtn} flex-1 sm:flex-none`}><Download /> Download</Button>
+            <Button variant="outline" size="sm" onClick={() => setExportOpen(false)} className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</Button>
+            <Button size="sm" onClick={runExport} className={`${INK_BTN} flex-1 sm:flex-none`}><Download /> Download</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -885,7 +886,7 @@ export default function AdminExamSchedule() {
                 key={c}
                 type="button"
                 onClick={() => { setFilterCls(c); setFilterExam(getExamTypes(c)[0]); }}
-                className={`h-8 shrink-0 rounded-full px-4 text-xs font-semibold whitespace-nowrap transition-all ${filterCls === c ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${filterCls === c ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
               >
                 Class {c}
               </button>
@@ -901,7 +902,7 @@ export default function AdminExamSchedule() {
                   key={e}
                   type="button"
                   onClick={() => setFilterExam(e)}
-                  className={`h-8 shrink-0 rounded-full px-4 text-xs font-semibold whitespace-nowrap transition-all ${filterExam === e ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                  className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${filterExam === e ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
                 >
                   {examTypeLabel(e)}
                 </button>
@@ -912,7 +913,7 @@ export default function AdminExamSchedule() {
           {filtered.length > 0 && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" variant="outline" className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                <Button size="sm" variant="outline" className={`${INK_BTN_DANGER} min-w-0`}>
                   <Trash2 /> Delete Schedule
                 </Button>
               </AlertDialogTrigger>
@@ -922,8 +923,8 @@ export default function AdminExamSchedule() {
                   <AlertDialogDescription>This removes all {filtered.length} exam entries for this class and exam type at once. This cannot be undone.</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                  <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDeleteClassSchedule} disabled={deletingClass} className="h-9 flex-1 rounded-full bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none">
+                  <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDeleteClassSchedule} disabled={deletingClass} className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}>
                     {deletingClass && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Delete All
                   </AlertDialogAction>
                 </AlertDialogFooter>
@@ -935,7 +936,24 @@ export default function AdminExamSchedule() {
 
       {/* ── Schedule list ── */}
       {isLoading ? (
-        <Skeleton className="h-32 rounded-2xl" />
+        // Date-sheet shaped skeleton: one card per exam day (date block +
+        // subject rows), mirroring the schedule list that is loading.
+        <div className="space-y-3" role="status" aria-label="Loading date sheet">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="sk-stagger rounded-2xl border border-border/60 bg-card p-4">
+              <div className="mb-3 flex items-center gap-3">
+                <Skeleton className="h-11 w-11 rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                {[...Array(3)].map((_, j) => <Skeleton key={j} className="h-9 rounded-lg" />)}
+              </div>
+            </div>
+          ))}
+        </div>
       ) : sortedFiltered.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/20 px-4 py-8 text-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -976,7 +994,7 @@ export default function AdminExamSchedule() {
               </div>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button size="sm" variant="ghost" aria-label={`Delete ${e.subject}`} className="h-8 w-8 shrink-0 self-start rounded-full p-0 text-muted-foreground hover:text-destructive [&_svg]:size-3.5">
+                  <Button size="sm" variant="ghost" aria-label={`Delete ${e.subject}`} className={`${INK_BTN} ${INK_ICON} w-8 shrink-0 self-start`}>
                     <Trash2 />
                   </Button>
                 </AlertDialogTrigger>
@@ -986,8 +1004,8 @@ export default function AdminExamSchedule() {
                     <AlertDialogDescription>{e.subject} · {format(parseD(e.exam_date), "dd MMM yyyy")}</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter className="flex-row gap-2 sm:space-x-0">
-                    <AlertDialogCancel className="mt-0 h-9 flex-1 rounded-full px-4 text-xs font-semibold shadow-none sm:flex-none">Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => deleteEntry.mutateAsync(e.id)} className="h-9 flex-1 rounded-full bg-destructive px-4 text-xs font-semibold shadow-none text-destructive-foreground sm:flex-none">Delete</AlertDialogAction>
+                    <AlertDialogCancel className={`${INK_BTN} flex-1 sm:flex-none`}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => deleteEntry.mutateAsync(e.id)} className={`${INK_BTN_DANGER} flex-1 sm:flex-none`}>Delete</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

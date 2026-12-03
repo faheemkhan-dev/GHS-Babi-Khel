@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Lock, Loader2, GraduationCap } from "lucide-react";
 import { supabase, signOutSafely } from "@/lib/supabase";
+import { SkeletonAuthPage } from "@/components/shared/SkeletonPages";
 import toast from "react-hot-toast";
 
 type PageState = "loading" | "ready" | "invalid";
@@ -90,16 +91,10 @@ const ResetPassword = () => {
     }
   };
 
-  // Show spinner while waiting for Supabase to exchange the recovery code
+  // Show a skeleton shaped like the reset form while Supabase exchanges the
+  // recovery code (was: bare spinner).
   if (pageState === "loading") {
-    return (
-      <div className="min-h-screen bg-secondary/60 flex items-center justify-center p-4">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-on-hero mx-auto mb-3" />
-          <p className="text-sm text-on-hero-soft">Verifying reset link…</p>
-        </div>
-      </div>
-    );
+    return <SkeletonAuthPage />;
   }
 
   // Invalid / expired link

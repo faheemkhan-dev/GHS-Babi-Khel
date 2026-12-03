@@ -910,9 +910,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
                       <span className="text-[8px] leading-tight font-semibold text-[#969696]">QR unavailable — it will be on the downloaded slip</span>
                     </div>
                   ) : (
-                    <div className="w-[84px] h-[84px] grid place-items-center" aria-label="Preparing QR code">
-                      <Loader2 className="w-5 h-5 animate-spin text-[#b4b4b4]" />
-                    </div>
+                    <div className="sk-block h-[84px] w-[84px] rounded-sm" aria-label="Preparing QR code" />
                   )}
                 </div>
               </div>

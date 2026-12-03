@@ -44,6 +44,7 @@ import {
 import { useAllExamSchedule } from "@/hooks/useNewFeatures";
 import { useExamSessions } from "@/hooks/useExamAttendance";
 import { useQueryClient } from "@tanstack/react-query";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 
 // ── Live Date Sheet helpers (bug fix — see comments near their call sites) ──
 const todayLocalDateStr = (): string => {
@@ -154,7 +155,7 @@ const PlansPicker = ({ onOpenPlan }: { onOpenPlan: (id: string) => void }) => {
               <button
                 key={p.id}
                 onClick={() => onOpenPlan(p.id)}
-                className="group min-w-0 rounded-2xl border border-border/60 bg-card p-3.5 text-left shadow-sm transition-all hover:border-primary/40 hover:shadow-md active:scale-[0.99]"
+                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0`}
               >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h3 className="min-w-0 break-words text-sm font-semibold leading-snug text-foreground">{p.title}</h3>
@@ -514,7 +515,7 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
   if (loadingPlan || !plan) {
     return (
       <div className="space-y-4">
-        <Button variant="ghost" size="sm" onClick={onBack} className="h-9 min-w-0 gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold shadow-none"><ArrowLeft className="w-4 h-4" /> Back</Button>
+        <Button variant="ghost" size="sm" onClick={onBack} className={`${INK_BTN} min-w-0`}><ArrowLeft className="w-4 h-4" /> Back</Button>
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-64 rounded-xl" />
       </div>
@@ -545,7 +546,7 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
         <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-primary to-[hsl(43_89%_58%)]" />
         <div className="py-3.5 pl-5 pr-3.5 sm:py-4 sm:pl-6 sm:pr-4">
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="icon" aria-label="Back" onClick={onBack} className="h-8 w-8 shrink-0 rounded-[3px] shadow-none">
+            <Button variant="outline" size="icon" aria-label="Back" onClick={onBack} className={`${INK_BTN} ${INK_ICON} w-8 shrink-0`}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div className="min-w-0 flex-1">
@@ -717,7 +718,7 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
                     <button
                       type="button"
                       onClick={() => setOpenAbsent(p => ({ ...p, [r.roomName]: !p[r.roomName] }))}
-                      className="flex h-8 w-full items-center justify-between gap-2 rounded-full border border-border/60 bg-muted/40 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full items-center justify-between`}
                       aria-expanded={open}
                     >
                       <span className="flex min-w-0 items-center gap-1.5"><XCircle className="h-3.5 w-3.5 shrink-0 text-red-500" /> Absent students ({absentList.length})</span>
@@ -1016,7 +1017,7 @@ const AbsenteePdfButton = ({ plan, rows, tally, papers }: {
       disabled={busy}
       variant="default"
       size="sm"
-      className="h-9 w-full min-w-0 gap-2 whitespace-nowrap rounded-[3px] px-4 text-[11px] font-semibold uppercase tracking-wide shadow-none sm:w-auto sm:min-w-[180px]"
+      className={`${INK_BTN} w-full min-w-0 sm:w-auto sm:min-w-[180px]`}
     >
       {busy ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
       <span>Absentee PDF</span>

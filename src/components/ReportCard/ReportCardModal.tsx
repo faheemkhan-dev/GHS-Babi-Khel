@@ -706,9 +706,10 @@ export default function ReportCardModal({ open, onClose }: Props) {
                 <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-card p-3.5 shadow-sm">
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
                   <div className="mb-2.5 flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Loader2 className="h-[18px] w-[18px] animate-spin" />
-                    </span>
+                    {/* Skeleton chip in place of the old spinning circle — the
+                        card below already carries the real progress (count,
+                        percent, bars), so nothing informative is lost. */}
+                    <span className="sk-block h-9 w-9 shrink-0 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] font-semibold leading-snug text-foreground">
                         {fetchMode === "combined"

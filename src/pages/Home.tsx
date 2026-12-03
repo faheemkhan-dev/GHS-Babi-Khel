@@ -471,9 +471,12 @@ function GlobalDefinitionPopup() {
       {/* Body */}
       <div className="p-3 text-xs space-y-1.5">
         {popup.loading ? (
-          <div className="flex items-center gap-2 text-muted-foreground py-2">
-            <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            Looking up…
+          // Tiny inline skeleton — two definition lines shaped like the real
+          // dictionary entries that follow below.
+          <div className="space-y-1.5 py-2" role="status" aria-label="Looking up">
+            <div className="sk-block h-2.5 w-20 rounded-sm" />
+            <div className="sk-block h-3 w-full rounded-sm" />
+            <div className="sk-block h-3 w-3/4 rounded-sm" />
           </div>
         ) : !popup.entry ? (
           <p className="text-muted-foreground py-1">No definition found for "{popup.word}".</p>
@@ -593,11 +596,14 @@ function WordOfDaySection() {
           </ScrollReveal>
           <ScrollReveal delay={0.1}>
             <div className="max-w-2xl mx-auto">
+              {/* Skeleton of the word-of-the-day card: same gradient header,
+                  gray blocks where the word + meaning will appear. */}
               <div className="bg-card border border-gold/40 rounded-3xl overflow-hidden shadow-card">
                 <div className="bg-gradient-to-r from-primary via-primary to-primary/80 px-5 py-8">
-                  <div className="flex items-center justify-center gap-3">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span className="text-white/80 text-sm font-medium">Loading today's word…</span>
+                  <div className="space-y-2.5 text-center">
+                    <div className="sk-block mx-auto h-5 w-40 rounded-sm" style={{ ["--sk-i" as string]: 0 } as never} />
+                    <div className="sk-block mx-auto h-3.5 w-64 max-w-full rounded-sm" />
+                    <div className="sk-block mx-auto h-3.5 w-48 max-w-full rounded-sm" />
                   </div>
                 </div>
               </div>
