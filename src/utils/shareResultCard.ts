@@ -1798,7 +1798,7 @@ export async function saveBiseResultCard(d: BiseResultShareData): Promise<ShareO
 export async function captureNodeAsPngFile(
   node: HTMLElement,
   fileName: string,
-  opts: { brandLabel?: string; keepTheme?: boolean } = {},
+  opts: { brandLabel?: string; keepTheme?: boolean; pixelRatio?: number } = {},
 ): Promise<File | null> {
   try {
     const { toPng } = await import("html-to-image");
@@ -1824,7 +1824,7 @@ export async function captureNodeAsPngFile(
       const widthFloor = w0 > 0 ? 1080 / w0 : 2.5;
       const areaCap = w0 > 0 && h0 > 0 ? Math.sqrt(12_000_000 / (w0 * h0)) : 4;
       const dataUrl = await toPng(node, {
-        pixelRatio: Math.max(2, Math.min(3.5, widthFloor, areaCap)),
+        pixelRatio: opts.pixelRatio ?? Math.max(2, Math.min(3.5, widthFloor, areaCap)),
         cacheBust: true,
         backgroundColor: "#ffffff",
         style: { transform: "none" },
