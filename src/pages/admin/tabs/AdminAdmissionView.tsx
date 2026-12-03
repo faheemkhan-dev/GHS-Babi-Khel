@@ -11,6 +11,7 @@
 //   history   status timeline (what the applicant sees in their portal)
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { INK_BTN, INK_BTN_DANGER } from "@/lib/inkButton";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -496,9 +497,9 @@ export default function AdminAdmissionView({
                 )}
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => setAction(null)}
-                    className="h-9 flex-1 rounded-md text-xs font-bold">Cancel</Button>
+                    className={`${INK_BTN} h-9 flex-1`}>Cancel</Button>
                   <Button onClick={runAdmit} disabled={admitMut.isPending}
-                    className="h-9 flex-1 rounded-md bg-green-700 text-xs font-bold text-white hover:bg-green-800">
+                    className={`${INK_BTN} h-9 flex-1`}>
                     {admitMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Confirm Admission"}
                   </Button>
                 </div>
@@ -531,9 +532,9 @@ export default function AdminAdmissionView({
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => setAction(null)}
-                    className="h-9 flex-1 rounded-md text-xs font-bold">Cancel</Button>
+                    className={`${INK_BTN} h-9 flex-1`}>Cancel</Button>
                   <Button variant="destructive" onClick={runReject} disabled={rejectMut.isPending}
-                    className="h-9 flex-1 rounded-md text-xs font-bold">
+                    className={`${INK_BTN_DANGER} h-9 flex-1`}>
                     {rejectMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Reject"}
                   </Button>
                 </div>
