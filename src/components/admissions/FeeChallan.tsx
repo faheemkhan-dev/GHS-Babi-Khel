@@ -304,7 +304,7 @@ export default function FeeChallan({
       
       // ── PAYMENT INSTRUCTIONS ──
       const paymentMethods = voucher.bank_details?.payment_methods || [];
-      const hasOnlinePayment = paymentMethods.length > 0 && 
+      const hasPaymentAccounts = paymentMethods.length > 0 && 
         paymentMethods.some(pm => pm.type !== "cash");
       
       let instrY = totalY + 20;
@@ -320,7 +320,7 @@ export default function FeeChallan({
       
       instrY += 8;
       
-      if (hasOnlinePayment && paymentMethods.length > 0) {
+      if (hasPaymentAccounts && paymentMethods.length > 0) {
         doc.setFontSize(8);
         doc.setFont("helvetica", "normal");
         doc.setTextColor(...DARK_INK);
@@ -488,7 +488,7 @@ export default function FeeChallan({
 
   // Voucher found - display challan
   const paymentMethods = voucher.bank_details?.payment_methods || [];
-  const hasOnlinePayment = paymentMethods.length > 0 && 
+  const hasPaymentAccounts = paymentMethods.length > 0 && 
     paymentMethods.some(pm => pm.type !== "cash");
   
   const feeTypeLabel = voucher.fee_items[0]?.fee_type === "migration" 
@@ -639,7 +639,7 @@ export default function FeeChallan({
           </div>
 
           {/* Payment Methods Section */}
-          {hasOnlinePayment ? (
+          {hasPaymentAccounts ? (
             <div className="space-y-3">
               <p className="font-semibold text-sm flex items-center gap-2" style={{ color: "#2d231e" }}>
                 <Wallet className="w-4 h-4" style={{ color: "#785032" }} /> 
