@@ -401,14 +401,6 @@ const ROUTES: RouteSEO[] = [
     breadcrumbs: () => [baseBreadcrumb, { name: "Admissions", path: "/admission" }, { name: "My Application", path: "/admission/portal" }],
   },
   {
-    pattern: "/admission/verify",
-    title: "Verify Application — GHS Babi Khel Admit Card",
-    description:
-      "Verify a GHS Babi Khel admission application or admit card by its reference number.",
-    keywords: "GHS Babi Khel verify, admit card verification, admission reference number",
-    breadcrumbs: () => [baseBreadcrumb, { name: "Admissions", path: "/admission" }, { name: "Verify", path: "/admission/verify" }],
-  },
-  {
     pattern: "/notices/:id",
     title: "School Notice — GHS Babi Khel",
     description: "Read the full school notice from Government High School Babi Khel.",
