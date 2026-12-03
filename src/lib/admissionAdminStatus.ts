@@ -21,29 +21,25 @@ export const STATUS_CONFIG: Record<AdmissionStatus, AdminStatusMeta> = {
   rejected:            { label: "Not Eligible",        badge: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800",                 desc: "Does not meet eligibility criteria" },
   documents_missing:   { label: "Docs Missing",        badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800",     desc: "Student needs to bring missing documents" },
   documents_verified:  { label: "Docs Verified",       badge: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/30 dark:text-teal-300 dark:border-teal-800",           desc: "All documents verified at office" },
-  interview_scheduled: { label: "Interview Scheduled", badge: "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/30 dark:text-cyan-300 dark:border-cyan-800",           desc: "Interview slot booked" },
-  interview_completed: { label: "Interview Done",      badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800", desc: "Interview completed successfully" },
   waitlisted:          { label: "Waitlisted",          badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800",     desc: "Waiting for a seat to open" },
   merit_listed:        { label: "Merit Listed 🎉",     badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800",     desc: "Selected in a published merit list — seat confirmed by merit" },
   admitted:            { label: "Admitted ✅",         badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800", desc: "Fully admitted — enrolled in students register" },
-  admit_card_issued:   { label: "Admit Card Issued",   badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800", desc: "Admit card generated and issued" },
 };
 
 /** Status picker groups in the Application View → Status tab. */
 export const STATUS_GROUPS: { title: string; items: AdmissionStatus[] }[] = [
-  { title: "Review",   items: ["pending", "under_review", "documents_missing", "documents_verified"] },
-  { title: "Interview", items: ["interview_scheduled", "interview_completed", "waitlisted"] },
-  { title: "Decision", items: ["approved", "merit_listed", "admitted", "admit_card_issued", "rejected"] },
+  { title: "Review",   items: ["pending", "under_review", "documents_missing", "documents_verified", "waitlisted"] },
+  { title: "Decision", items: ["approved", "merit_listed", "admitted", "rejected"] },
 ];
 
 /** List filter chips (Applications tab). `match` decides which rows each chip shows. */
 export const FILTER_CHIPS: { key: string; label: string; match: (s: AdmissionStatus) => boolean }[] = [
   { key: "all",       label: "All",          match: () => true },
   { key: "new",       label: "New",          match: (s) => s === "pending" },
-  { key: "review",    label: "In Review",    match: (s) => ["under_review", "documents_missing", "documents_verified", "interview_scheduled", "interview_completed", "waitlisted"].includes(s) },
+  { key: "review",    label: "In Review",    match: (s) => ["under_review", "documents_missing", "documents_verified", "waitlisted"].includes(s) },
   { key: "eligible",  label: "Eligible",     match: (s) => s === "approved" },
   { key: "merit",     label: "Merit Listed", match: (s) => s === "merit_listed" },
-  { key: "admitted",  label: "Admitted",     match: (s) => s === "admitted" || s === "admit_card_issued" },
+  { key: "admitted",  label: "Admitted",     match: (s) => s === "admitted" },
   { key: "rejected",  label: "Not Eligible", match: (s) => s === "rejected" },
 ];
 
