@@ -31,7 +31,7 @@ import { turnstileEnabled, verifyTurnstile } from "@/lib/turnstile";
 const TrackResult = lazy(() => import("@/components/admissions/TrackResult"));
 const ClassesAndSeats = lazy(() => import("@/components/admissions/ClassesAndSeats"));
 const AdmissionMeritLists = lazy(() => import("@/components/admissions/AdmissionMeritLists"));
-const OnlinePayPanel = lazy(() => import("@/components/admissions/OnlinePayPanel"));
+const FeePaymentPanel = lazy(() => import("@/components/admissions/FeePaymentPanel"));
 
 type View = "home" | "apply" | "track" | "success" | "eligibility";
 
@@ -1331,10 +1331,10 @@ const Admission = () => {
                 </Button>
               ) : null}
 
-              {/* Pay Processing Fee card (GHSS OnlinePayPanel) */}
+              {/* Pay Processing Fee card (school accounts + WhatsApp verification) */}
               {referenceNo && Number(settings?.processing_fee ?? 0) > 0 && (
                 <Suspense fallback={null}>
-                  <OnlinePayPanel
+                  <FeePaymentPanel
                     referenceNo={referenceNo}
                     bFormNo={(form.b_form_no || "").replace(/[^0-9]/g, "")}
                     processingFee={Number(settings?.processing_fee ?? 0)}
