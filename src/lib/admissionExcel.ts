@@ -193,7 +193,7 @@ export async function exportApplicationsExcel(rows: Admission[], sessionYear?: s
   const pending = rows.filter((r) => r.payment_status === "pending").length;
   const rejectedFee = rows.filter((r) => r.payment_status === "rejected").length;
   const feeSum = rows.filter((r) => r.payment_status === "paid").reduce((a, r) => a + (r.processing_fee || 0), 0);
-  const admitted = rows.filter((r) => ["admitted", "admit_card_issued"].includes(r.status)).length;
+  const admitted = rows.filter((r) => r.status === "admitted").length;
   const lines: Array<[string, number | string]> = [
     ["Total Applications", total],
     ["Processing Fee Paid", paid],
@@ -300,7 +300,7 @@ export async function downloadWalkinTemplate(): Promise<void> {
   dropdown(5, ["6", "7", "8", "9", "10"]);            // E — Class
   dropdown(6, ["fresh", "migration"]);                  // F — Type
   dropdown(11, ["yes", "no"]);                          // K — Fee Paid
-  dropdown(12, ["cash", "bank", "easypaisa", "jazzcash", "safepay", "other"]); // L — Method
+  dropdown(12, ["cash", "bank", "easypaisa", "jazzcash", "other"]); // L — Method
 
   // Help sheet
   const help = wb.addWorksheet("Help");
@@ -443,7 +443,7 @@ export async function parseWalkinImport(file: File): Promise<WalkinParseResult> 
       previous_marks: get("previous_marks"),
       year_of_passing: get("year_of_passing"),
       paid: ["yes", "y", "1", "true", "paid"].includes(paidRaw),
-      payment_method: ["bank", "easypaisa", "jazzcash", "cash", "safepay", "other"].includes(method) ? method : "cash",
+      payment_method: ["bank", "easypaisa", "jazzcash", "cash", "other"].includes(method) ? method : "cash",
       payment_receipt: get("payment_receipt"),
       home_address: get("home_address"),
     });
