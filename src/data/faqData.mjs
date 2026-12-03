@@ -264,7 +264,7 @@ export function buildFaqItems(rawLive = null) {
     "How can I track my admission application status?",
     `Open ${SITE}/admission, go to Track Application and search with your reference number, your B-Form number or your contact number — any one works. ` +
       `For the full personal dashboard (status timeline, fee/challan, merit-list outcome, school notes) open the Applicant Portal at ${SITE}/admission/portal and enter your reference number together with the B-Form number. ` +
-      `Statuses you may see: pending, under review, documents missing, documents verified, interview scheduled/completed, waitlisted, merit listed, approved, rejected, admitted and admit card issued.`
+      `Statuses you may see: pending, under review, documents missing, documents verified, waitlisted, merit listed, approved, rejected and admitted.`
   );
 
   // 7. Merit list (admission) — live when lists are published.
