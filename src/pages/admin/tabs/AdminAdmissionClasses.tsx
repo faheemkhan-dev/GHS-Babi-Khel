@@ -129,7 +129,7 @@ export default function AdminAdmissionClasses() {
                         onClick={() => saveSeats(r.class)}
                         disabled={setSeatsMut.isPending}
                         aria-label={`Save class ${r.class} seats`}
-                        className="absolute left-1/2 top-0 ml-10 grid h-8 w-8 place-items-center rounded-md bg-primary text-primary-foreground active:opacity-80 disabled:opacity-60"
+                        className="absolute left-1/2 top-0 ml-10 grid h-8 w-8 place-items-center rounded-none border border-foreground bg-white text-black shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
                       >
                         {setSeatsMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-4 w-4" />}
                       </button>
@@ -151,7 +151,7 @@ export default function AdminAdmissionClasses() {
                         onClick={() => saveDate(r.class)}
                         disabled={setSeatsMut.isPending}
                         aria-label={`Save class ${r.class} last date`}
-                        className="absolute left-1/2 top-0 ml-[72px] grid h-8 w-8 place-items-center rounded-md bg-primary text-primary-foreground active:opacity-80 disabled:opacity-60"
+                        className="absolute left-1/2 top-0 ml-[72px] grid h-8 w-8 place-items-center rounded-none border border-foreground bg-white text-black shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
                       >
                         {setSeatsMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-4 w-4" />}
                       </button>
