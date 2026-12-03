@@ -119,11 +119,8 @@ const STATUS_TEXT = {
   rejected: "There is an update on your application. Please check the status.",
   documents_missing: "Documents are missing from your application. Please check.",
   documents_verified: "Your documents have been verified.",
-  interview_scheduled: "An interview has been scheduled for you.",
-  interview_completed: "Your interview is marked complete.",
   waitlisted: "You have been placed on the waiting list.",
   admitted: "Congratulations! You have been admitted.",
-  admit_card_issued: "Your admit card has been issued.",
 };
 
 /**
