@@ -5,8 +5,7 @@ import { uploadToCloudinary } from "@/lib/cloudinary";
 export type AdmissionType   = "fresh" | "migration";
 export type AdmissionStatus =
   | "pending" | "under_review" | "approved" | "rejected" | "documents_missing"
-  | "documents_verified" | "interview_scheduled" | "interview_completed"
-  | "waitlisted" | "merit_listed" | "admitted" | "admit_card_issued";
+  | "documents_verified" | "waitlisted" | "merit_listed" | "admitted";
 export type AdmissionPaymentStatus = "pending" | "paid" | "rejected";
 
 /**
