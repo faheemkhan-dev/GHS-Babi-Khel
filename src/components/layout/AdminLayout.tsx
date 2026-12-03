@@ -160,13 +160,13 @@ SectionedNav.displayName = "SectionedNav";
 /* ── Footer action: Main Website (Sign Out lives in the top header bar) ─── */
 const SidebarFooter = ({ onItemClick }: { onItemClick?: () => void }) => (
   <div className="px-3 py-2 border-t border-border/60 bg-card">
-    <div className="grid grid-cols-1 gap-2">
+    <div className="flex justify-center">
       <Link
         to="/"
         onClick={onItemClick}
-        className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/20 bg-primary/5 px-2 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10"
+        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground bg-white px-4 text-[11.5px] font-bold text-black shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
       >
-        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+        <ExternalLink className="h-3 w-3 shrink-0" />
         <span className="truncate">Main Website</span>
       </Link>
     </div>
@@ -374,11 +374,9 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-[2px]" onClick={() => setSidebarOpen(false)} />
           <div className="relative w-[290px] bg-card h-full shadow-2xl flex flex-col animate-in slide-in-from-left duration-200">
-            <div className="flex items-center justify-end p-3 border-b border-border/60">
-              <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-secondary shrink-0" aria-label="Close menu">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            <button onClick={() => setSidebarOpen(false)} className="absolute right-2 top-2 z-10 p-2 rounded-xl hover:bg-secondary" aria-label="Close menu">
+              <X className="w-5 h-5" />
+            </button>
             <nav ref={mobileNavRef} className="flex-1 overflow-y-auto px-3 py-4 admin-nav-scroll">
               <SectionedNav activeTab={activeTab} onTabChange={onTabChange} onItemClick={() => setSidebarOpen(false)} />
             </nav>
