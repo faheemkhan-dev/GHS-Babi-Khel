@@ -273,7 +273,7 @@ export default function AdmissionPortal() {
               <CardContent className="space-y-2 p-4 text-xs text-muted-foreground">
                 <p className="text-sm font-semibold text-foreground">What happens next:</p>
                 <p className="flex items-start gap-2"><span className="font-bold text-primary">1.</span> Save your Reference Number — it is on every document.</p>
-                <p className="flex items-start gap-2"><span className="font-bold text-primary">2.</span> Pay the processing fee (online or manual), then seats are filled through the Merit List.</p>
+                <p className="flex items-start gap-2"><span className="font-bold text-primary">2.</span> Pay the processing fee to a school account and verify it on WhatsApp, then seats are filled through the Merit List.</p>
                 <p className="flex items-start gap-2"><span className="font-bold text-primary">3.</span> Track your status any time — this dashboard stays on this device until you exit.</p>
               </CardContent>
             </Card>
