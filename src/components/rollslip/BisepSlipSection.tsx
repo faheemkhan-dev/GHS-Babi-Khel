@@ -26,7 +26,7 @@
  * button builds a real .ics of the paper schedule + practicals with
  * reminders — the identical Add-to-Calendar sheet the school slips use.
  */
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import {
   Search, Download, Share2, Loader2, ArrowLeft, AlertCircle,
@@ -39,7 +39,7 @@ import {
   type BisepSlip, type BisepSlipRow,
 } from "@/hooks/useBisepSlip";
 import type { ExamScheduleEntry } from "@/hooks/useNewFeatures";
-import { shareResultCardNode, toastShareOutcome } from "@/utils/shareResultCard";
+import { captureNodeAsPngFile, sharePngFile, toastShareOutcome } from "@/utils/shareResultCard";
 
 const AddToCalendarSheet = lazy(() => import("@/components/rollslip/AddToCalendarSheet"));
 
@@ -106,11 +106,7 @@ const ghostBtn =
 function BisepSectionHeading() {
   return (
     <div className="text-center mb-4 sm:mb-8">
-      <span className="inline-flex items-center gap-2 rounded-full border border-azure/40 bg-azure-soft px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-azure-strong dark:text-azure">
-        <Landmark className="h-3 w-3" />
-        BISE Peshawar Roll No. Slips
-      </span>
-      <h2 className="mt-3 font-heading font-bold leading-[1.2] tracking-tight text-foreground text-[1.6rem] sm:text-4xl">
+      <h2 className="font-heading font-bold leading-[1.2] tracking-tight text-foreground text-[1.6rem] sm:text-4xl">
         <span className="block">BISE Peshawar Roll No. Slips</span>
       </h2>
       <div className="mt-4 flex items-center justify-center gap-2">
@@ -297,6 +293,31 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
   // The parsed slip — device cache first (24 h), then the board via the proxy.
   const slipQuery = useBisepSlip(row);
 
+  // Pre-capture the slip image while the student reads it, so Share can call
+  // navigator.share() immediately inside the tap. Capturing only AFTER the tap
+  // takes longer than the browser's tap window, which made Share fall back to
+  // a plain download.
+  const preparedRef = useRef<File | null>(null);
+  const slipFound = slipQuery.data?.status === "found";
+  const slipRollNo = slipQuery.data?.status === "found" ? slipQuery.data.slip.roll_no : "";
+  const slipNameForFile = slipQuery.data?.status === "found" ? (slipQuery.data.slip.name || "student") : "student";
+  useEffect(() => {
+    preparedRef.current = null;
+    if (!slipFound) return;
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      const node = slipCardRef.current;
+      if (!node) return;
+      const file = await captureNodeAsPngFile(
+        node,
+        `BISE-RollNoSlip-${slipRollNo}-${slipNameForFile.replace(/\s+/g, "_")}.png`,
+        { brandLabel: "Official Roll No. Slip", keepTheme: true },
+      );
+      if (!cancelled) preparedRef.current = file;
+    }, 700);
+    return () => { cancelled = true; window.clearTimeout(t); };
+  }, [slipFound, slipRollNo, slipNameForFile]);
+
   if (slipQuery.isLoading) {
     return (
       <div className="rs-fade-up mx-auto max-w-xl space-y-2.5">
@@ -367,8 +388,15 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
     if (sharing) return;
     setSharing(true);
     try {
-      const outcome = await shareResultCardNode(slipCardRef.current, {
-        fileName: `BISE-RollNoSlip-${slip.roll_no}-${(slip.name || "student").replace(/\s+/g, "_")}.png`,
+      const fileName = `BISE-RollNoSlip-${slip.roll_no}-${(slip.name || "student").replace(/\s+/g, "_")}.png`;
+      // Use the image prepared in advance (share fires inside the tap); only
+      // if it is not ready yet, capture now as a fallback.
+      let file = preparedRef.current;
+      if (!file && slipCardRef.current) {
+        file = await captureNodeAsPngFile(slipCardRef.current, fileName, { brandLabel: "Official Roll No. Slip", keepTheme: true });
+        preparedRef.current = file;
+      }
+      const outcome = await sharePngFile(file, {
         title: `BISE Peshawar Roll No. Slip — ${slip.name || slip.roll_no}`,
         text: `${slip.name || "Student"} — ${slip.exam_title || "HSSC"} Roll No. Slip (BISE Peshawar)${slip.center ? `. Centre: ${slip.center}` : ""}. Find yours: ${window.location.origin}/roll-no-slip`,
       });
@@ -384,11 +412,11 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
       <BisepSlipCard slip={slip} cardRef={slipCardRef} />
 
       {/* Compact board-slip actions: equal white buttons in one row. */}
-      <div className="mt-4 grid grid-cols-3 gap-1.5">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
         >
           {downloading ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate">Download</span>
@@ -398,14 +426,14 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
           disabled={sharing}
           aria-label="Share BISE Peshawar slip card"
           title="Share your slip"
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
         >
           {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
           <span>Share</span>
         </button>
         <button
           onClick={() => setShowCal(true)}
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-[3px] border border-foreground bg-white px-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-gray-50 active:scale-[0.98]"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
         >
           <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Add to Calendar</span>
@@ -487,7 +515,7 @@ function BisepSlipFinder() {
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
 
           {/* mode tabs — Previous Roll No ⇄ Name + Father Name (like the results card's mode tabs) */}
-          <div className="mb-3 grid grid-cols-2 gap-1 rounded-none border border-foreground bg-white p-1" role="tablist" aria-label="Search slip by">
+          <div className="mb-4 grid grid-cols-2 gap-2" role="tablist" aria-label="Search slip by">
             {([["name", "Name & Father Name"], ["pr", "Previous Roll No"]] as const).map(([m, label]) => (
               <button
                 key={m}
@@ -495,8 +523,8 @@ function BisepSlipFinder() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => { setMode(m); resetFinder(); }}
-                className={`h-9 rounded-none text-[13px] font-semibold transition-all ${
-                  mode === m ? "border border-foreground bg-white text-black shadow-sm" : "text-muted-foreground"}`}
+                className={`h-9 min-w-0 truncate rounded-none border-[1.5px] border-foreground px-1.5 text-[12.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${
+                  mode === m ? "bg-gold text-gold-ink" : "bg-white text-[#232323] hover:bg-[#f5f5f5]"}`}
               >
                 {label}
               </button>
