@@ -99,6 +99,10 @@ function slipToCalendarEntries(slip: BisepSlip): ExamScheduleEntry[] {
   return [...papers, ...practicals];
 }
 
+/** Shared slip image: fixed layout width (full table fits) x pixel ratio = 1800px wide HD PNG. */
+const SHARE_CARD_WIDTH = 600;
+const SHARE_PIXEL_RATIO = 3;
+
 const ghostBtn =
   "mx-auto mt-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-muted-foreground touch-manipulation transition-colors active:bg-muted hover:text-primary";
 
@@ -289,6 +293,10 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
   const [sharing, setSharing] = useState(false);
   const [showCal, setShowCal] = useState(false);
   const slipCardRef = useRef<HTMLDivElement | null>(null);
+  // Hidden fixed-width copy of the slip used ONLY for the shared image, so the
+  // picture is always the full, uncropped slip (the on-screen table scrolls
+  // sideways on phones and would be cut off) at high resolution.
+  const captureCardRef = useRef<HTMLDivElement | null>(null);
 
   // The parsed slip — device cache first (24 h), then the board via the proxy.
   const slipQuery = useBisepSlip(row);
@@ -306,12 +314,12 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
     if (!slipFound) return;
     let cancelled = false;
     const t = window.setTimeout(async () => {
-      const node = slipCardRef.current;
+      const node = captureCardRef.current;
       if (!node) return;
       const file = await captureNodeAsPngFile(
         node,
         `BISE-RollNoSlip-${slipRollNo}-${slipNameForFile.replace(/\s+/g, "_")}.png`,
-        { brandLabel: "Official Roll No. Slip", keepTheme: true },
+        { brandLabel: "Official Roll No. Slip", keepTheme: true, pixelRatio: SHARE_PIXEL_RATIO },
       );
       if (!cancelled) preparedRef.current = file;
     }, 700);
@@ -392,8 +400,8 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
       // Use the image prepared in advance (share fires inside the tap); only
       // if it is not ready yet, capture now as a fallback.
       let file = preparedRef.current;
-      if (!file && slipCardRef.current) {
-        file = await captureNodeAsPngFile(slipCardRef.current, fileName, { brandLabel: "Official Roll No. Slip", keepTheme: true });
+      if (!file && captureCardRef.current) {
+        file = await captureNodeAsPngFile(captureCardRef.current, fileName, { brandLabel: "Official Roll No. Slip", keepTheme: true, pixelRatio: SHARE_PIXEL_RATIO });
         preparedRef.current = file;
       }
       const outcome = await sharePngFile(file, {
@@ -410,6 +418,9 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
   return (
     <div className="rs-fade-up mx-auto max-w-xl">
       <BisepSlipCard slip={slip} cardRef={slipCardRef} />
+      <div aria-hidden="true" style={{ position: "fixed", left: -10000, top: 0, width: SHARE_CARD_WIDTH, pointerEvents: "none" }}>
+        <BisepSlipCard slip={slip} cardRef={captureCardRef} />
+      </div>
 
       {/* Compact board-slip actions: equal white buttons in one row. */}
       <div className="mt-4 grid grid-cols-3 gap-2">
@@ -436,7 +447,7 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
           className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
         >
           <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Add to Calendar</span>
+          <span className="truncate">Calendar</span>
         </button>
       </div>
 
@@ -499,10 +510,6 @@ function BisepSlipFinder() {
     setRows(null);
     setOpenRow(null);
   };
-
-  if (openRow) {
-    return <BisepSlipView row={openRow} />;
-  }
 
   const inputCls =
     "block w-full h-10 rounded-lg border border-border bg-muted/40 text-foreground placeholder:text-muted-foreground/60 text-[15px] leading-none focus:outline-none focus:border-gold focus:bg-background focus:ring-2 focus:ring-gold/25 transition-all";
@@ -611,6 +618,18 @@ function BisepSlipFinder() {
         </div>
       </div>
 
+      {/* ── Opened slip — shown BELOW the search card, which stays on screen ── */}
+      {openRow && (
+        <>
+          {rows && rows.length > 1 && (
+            <button onClick={() => setOpenRow(null)} className={ghostBtn + " mb-3 flex"}>
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to matches
+            </button>
+          )}
+          <BisepSlipView key={openRow.roll_no} row={openRow} />
+        </>
+      )}
+
       {/* ── Results ── */}
       {search.isPending && (
         <div className="mx-auto max-w-md space-y-2">
@@ -620,7 +639,7 @@ function BisepSlipFinder() {
         </div>
       )}
 
-      {!search.isPending && rows && rows.length === 1 && (
+      {!search.isPending && !openRow && rows && rows.length === 1 && (
         <div className="mx-auto max-w-md">
           <BisepMatchRow r={rows[0]} onOpen={setOpenRow} />
           <button onClick={resetFinder} className={ghostBtn + " flex"}>
@@ -629,7 +648,7 @@ function BisepSlipFinder() {
         </div>
       )}
 
-      {!search.isPending && rows && rows.length > 1 && (
+      {!search.isPending && !openRow && rows && rows.length > 1 && (
         <div className="mx-auto max-w-md space-y-2">
           <div className="flex items-start gap-2.5 rounded-xl border border-gold/40 bg-gold/5 p-3">
             <User className="mt-0.5 h-4 w-4 shrink-0 text-gold-strong" />
