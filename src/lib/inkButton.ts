@@ -14,3 +14,12 @@ export const INK_BTN_DANGER =
 
 /** Square icon-only button (pagination arrows, remove, save-tick …). */
 export const INK_ICON = "w-8 px-0";
+
+/* ── Toggle / chip buttons (class chips, semester pickers, tabs, Select All …) ──
+   Compose:  `${INK_TOGGLE} ${active ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`          */
+export const INK_TOGGLE =
+  "h-8 whitespace-nowrap rounded-none border border-foreground px-3 text-[11.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none";
+export const INK_TOGGLE_ON = "bg-gold text-gold-ink";
+export const INK_TOGGLE_OFF = "bg-white text-black hover:bg-[#f5f5f5]";
+/** Selected state for destructive pickers (e.g. the bulk-delete dialog). */
+export const INK_TOGGLE_ON_DANGER = "bg-red-600 text-white";
