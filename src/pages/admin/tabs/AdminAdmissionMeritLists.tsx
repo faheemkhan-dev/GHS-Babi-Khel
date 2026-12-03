@@ -9,6 +9,7 @@
 //   • View dialog: exactly what the public sees + inline editable remarks.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 import { useMemo, useState } from "react";
 import {
   Trophy, Zap, ScanSearch, Eye, Globe, GlobeLock, Trash2, Loader2,
@@ -242,12 +243,12 @@ function AutoMeritDialog({ open, onClose, presetListNo }: { open: boolean; onClo
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => run(true)} disabled={previewing || meritMut.isPending}
-              className="h-9 flex-1 gap-1.5 rounded-md text-xs font-bold">
+              className={`${INK_BTN} h-9 flex-1`}>
               {previewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />}
               Preview
             </Button>
             <Button onClick={() => run(false)} disabled={previewing || meritMut.isPending}
-              className="h-9 flex-1 gap-1.5 rounded-md text-xs font-bold">
+              className={`${INK_BTN} h-9 flex-1`}>
               {meritMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
               Generate{cls === "all" ? " All" : ` Class ${cls}`}
             </Button>
@@ -373,12 +374,12 @@ function ViewListDialog({ id, onClose }: { id: string | null; onClose: () => voi
 
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" size="sm" onClick={downloadPdf} disabled={pdfBusy}
-                  className="h-8 gap-1.5 rounded-md text-[11.5px] font-bold">
+                  className={`${INK_BTN}`}>
                   {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
                   Download PDF
                 </Button>
                 <Button variant="outline" size="sm" onClick={toggleNotListed} disabled={showMut.isPending}
-                  className="h-8 gap-1.5 rounded-md text-[11.5px] font-bold">
+                  className={`${INK_BTN}`}>
                   {data.list.show_not_listed ? <><EyeOff className="h-3.5 w-3.5" /> Hide Not-Listed Names</> : <><EyeIcon className="h-3.5 w-3.5" /> Show Not-Listed Names</>}
                 </Button>
               </div>
@@ -411,7 +412,7 @@ function ViewListDialog({ id, onClose }: { id: string | null; onClose: () => voi
                         placeholder="Remark"
                         className="h-8 flex-1 rounded-md text-xs" />
                       <Button size="sm" variant="outline" onClick={() => saveRemark(e.id)} disabled={savingId === e.id}
-                        className="h-8 w-9 rounded-md p-0">
+                        className={`${INK_BTN} ${INK_ICON}`}>
                         {savingId === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                       </Button>
                     </div>
@@ -449,7 +450,7 @@ function ViewListDialog({ id, onClose }: { id: string | null; onClose: () => voi
                                 placeholder="—"
                                 className="h-8 w-36 rounded-md text-xs" />
                               <Button size="sm" variant="outline" onClick={() => saveRemark(e.id)} disabled={savingId === e.id}
-                                className="h-8 w-9 rounded-md p-0">
+                                className={`${INK_BTN} ${INK_ICON}`}>
                                 {savingId === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                               </Button>
                             </div>
@@ -549,7 +550,7 @@ export default function AdminAdmissionMeritLists() {
             </p>
           </div>
           <Button onClick={() => setAutoOpen(true)}
-            className="h-9 shrink-0 gap-1.5 whitespace-nowrap rounded-md px-5 text-xs font-bold">
+            className={`${INK_BTN} h-9 shrink-0`}>
             <Zap className="h-4 w-4" /> Generate Merit List
           </Button>
         </div>
@@ -618,17 +619,17 @@ export default function AdminAdmissionMeritLists() {
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
                             <Button size="sm" variant="outline" onClick={() => setViewId(r.id)}
-                              className="h-8 gap-1.5 rounded-md px-3 text-[11.5px] font-semibold">
+                              className={`${INK_BTN}`}>
                               <Eye className="h-3.5 w-3.5" /> View
                             </Button>
                             <Button size="sm" variant="outline" onClick={() => togglePublish(r)} disabled={publishMut.isPending}
-                              className="h-8 gap-1.5 rounded-md px-3 text-[11.5px] font-semibold">
+                              className={`${INK_BTN}`}>
                               {r.is_published ? <GlobeLock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
                               {r.is_published ? "Unpublish" : "Publish"}
                             </Button>
                             {!r.is_published && (
                               <Button size="sm" variant="outline" onClick={() => removeDraft(r)} disabled={deleteMut.isPending}
-                                className="h-8 gap-1.5 rounded-md border-red-300/70 px-3 text-[11.5px] font-semibold text-red-600 hover:bg-red-500/10 hover:text-red-700">
+                                className={`${INK_BTN_DANGER}`}>
                                 <Trash2 className="h-3.5 w-3.5" /> Delete
                               </Button>
                             )}
@@ -670,17 +671,17 @@ export default function AdminAdmissionMeritLists() {
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-1.5">
                       <Button size="sm" variant="outline" onClick={() => setViewId(r.id)}
-                        className="h-8 gap-1 rounded-md px-2 text-[11px] font-semibold">
+                        className={`${INK_BTN}`}>
                         <Eye className="h-3.5 w-3.5" /> View
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => togglePublish(r)} disabled={publishMut.isPending}
-                        className="h-8 gap-1 rounded-md px-2 text-[11px] font-semibold">
+                        className={`${INK_BTN}`}>
                         {r.is_published ? <GlobeLock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
                         {r.is_published ? "Unpublish" : "Publish"}
                       </Button>
                       {!r.is_published && (
                         <Button size="sm" variant="outline" onClick={() => removeDraft(r)} disabled={deleteMut.isPending}
-                          className="col-span-2 h-8 gap-1 rounded-md border-red-300/70 px-2 text-[11px] font-semibold text-red-600">
+                          className={`${INK_BTN_DANGER} col-span-2`}>
                           <Trash2 className="h-3.5 w-3.5" /> Delete draft
                         </Button>
                       )}
