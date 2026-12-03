@@ -62,6 +62,12 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   ref
 ) {
   const box = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  // Turnstile's flexible widget has a hard 300px minimum width. On narrow
+  // phone cards (< 300px of room) it used to be cut off; instead we render it
+  // at 300px and scale it down to fit, so the whole box (incl. the Cloudflare
+  // logo + Privacy / Terms links) is always visible.
+  const [scale, setScale] = useState(1);
   const widgetId = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
   onTokenRef.current = onToken;
@@ -76,6 +82,17 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   }, []);
 
   useImperativeHandle(ref, () => ({ reset }), [reset]);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const update = () => setScale(Math.min(1, el.clientWidth / 300) || 1);
+    update();
+    if (typeof ResizeObserver === "undefined") { window.addEventListener("resize", update); return () => window.removeEventListener("resize", update); }
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!turnstileEnabled || !box.current) return;
@@ -111,8 +128,14 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   return (
     <div className={className}>
       {/* The Turnstile rectangle mounts here (65px tall, full width). */}
-      <div className="min-h-[65px] w-full overflow-hidden rounded-md">
-        <div ref={box} className="w-full [&>div]:!w-full [&_iframe]:!w-full" />
+      <div ref={wrap} className="w-full overflow-hidden rounded-md" style={{ height: 65 * scale }}>
+        <div
+          ref={box}
+          className="[&>div]:!w-full [&_iframe]:!w-full"
+          style={scale < 1
+            ? { width: 300, transform: `scale(${scale})`, transformOrigin: "top left" }
+            : { width: "100%" }}
+        />
       </div>
       {status === "error" && (
         <div className="mt-1.5 text-[11px]" role="status" aria-live="polite">
