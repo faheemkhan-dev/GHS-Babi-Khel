@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Mail, Lock, GraduationCap, ArrowRight, Loader2, Clock, XCircle, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Mail, Lock, GraduationCap, ArrowRight, Loader2, Clock, XCircle, Eye, EyeOff } from "lucide-react";
 import { supabase, signOutSafely } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { useSchoolSettings, safeMediaUrl } from "@/hooks/useSchoolSettings";
@@ -287,17 +287,12 @@ const SignIn = () => {
               <button
                 type="submit"
                 disabled={loading || (turnstileEnabled && !captchaToken)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,hsl(43_89%_38%),hsl(40_90%_46%))] text-[14px] font-semibold text-white shadow-[0_8px_18px_-10px_hsl(43_89%_38%/0.8)] transition-[filter,transform] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-foreground bg-[linear-gradient(135deg,hsl(43_89%_52%),hsl(40_92%_60%))] text-[13px] font-bold uppercase tracking-[0.14em] text-[#1e1e1e] shadow-[3px_3px_0_hsl(var(--foreground))] transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_hsl(var(--foreground))] disabled:opacity-60 disabled:shadow-[3px_3px_0_hsl(var(--foreground))]"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                 {loading ? "Signing in..." : "Sign In"}
               </button>
             </form>
-
-            <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-border/60 pt-4 text-[10.5px] text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary/70" />
-              Secure, encrypted sign-in
-            </div>
           </div>
         </div>
       </motion.div>
