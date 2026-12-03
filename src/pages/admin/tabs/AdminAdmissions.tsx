@@ -18,6 +18,7 @@
 // AdminAdmissionView dialog.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { INK_BTN, INK_BTN_DANGER, INK_ICON } from "@/lib/inkButton";
 import { useMemo, useState, lazy, Suspense } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -185,18 +186,18 @@ function FeeDialog({ app, onClose }: { app: Admission; onClose: () => void }) {
                 <Button
                   onClick={() => run("paid")}
                   disabled={paymentMut.isPending}
-                  className="h-10 w-full gap-1.5 rounded-md bg-green-700 text-xs font-bold text-white shadow-none hover:bg-green-800"
+                  className={`${INK_BTN} h-9 w-full`}
                 >
                   {paymentMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Mark Fee Paid (Rs {app.processing_fee})
                 </Button>
                 {app.payment_status === "rejected" ? (
                   <Button variant="ghost" onClick={() => run("pending")} disabled={paymentMut.isPending}
-                    className="h-9 w-full rounded-md text-xs font-semibold">Reset to Fee Pending</Button>
+                    className={`${INK_BTN} h-9 w-full`}>Reset to Fee Pending</Button>
                 ) : (
                   app.payment_status === "pending" && app.payment_reference && (
                     <Button variant="outline" onClick={() => run("rejected")} disabled={paymentMut.isPending}
-                      className="h-9 w-full rounded-md border-destructive/40 text-xs font-semibold text-destructive hover:bg-destructive/10">
+                      className={`${INK_BTN_DANGER} h-9 w-full`}>
                       Reject Payment
                     </Button>
                   )
@@ -246,7 +247,7 @@ function DeleteAllDialog({ count, open, onOpenChange, onBackup, backingUp }: {
           </DialogDescription>
         </DialogHeader>
         <Button variant="outline" onClick={onBackup} disabled={backingUp}
-          className="h-9 w-full gap-1.5 rounded-md border-green-600/50 text-xs font-bold text-green-700 hover:bg-green-600/10 hover:text-green-800 dark:text-green-400">
+          className={`${INK_BTN} h-9 w-full`}>
           {backingUp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
           Download Excel backup first
         </Button>
@@ -257,9 +258,9 @@ function DeleteAllDialog({ count, open, onOpenChange, onBackup, backingUp }: {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => { onOpenChange(false); setConfirmText(""); }}
-            className="h-9 flex-1 rounded-md text-xs font-bold">Cancel</Button>
+            className={`${INK_BTN} h-9 flex-1`}>Cancel</Button>
           <Button variant="destructive" disabled={confirmText !== "DELETE ALL" || resetMut.isPending} onClick={doReset}
-            className="h-9 flex-1 rounded-md text-xs font-bold">
+            className={`${INK_BTN_DANGER} h-9 flex-1`}>
             {resetMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete All"}
           </Button>
         </div>
@@ -365,7 +366,7 @@ function SettingsBody({ settings, onDone }: { settings: AdmissionSettings; onDon
           <Label className="text-xs font-bold">School Payment Accounts <span className="font-normal text-muted-foreground">(printed on the fee challan)</span></Label>
           <Button size="sm" variant="outline"
             onClick={() => setAccounts((a) => [...a, { type: "bank", bank_name: "", account_title: "", account_number: "", iban: "" }])}
-            className="h-8 gap-1 rounded-md px-3 text-[11px] font-bold shadow-none">
+            className={`${INK_BTN}`}>
             <Plus className="h-3.5 w-3.5" /> Add
           </Button>
         </div>
@@ -391,7 +392,7 @@ function SettingsBody({ settings, onDone }: { settings: AdmissionSettings; onDon
                   <div className="flex-1" />
                   <Button size="sm" variant="ghost" aria-label="Remove account"
                     onClick={() => setAccounts((a) => a.filter((_, idx) => idx !== i))}
-                    className="h-8 w-8 rounded-full p-0 text-red-500 hover:bg-red-500/10 hover:text-red-700">
+                    className={`${INK_BTN_DANGER} ${INK_ICON}`}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -490,7 +491,7 @@ function SettingsBody({ settings, onDone }: { settings: AdmissionSettings; onDon
         <p className="mt-1 text-[10.5px] text-muted-foreground">Applicants send their manual-payment screenshot here. Leave empty to use the school phone.</p>
       </div>
 
-      <Button onClick={save} disabled={saving} className="h-10 w-full gap-2 rounded-md text-xs font-bold shadow-none">
+      <Button onClick={save} disabled={saving} className={`${INK_BTN} h-9 w-full`}>
         {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><CheckCircle2 className="h-4 w-4" /> Save Settings</>}
       </Button>
     </div>
@@ -557,14 +558,14 @@ function ApplicationsList({ apps, onView, onFee, onDelete }: {
                 <td className="whitespace-nowrap px-3 py-3 align-middle text-muted-foreground">{format(new Date(app.created_at), "dd MMM yy")}</td>
                 <td className="px-3 py-3 align-middle">
                   <div className="flex items-center justify-center gap-1.5">
-                    <Button size="sm" onClick={() => onView(app)} className="h-8 gap-1.5 rounded-md px-3 text-[11.5px] font-semibold shadow-none">
+                    <Button size="sm" onClick={() => onView(app)} className={`${INK_BTN}`}>
                       <Eye className="h-3.5 w-3.5" /> View
                     </Button>
-                    <Button size="sm" variant={app.payment_status === "paid" ? "outline" : "secondary"} onClick={() => onFee(app)} className="h-8 gap-1.5 rounded-md px-3 text-[11.5px] font-semibold shadow-none">
+                    <Button size="sm" variant={app.payment_status === "paid" ? "outline" : "secondary"} onClick={() => onFee(app)} className={`${INK_BTN}`}>
                       <Wallet className="h-3.5 w-3.5" /> Fee
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => onDelete(app)} aria-label={`Delete ${app.full_name}`}
-                      className="h-8 gap-1.5 rounded-md border-red-300/70 px-3 text-[11.5px] font-semibold text-red-600 shadow-none hover:bg-red-500/10 hover:text-red-700">
+                      className={`${INK_BTN_DANGER}`}>
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </Button>
                   </div>
@@ -594,14 +595,14 @@ function ApplicationsList({ apps, onView, onFee, onDelete }: {
               </div>
               <p className="mt-1.5 text-[10.5px] text-muted-foreground">Applied {format(new Date(app.created_at), "dd MMM yyyy")}</p>
               <div className="mt-3 grid w-full max-w-[300px] grid-cols-3 gap-1.5 border-t border-border/60 pt-3">
-                <Button size="sm" onClick={() => onView(app)} className="h-8 gap-1 rounded-md px-2 text-[11.5px] font-semibold shadow-none">
+                <Button size="sm" onClick={() => onView(app)} className={`${INK_BTN}`}>
                   <Eye className="h-3.5 w-3.5" /> View
                 </Button>
-                <Button size="sm" variant={app.payment_status === "paid" ? "outline" : "secondary"} onClick={() => onFee(app)} className="h-8 gap-1 rounded-md px-2 text-[11.5px] font-semibold shadow-none">
+                <Button size="sm" variant={app.payment_status === "paid" ? "outline" : "secondary"} onClick={() => onFee(app)} className={`${INK_BTN}`}>
                   <Wallet className="h-3.5 w-3.5" /> Fee
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => onDelete(app)}
-                  className="h-8 gap-1 rounded-md border-red-300/70 px-2 text-[11.5px] font-semibold text-red-600 shadow-none hover:bg-red-500/10">
+                  className={`${INK_BTN_DANGER}`}>
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </Button>
               </div>
@@ -622,10 +623,10 @@ function SubTabs({ subTab, onTab }: { subTab: SubTab; onTab: (t: SubTab) => void
       key={id}
       type="button"
       onClick={() => onTab(id)}
-      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3.5 text-[12px] font-semibold transition-colors ${cls} ${
+      className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground px-3 text-[11.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${cls} ${
         subTab === id
-          ? "border-primary bg-primary text-white shadow-sm shadow-primary/25"
-          : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary"
+          ? "bg-gold text-gold-ink"
+          : "bg-white text-black hover:bg-[#f5f5f5]"
       }`}
     >
       <Icon className="h-3.5 w-3.5" /> {label}
@@ -807,23 +808,23 @@ const AdminAdmissions = () => {
         </div>
         <div className="flex flex-nowrap items-center justify-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setSettingsOpen(true)}
-            className="h-8 gap-1 whitespace-nowrap rounded-md px-3 text-[11.5px] font-semibold shadow-none">
+            className={`${INK_BTN}`}>
             <Settings2 className="h-3.5 w-3.5" /> Settings
           </Button>
           {stats.total > 0 && !search.trim() && (
             <Button size="sm" variant="outline" onClick={() => setDeleteAllOpen(true)}
-              className="h-8 gap-1 whitespace-nowrap rounded-md border-red-300/70 px-3 text-[11.5px] font-semibold text-red-600 shadow-none hover:bg-red-500/10 hover:text-red-700">
+              className={`${INK_BTN_DANGER}`}>
               <Trash2 className="h-3.5 w-3.5" /> Delete All
             </Button>
           )}
         </div>
         <div className="flex flex-nowrap items-center justify-center gap-2">
           <Button size="sm" onClick={exportExcel} disabled={exporting || !stats.total}
-            className="h-8 gap-1 whitespace-nowrap rounded-md bg-green-700 px-3 text-[11.5px] font-semibold text-white shadow-none hover:bg-green-800">
+            className={`${INK_BTN}`}>
             {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Export Excel
           </Button>
           <Button size="sm" onClick={() => setWalkinOpen(true)}
-            className="h-8 gap-1 whitespace-nowrap rounded-md px-3 text-[11.5px] font-semibold shadow-none">
+            className={`${INK_BTN}`}>
             <UserPlus className="h-3.5 w-3.5" /> Add Walk-in / Import
           </Button>
         </div>
@@ -844,7 +845,7 @@ const AdminAdmissions = () => {
                 {(loadError as { message?: string }).message}
               </p>
             )}
-            <Button size="sm" variant="outline" onClick={() => refetch()} className="mt-3 h-8 gap-1.5 rounded-md px-4 text-xs font-bold">
+            <Button size="sm" variant="outline" onClick={() => refetch()} className={`${INK_BTN} mt-3`}>
               <RefreshCw className="h-3.5 w-3.5" /> Try again
             </Button>
           </div>
@@ -866,10 +867,10 @@ const AdminAdmissions = () => {
             </p>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}
-                className="h-8 w-8 rounded-md p-0 shadow-none" aria-label="Previous page"><ChevronLeft className="h-3.5 w-3.5" /></Button>
+                className={`${INK_BTN} ${INK_ICON}`} aria-label="Previous page"><ChevronLeft className="h-3.5 w-3.5" /></Button>
               <span className="text-xs font-semibold tabular-nums">{safePage + 1} / {pages}</span>
               <Button size="sm" variant="outline" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)}
-                className="h-8 w-8 rounded-md p-0 shadow-none" aria-label="Next page"><ChevronRight className="h-3.5 w-3.5" /></Button>
+                className={`${INK_BTN} ${INK_ICON}`} aria-label="Next page"><ChevronRight className="h-3.5 w-3.5" /></Button>
             </div>
           </div>
         )}
