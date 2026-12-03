@@ -9,6 +9,7 @@
 //     isolation server-side)
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { INK_BTN } from "@/lib/inkButton";
 import { useRef, useState } from "react";
 import {
   Loader2, UserPlus, FileSpreadsheet, Upload, CheckCircle2, XCircle, X,
@@ -157,10 +158,10 @@ export default function AdminWalkinDialog({ open, onClose }: { open: boolean; on
         </DialogHeader>
 
         {/* Mode pills */}
-        <div className="flex gap-1.5 p-1 bg-muted/50 rounded-md">
+        <div className="flex gap-2">
           {(["one", "import"] as const).map((m) => (
             <button key={m} onClick={() => setMode(m)}
-              className={`flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              className={`h-8 flex-1 rounded-none border border-foreground px-3 text-[11.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${mode === m ? "bg-gold text-gold-ink" : "bg-white text-black hover:bg-[#f5f5f5]"}`}>
               {m === "one" ? "Add One" : "Import Excel"}
             </button>
           ))}
@@ -312,14 +313,14 @@ export default function AdminWalkinDialog({ open, onClose }: { open: boolean; on
               )}
             </div>
 
-            <Button onClick={addOne} disabled={addMut.isPending} className="h-10 w-full gap-2 rounded-md text-xs font-bold">
+            <Button onClick={addOne} disabled={addMut.isPending} className={`${INK_BTN} h-9 w-full`}>
               {addMut.isPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : <><UserPlus className="w-4 h-4" /> Save Walk-in Application</>}
             </Button>
           </div>
         ) : (
           <div className="space-y-3">
             <Button variant="outline" onClick={() => downloadWalkinTemplate().catch((e) => toast.error(e?.message || "Template failed."))}
-              className="h-10 w-full gap-2 rounded-md text-xs font-bold">
+              className={`${INK_BTN} h-9 w-full`}>
               <FileSpreadsheet className="w-4 h-4" /> Download Template (.xlsx)
             </Button>
 
@@ -351,7 +352,7 @@ export default function AdminWalkinDialog({ open, onClose }: { open: boolean; on
                   const file = fileRef.current?.files?.[0];
                   if (file) doImport(file);
                 }} disabled={importMut.isPending}
-                  className="h-10 w-full gap-2 rounded-md text-xs font-bold">
+                  className={`${INK_BTN} h-9 w-full`}>
                   {importMut.isPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Importing…</> : <><Upload className="w-4 h-4" /> Import {parsedCount} Row(s)</>}
                 </Button>
               </>
@@ -372,7 +373,7 @@ export default function AdminWalkinDialog({ open, onClose }: { open: boolean; on
                     ))}
                   </div>
                 )}
-                <Button size="sm" variant="outline" onClick={resetImport} className="h-8 rounded-md px-3 text-[11px] font-bold">
+                <Button size="sm" variant="outline" onClick={resetImport} className={`${INK_BTN}`}>
                   Choose another file
                 </Button>
               </div>
