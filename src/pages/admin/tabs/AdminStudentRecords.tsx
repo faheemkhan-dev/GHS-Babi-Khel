@@ -660,11 +660,11 @@ export default function AdminStudentRecords() {
             placeholder="Search student or father's name"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-            className="h-10 rounded-full border-border/60 bg-card pl-10 text-sm shadow-none"
+            className="h-10 rounded-[4px] border-border/60 bg-card pl-10 text-sm"
           />
         </div>
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v as any); setPage(0); }}>
-          <SelectTrigger className="h-10 rounded-full border-border/60 text-sm shadow-none"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger className="h-10 rounded-[4px] border-border/60 text-sm"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="enrolled">Enrolled</SelectItem>
@@ -672,7 +672,7 @@ export default function AdminStudentRecords() {
           </SelectContent>
         </Select>
         <Select value={classFilter} onValueChange={(v) => { setClassFilter(v); setPage(0); }}>
-          <SelectTrigger className="h-10 rounded-full border-border/60 text-sm shadow-none"><SelectValue placeholder="Class" /></SelectTrigger>
+          <SelectTrigger className="h-10 rounded-[4px] border-border/60 text-sm"><SelectValue placeholder="Class" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Classes</SelectItem>
             {CLASS_OPTIONS.map((c) => <SelectItem key={c} value={c}>Class {c}</SelectItem>)}

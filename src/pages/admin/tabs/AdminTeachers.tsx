@@ -198,7 +198,7 @@ const AdminTeachers = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, subject or qualification"
-          className="h-9 pl-9 text-sm rounded-full bg-card"
+          className="h-9 pl-9 text-sm rounded-[4px] bg-card"
         />
       </div>
 

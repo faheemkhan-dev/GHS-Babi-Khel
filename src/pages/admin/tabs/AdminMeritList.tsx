@@ -828,12 +828,12 @@ function MeritTable({ entries, showClass = false }: { entries: MeritEntry[]; sho
 
       {/* Search bar */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Search name, roll no${showClass ? " or class" : ""}`}
-          className="pl-10 h-10 text-sm rounded-full border-border/60 bg-card shadow-none"
+          className="pl-10 h-10 text-sm rounded-[4px] border-border/60 bg-card"
         />
         {search && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
@@ -1216,12 +1216,12 @@ function PublishDialog({
                   )}
                 </div>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={visSearch}
                     onChange={(e) => setVisSearch(e.target.value)}
                     placeholder="Search name, roll number or class"
-                    className="h-9 rounded-full bg-card pl-8 text-xs shadow-none"
+                    className="h-9 rounded-[4px] bg-card pl-9 text-xs"
                   />
                 </div>
               </div>
@@ -1830,7 +1830,7 @@ const AdminMeritList = () => {
       />
 
       <Tabs defaultValue="school">
-        <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList className="grid w-full grid-cols-3 gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5 sm:inline-flex sm:w-auto">
             <TabsTrigger value="school" className={tabCls}><School className="w-3.5 h-3.5 shrink-0" /> School</TabsTrigger>
             <TabsTrigger value="bise" className={tabCls}><Trophy className="w-3.5 h-3.5 shrink-0" /> BISE</TabsTrigger>

@@ -1734,8 +1734,8 @@ const AdminTimetables = () => {
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
             </Button>
-            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${INK_BTN} sm:min-w-[100px]`}>
-              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sam
+            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${INK_BTN} px-2 sm:min-w-[100px] sm:px-3`}>
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sample
             </Button>
             <Button variant="outline" onClick={() => { setClearTargets([cls]); setShowClearDialog(true); }} className={`${INK_BTN_DANGER} sm:min-w-[100px]`}>
               <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
@@ -1745,7 +1745,7 @@ const AdminTimetables = () => {
       </div>
 
       {/* ─── Class selector — premium pill tabs ───────────────────────── */}
-      <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="inline-flex items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
           {classes.map((c) => (
             <button
@@ -1849,7 +1849,7 @@ const AdminTimetables = () => {
                         type="button"
                         title={`Copy ${d}'s schedule to other days`}
                         onClick={() => { setCopyDayDialog(d); setCopyDayTargets([]); }}
-                        className="p-1 rounded-[3px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                         aria-label={`Copy ${d}'s schedule to other days`}
                       >
                         <Copy className="w-3 h-3" />

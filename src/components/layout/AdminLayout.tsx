@@ -311,7 +311,7 @@ const AdminLayout = ({ activeTab, onTabChange, children }: AdminLayoutProps) => 
             <h1 className="truncate font-heading font-bold text-foreground text-[15px] sm:text-base leading-tight">{activeLabel}</h1>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <button onClick={toggle} className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary" title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+            <button onClick={toggle} className="inline-flex items-center justify-center rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary" title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             {/* Sign out lives here, in the header, on every screen size */}

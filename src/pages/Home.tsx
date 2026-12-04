@@ -460,7 +460,7 @@ function GlobalDefinitionPopup() {
           {phonetic && <span className="text-white/70 text-[11px] font-mono shrink-0">{phonetic}</span>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={speakPopupWord} className="p-1 rounded-full hover:bg-white/20 text-white transition-colors" title="Hear pronunciation">
+          <button onClick={speakPopupWord} className="inline-flex items-center justify-center p-1 rounded-full hover:bg-white/20 text-white transition-colors" title="Hear pronunciation">
               <Volume2 className="w-3.5 h-3.5" />
             </button>
           <button onClick={() => setPopup(null)} className="p-1 rounded-full hover:bg-white/20 text-white transition-colors">

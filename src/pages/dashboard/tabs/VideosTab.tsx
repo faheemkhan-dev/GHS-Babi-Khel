@@ -181,7 +181,7 @@ const VideoPlayerModal = ({ video, onClose }: { video: VideoItem; onClose: () =>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-secondary text-muted-foreground transition-colors shrink-0"
+              className="inline-flex items-center justify-center p-2 rounded-lg hover:bg-secondary text-muted-foreground transition-colors shrink-0"
             >
               <X className="w-5 h-5" />
             </button>

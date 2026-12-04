@@ -588,14 +588,14 @@ export default function AdminExamSchedule() {
             <div className="min-w-0 space-y-1">
               <Label className="text-[11px] text-muted-foreground">Class</Label>
               <Select value={bulkCls} onValueChange={v => { setBulkCls(v); setBulkExam(getExamTypes(v)[0]); }}>
-                <SelectTrigger className="h-9 rounded-full border-border/60 bg-card text-sm shadow-none"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 rounded-[4px] border-border/60 bg-card text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>{classes.map(c => <SelectItem key={c} value={c}>Class {c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="min-w-0 space-y-1">
               <Label className="text-[11px] text-muted-foreground">Exam Type</Label>
               <Select value={bulkExam} onValueChange={setBulkExam}>
-                <SelectTrigger className="h-9 rounded-full border-border/60 bg-card text-sm shadow-none"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 rounded-[4px] border-border/60 bg-card text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>{getExamTypes(bulkCls).map(e => <SelectItem key={e} value={e}>{examTypeLabel(e)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -677,7 +677,7 @@ export default function AdminExamSchedule() {
                 <div className="flex gap-2">
                   <div className="min-w-0 flex-1">
                     <Select value={afCustomizing} onValueChange={setAfCustomizing}>
-                      <SelectTrigger className="h-9 rounded-full border-border/60 bg-card text-xs shadow-none"><SelectValue placeholder="Choose a subject…" /></SelectTrigger>
+                      <SelectTrigger className="h-9 rounded-[4px] border-border/60 bg-card text-xs"><SelectValue placeholder="Choose a subject…" /></SelectTrigger>
                       <SelectContent>
                         {afAvailableToCustomize.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                       </SelectContent>
@@ -837,14 +837,14 @@ export default function AdminExamSchedule() {
                 <div className="min-w-0 space-y-1">
                   <Label className="text-[11px] text-muted-foreground">Class</Label>
                   <Select value={exportCls} onValueChange={v => { setExportCls(v); setExportExam(getExamTypes(v)[0]); }}>
-                    <SelectTrigger className="h-9 rounded-full border-border/60 bg-card text-sm shadow-none"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-9 rounded-[4px] border-border/60 bg-card text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>{classes.map(c => <SelectItem key={c} value={c}>Class {c}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="min-w-0 space-y-1">
                   <Label className="text-[11px] text-muted-foreground">Exam Type</Label>
                   <Select value={exportExam} onValueChange={setExportExam}>
-                    <SelectTrigger className="h-9 rounded-full border-border/60 bg-card text-sm shadow-none"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-9 rounded-[4px] border-border/60 bg-card text-sm"><SelectValue /></SelectTrigger>
                     <SelectContent>{getExamTypes(exportCls).map(e => <SelectItem key={e} value={e}>{examTypeLabel(e)}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -882,7 +882,7 @@ export default function AdminExamSchedule() {
 
       {/* ── Class + exam selectors ── */}
       <div className="space-y-2.5">
-        <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="inline-flex items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
             {classes.map(c => (
               <button

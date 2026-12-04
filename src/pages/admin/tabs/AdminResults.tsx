@@ -2013,9 +2013,8 @@ const AdminResults = () => {
                     key={sl}
                     type="button"
                     onClick={() => handleExportAllClassesExcel(sl)}
-                    className={`${INK_BTN} mb-1.5 w-full justify-start`}
+                    className="mb-0.5 flex w-full items-center rounded-[3px] px-2.5 py-2 text-left text-[12px] font-bold text-foreground transition-colors hover:bg-muted active:bg-muted"
                   >
-                    <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                     {label}
                   </button>
                 ))}
@@ -2034,7 +2033,7 @@ const AdminResults = () => {
 
       {/* Class tabs — horizontally scrollable so "Class 10" is always reachable */}
       <Tabs value={cls} onValueChange={handleClassChange}>
-        <div className="-mx-1 overflow-x-auto px-1 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList className="grid h-auto w-full min-w-max grid-flow-col auto-cols-fr gap-2 rounded-none border-0 bg-transparent p-0 shadow-none sm:w-auto">
             {classes.map(c => (
               <TabsTrigger key={c} value={c} className={`${INK_TOGGLE} shrink-0 px-4 ${INK_TAB}`}>Class {c}</TabsTrigger>
