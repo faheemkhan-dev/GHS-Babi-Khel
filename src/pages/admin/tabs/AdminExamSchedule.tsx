@@ -553,13 +553,13 @@ export default function AdminExamSchedule() {
           </div>
         </div>
         <div className="relative mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex h-6 items-center rounded-full border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">Class {filterCls}</span>
-          <span className="inline-flex h-6 items-center rounded-full border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">{examTypeLabel(filterExam)}</span>
-          <span className="inline-flex h-6 items-center rounded-full border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex h-6 items-center rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">Class {filterCls}</span>
+          <span className="inline-flex h-6 items-center rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">{examTypeLabel(filterExam)}</span>
+          <span className="inline-flex h-6 items-center rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">
             {filtered.length} {filtered.length === 1 ? "paper" : "papers"}
           </span>
           {firstDate && lastDate && (
-            <span className="inline-flex h-6 items-center rounded-full border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex h-6 items-center rounded-[3px] border border-border/60 bg-muted/50 px-2.5 text-[11px] font-medium text-muted-foreground">
               {format(parseD(firstDate), "dd MMM")} – {format(parseD(lastDate), "dd MMM")}
             </span>
           )}
@@ -634,8 +634,8 @@ export default function AdminExamSchedule() {
               aside={
                 <div className="flex shrink-0 items-center gap-2.5 text-[11px] font-semibold">
                   <span className="text-muted-foreground">{afSelectedSubjects.length}/{getSubjects(bulkCls).length}</span>
-                  <button type="button" onClick={() => setAfSelectedSubjects(getSubjects(bulkCls))} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>All</button>
-                  <button type="button" onClick={() => setAfSelectedSubjects([])} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>None</button>
+                  <button type="button" onClick={() => setAfSelectedSubjects(getSubjects(bulkCls))} className={`${INK_TOGGLE} h-7 px-2.5 ${INK_TOGGLE_ON}`}>All</button>
+                  <button type="button" onClick={() => setAfSelectedSubjects([])} className={`${INK_TOGGLE} h-7 px-2.5 ${INK_TOGGLE_OFF}`}>None</button>
                 </div>
               }
             >
@@ -710,7 +710,7 @@ export default function AdminExamSchedule() {
                             type="button"
                             aria-label={`Remove custom time for ${s}`}
                             onClick={() => { clearAfOverride(s); setAfCustomizing(""); }}
-                            className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 items-center justify-center`}
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -744,12 +744,12 @@ export default function AdminExamSchedule() {
                   <p className="text-xs font-semibold text-foreground">Rest days between papers</p>
                   <p className="text-[11px] leading-snug text-muted-foreground">0 = a paper every day</p>
                 </div>
-                <div className="inline-flex shrink-0 items-center rounded-full border border-border bg-card">
+                <div className="inline-flex shrink-0 items-center rounded-none border border-border bg-card">
                   <button
                     type="button"
                     aria-label="Decrease rest days"
                     onClick={() => setAfGapDays(String(Math.max(0, gapNum - 1)))}
-                    className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 items-center justify-center`}
+                    className={`${INK_BTN} ${INK_ICON} !shadow-none !translate-y-0`}
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -765,7 +765,7 @@ export default function AdminExamSchedule() {
                     type="button"
                     aria-label="Increase rest days"
                     onClick={() => setAfGapDays(String(Math.min(99, gapNum + 1)))}
-                    className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 items-center justify-center`}
+                    className={`${INK_BTN} ${INK_ICON} !shadow-none !translate-y-0`}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -813,18 +813,20 @@ export default function AdminExamSchedule() {
           </DialogHeader>
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            <div className="inline-flex h-10 w-full items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1">
+            <div className="flex w-full items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
               <button
                 type="button"
+                aria-pressed={exportScope === "single"}
                 onClick={() => setExportScope("single")}
-                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportScope === "single" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_TOGGLE} min-w-0 flex-1 ${exportScope === "single" ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
               >
                 Single Class
               </button>
               <button
                 type="button"
+                aria-pressed={exportScope === "all"}
                 onClick={() => setExportScope("all")}
-                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportScope === "all" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_TOGGLE} min-w-0 flex-1 ${exportScope === "all" ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
               >
                 All Classes
               </button>
@@ -850,13 +852,14 @@ export default function AdminExamSchedule() {
             )}
             {exportScope === "all" && (
               <div className="space-y-2.5">
-                <div className="inline-flex h-10 w-full items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1">
+                <div className="flex w-full items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
                   {([0, 1] as const).map(t => (
                     <button
                       key={t}
                       type="button"
+                      aria-pressed={exportTerm === t}
                       onClick={() => setExportTerm(t)}
-                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 flex-1 ${exportTerm === t ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                      className={`${INK_TOGGLE} min-w-0 flex-1 ${exportTerm === t ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
                     >
                       {t === 0 ? "1st Term" : "2nd Term"}
                     </button>
@@ -880,13 +883,14 @@ export default function AdminExamSchedule() {
       {/* ── Class + exam selectors ── */}
       <div className="space-y-2.5">
         <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="inline-flex h-10 items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1">
+          <div className="inline-flex items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
             {classes.map(c => (
               <button
                 key={c}
                 type="button"
+                aria-pressed={filterCls === c}
                 onClick={() => { setFilterCls(c); setFilterExam(getExamTypes(c)[0]); }}
-                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${filterCls === c ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                className={`${INK_TOGGLE} shrink-0 ${filterCls === c ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
               >
                 Class {c}
               </button>
@@ -896,13 +900,14 @@ export default function AdminExamSchedule() {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="-mx-1 max-w-full overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="inline-flex h-10 items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1">
+            <div className="inline-flex items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
               {getExamTypes(filterCls).map(e => (
                 <button
                   key={e}
                   type="button"
+                  aria-pressed={filterExam === e}
                   onClick={() => setFilterExam(e)}
-                  className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${filterExam === e ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}
+                  className={`${INK_TOGGLE} shrink-0 ${filterExam === e ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
                 >
                   {examTypeLabel(e)}
                 </button>

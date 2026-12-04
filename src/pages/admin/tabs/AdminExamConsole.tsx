@@ -155,7 +155,7 @@ const PlansPicker = ({ onOpenPlan }: { onOpenPlan: (id: string) => void }) => {
               <button
                 key={p.id}
                 onClick={() => onOpenPlan(p.id)}
-                className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0`}
+                className="group min-w-0 rounded-2xl border border-border/60 bg-card p-3.5 text-left shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
               >
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h3 className="min-w-0 break-words text-sm font-semibold leading-snug text-foreground">{p.title}</h3>
@@ -169,7 +169,7 @@ const PlansPicker = ({ onOpenPlan }: { onOpenPlan: (id: string) => void }) => {
                   <p className="flex items-center gap-1.5"><Users className="h-3 w-3 shrink-0" /> {p.total_seated} students seated</p>
                   <div className="flex flex-wrap gap-1 pt-1">
                     {listPlanPaperTimes(p).map((t, i) => (
-                      <span key={i} className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-[10px] leading-tight">
+                      <span key={i} className="inline-flex items-center gap-1 rounded-[3px] border border-border/60 bg-muted/50 px-2 py-0.5 text-[10px] leading-tight">
                         <span className="font-semibold">{t.classes.map(c => `Cls ${c}`).join(", ")}</span>
                         {t.subject && <span>· {t.subject}</span>}
                       </span>
@@ -718,7 +718,7 @@ const ConsoleView = ({ planId, onBack }: { planId: string; onBack: () => void })
                     <button
                       type="button"
                       onClick={() => setOpenAbsent(p => ({ ...p, [r.roomName]: !p[r.roomName] }))}
-                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full items-center justify-between`}
+                      className="flex w-full items-center justify-between gap-2 rounded-none border border-border/60 bg-card px-3 py-2 text-left shadow-sm transition-colors hover:bg-muted/50"
                       aria-expanded={open}
                     >
                       <span className="flex min-w-0 items-center gap-1.5"><XCircle className="h-3.5 w-3.5 shrink-0 text-red-500" /> Absent students ({absentList.length})</span>

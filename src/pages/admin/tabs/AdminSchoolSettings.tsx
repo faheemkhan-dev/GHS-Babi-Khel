@@ -130,7 +130,7 @@ const SaveErrorPanel = ({ message, onDismiss }: { message: string; onDismiss: ()
       type="button"
       onClick={onDismiss}
       aria-label="Dismiss error"
-      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0`}
+      className="shrink-0 rounded-none p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
     >
       <X className="h-4 w-4" />
     </button>
@@ -256,7 +256,7 @@ const ImageUploader = ({
               onClick={handleRemove}
               title={`Remove ${label}`}
               aria-label={`Remove ${label}`}
-              className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap absolute`}
+              className="absolute right-2 top-2 rounded-none bg-black/70 p-1.5 text-white shadow transition-colors hover:bg-destructive"
             >
               <X className="h-3.5 w-3.5" />
             </button>

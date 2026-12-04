@@ -59,7 +59,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { format, formatDistanceToNow, isAfter } from "date-fns";
 import { examTypeLabel } from "@/utils/examTypeLabel";
-import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF } from "@/lib/inkButton";
+import { INK_BTN, INK_BTN_DANGER, INK_ICON, INK_TOGGLE, INK_TOGGLE_ON, INK_TOGGLE_OFF, INK_TAB } from "@/lib/inkButton";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const medalLabel = (pos: number) =>
@@ -1099,7 +1099,7 @@ function PublishDialog({
 
   const selectedTheme = THEME_PRESETS.find(t => t.id === theme) || THEME_PRESETS[0];
   const sectionLabel = "mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
-  const chip = "inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
+  const chip = "inline-flex items-center gap-1.5 rounded-[3px] border border-border/60 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground";
   const quick = "gap-1.5";
 
   return (
@@ -1134,7 +1134,7 @@ function PublishDialog({
           <button
             onClick={onClose}
             aria-label="Close"
-            className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-8 shrink-0 items-center justify-center`}
+            className={`${INK_BTN} ${INK_ICON} w-8 shrink-0`}
           >
             <X className="h-4 w-4" />
           </button>
@@ -1201,16 +1201,16 @@ function PublishDialog({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <button onClick={() => hideTopNOverall(3)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
+                  <button onClick={() => hideTopNOverall(3)} className={`${INK_BTN}`}>
                     <Crown className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3
                   </button>
                   {isMultiClass && (
-                    <button onClick={() => hideTopNPerClass(3)} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
+                    <button onClick={() => hideTopNPerClass(3)} className={`${INK_BTN}`}>
                       <ListFilter className="h-3.5 w-3.5 text-gold-strong" /> Hide top 3 per class
                     </button>
                   )}
                   {hiddenIds.size > 0 && (
-                    <button onClick={showAll} className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap`}>
+                    <button onClick={showAll} className={`${INK_BTN}`}>
                       <Eye className="h-3.5 w-3.5" /> Show all
                     </button>
                   )}
@@ -1819,8 +1819,9 @@ function BiseMeritTab() {
 const AdminMeritList = () => {
   const { data: records = [] } = useMeritListRecords();
   // Main tabs share the Admission-page ink look (see src/lib/inkButton.ts):
-  // square corners, thin ink border + bottom shadow, gold block when active.
-  const tabCls = `${INK_TOGGLE} shrink-0 px-4 bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-gold data-[state=active]:text-gold-ink data-[state=active]:shadow-[0_2px_0_hsl(var(--foreground))]`;
+  // square corners, thin ink border + bottom shadow, tomato-red block when
+  // active so the selected tab is unmistakable.
+  const tabCls = `${INK_TOGGLE} shrink-0 px-4 ${INK_TAB}`;
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
       <HeroBanner
@@ -1830,7 +1831,7 @@ const AdminMeritList = () => {
 
       <Tabs defaultValue="school">
         <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <TabsList className="grid h-10 w-full grid-cols-3 gap-1 rounded-full border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto">
+          <TabsList className="grid w-full grid-cols-3 gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5 sm:inline-flex sm:w-auto">
             <TabsTrigger value="school" className={tabCls}><School className="w-3.5 h-3.5 shrink-0" /> School</TabsTrigger>
             <TabsTrigger value="bise" className={tabCls}><Trophy className="w-3.5 h-3.5 shrink-0" /> BISE</TabsTrigger>
             <TabsTrigger value="published" className={tabCls}><Calendar className="w-3.5 h-3.5 shrink-0" /> Published ({records.length})</TabsTrigger>

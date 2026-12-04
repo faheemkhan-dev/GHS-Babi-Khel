@@ -1842,7 +1842,7 @@ const AdminExamRollNumbers = () => {
   return (
     <div className="space-y-4 pb-28 sm:space-y-5 sm:pb-6" style={{ contain: "layout style" }}>
       {/* Main Tab Toggle */}
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-md border border-border/60 bg-card p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5">
         {([
           ["rolls", "Exam Roll Numbers", Hash],
           ["attendance", "Exam Attendance", ClipboardCheck],
@@ -1854,7 +1854,7 @@ const AdminExamRollNumbers = () => {
               role="tab"
               aria-selected={active}
               onClick={() => setMainTab(key as any)}
-              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-w-0 items-center justify-center ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+              className={`${INK_TOGGLE} min-w-0 ${active ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{label}</span>
@@ -2043,7 +2043,7 @@ const AdminExamRollNumbers = () => {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Button variant="outline" onClick={downloadPrint} className={`${INK_BTN} min-w-0`}><QrCode className="h-3.5 w-3.5" /><span className="truncate">Slips</span></Button>
-                  <Button onClick={() => togglePublish(selectedSession)} className={`${INK_BTN} min-w-0 ${rollSessionStatus(selectedSession) === "live" ? "bg-slate-700 hover:bg-slate-800" : "bg-emerald-600 hover:bg-emerald-700"}`}>
+                  <Button onClick={() => togglePublish(selectedSession)} className={`${INK_BTN} min-w-0 ${rollSessionStatus(selectedSession) === "live" ? "bg-primary hover:bg-primary/90 text-primary-foreground" : "hover:bg-primary hover:text-primary-foreground"}`}>
                     {rollSessionStatus(selectedSession) === "live" ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span className="truncate">{rollSessionStatus(selectedSession) === "live" ? "Unpublish" : rollSessionStatus(selectedSession) === "scheduled" ? "Go Live" : "Publish"}</span>
                   </Button>
@@ -2467,7 +2467,7 @@ const AdminExamRollNumbers = () => {
                                     const c = statusConfig[st];
                                     return <button key={st} onClick={() => handleStatusChange(att, st)}
                                       disabled={!canMarkAtt}
-                                      className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap flex-1 ${status === st ? `${c.bg} ${c.color} border-current` : "bg-secondary/50 text-muted-foreground border-transparent hover:border-border"}`}>{c.label}</button>;
+                                      className={`${INK_TOGGLE} h-7 flex-1 px-1 text-[11px] ${status === st ? `${c.bg} ${c.color} border-current` : `${INK_TOGGLE_OFF} text-muted-foreground`}`}>{c.label}</button>;
                                   })}
                                 </div>
                               )}
@@ -2507,7 +2507,7 @@ const AdminExamRollNumbers = () => {
                                           const c = statusConfig[st];
                                           return <button key={st} onClick={() => handleStatusChange(att, st)}
                                             disabled={!canMarkAtt}
-                                            className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${status === st ? `${c.bg} ${c.color} ring-1 ring-current` : "text-muted-foreground hover:text-foreground"}`}>{c.label}</button>;
+                                            className={`${INK_TOGGLE} h-7 px-1.5 text-[10px] ${status === st ? `${c.bg} ${c.color} border-current` : `${INK_TOGGLE_OFF} text-muted-foreground`}`}>{c.label}</button>;
                                         })}
                                       </div>
                                     )}</td>
@@ -2614,7 +2614,7 @@ const AdminExamRollNumbers = () => {
                               {col.subject}<br /><span className="font-normal text-[10px] text-muted-foreground/70">{col.date}</span>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                  <button className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap mx-auto mt-1`} title={`Delete ${col.subject} attendance for Class ${section.cls}`}>
+                                  <button className="mx-auto mt-1 flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive" title={`Delete ${col.subject} attendance for Class ${section.cls}`} aria-label={`Delete ${col.subject} attendance for Class ${section.cls}`}>
                                     <Trash2 className="w-3 h-3" />
                                   </button>
                                 </AlertDialogTrigger>
@@ -2760,7 +2760,7 @@ const AdminExamRollNumbers = () => {
                             {col.subject}<br /><span className="font-normal text-[10px] text-muted-foreground/70">{col.date}</span>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <button className={`${INK_BTN_DANGER} inline-flex items-center justify-center gap-1.5 whitespace-nowrap mx-auto mt-1`} title={`Delete ${col.subject} attendance`}>
+                                <button className="mx-auto mt-1 flex h-6 w-6 items-center justify-center rounded-none text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive" title={`Delete ${col.subject} attendance`} aria-label={`Delete ${col.subject} attendance`}>
                                   <Trash2 className="w-3 h-3" />
                                 </button>
                               </AlertDialogTrigger>

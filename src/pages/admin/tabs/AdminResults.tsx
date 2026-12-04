@@ -74,7 +74,7 @@ function parseCSVRows(text: string): string[][] {
 }
 
 // Radix tab triggers: inactive white, active gold (same ink look as every other button).
-const INK_TAB = "bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-gold data-[state=active]:text-gold-ink data-[state=active]:shadow-[0_2px_0_hsl(var(--foreground))]";
+const INK_TAB = "bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_2px_0_hsl(var(--foreground))]";
 const classes = ["6", "7", "8", "9", "10"];
 const getExamTypes = (cls: string) =>
   ["9", "10"].includes(cls)

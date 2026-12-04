@@ -129,7 +129,7 @@ const AdminExamSeating = () => {
   return (
     <div className="min-w-0 space-y-4 pb-20 md:pb-0">
       {/* Thin rectangular segmented switch */}
-      <div className="inline-flex h-9 w-full items-center gap-1 rounded-[3px] border border-border/60 bg-muted/50 p-1 sm:w-auto">
+      <div className="inline-flex w-full items-center gap-1.5 rounded-none border border-border/60 bg-muted/40 p-1.5 sm:w-auto">
         {([
           { id: "seating", label: "Seating Plans", icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" /> },
           { id: "console", label: "Live Console", icon: <Monitor className="h-3.5 w-3.5 shrink-0" /> },
@@ -241,7 +241,7 @@ const PlansList = ({
                   key={p.id}
                   type="button"
                   onClick={() => onOpenPlan(p.id)}
-                  className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full min-w-0`}
+                  className="group w-full min-w-0 rounded-2xl border border-border/60 bg-card p-3 text-left shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
                 >
                   <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/20">
@@ -545,7 +545,7 @@ const PlanEditor = ({ planId, onBack }: { planId: string; onBack: () => void }) 
             type="button"
             onClick={onBack}
             aria-label="Back to plans"
-            className={`${INK_BTN} ${INK_ICON} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-9 shrink-0 items-center justify-center`}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-border/60 bg-card text-foreground shadow-none transition-colors hover:bg-muted active:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -866,7 +866,11 @@ const RoomSidebar = ({ plan, activeRoomId, onSelect }: {
               key={r.id}
               type="button"
               onClick={() => onSelect(r.id)}
-              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap w-full min-w-0 ${active ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30" : "border-border/60 bg-card hover:border-primary/40"}`}
+              className={`w-full min-w-0 rounded-none border p-2.5 text-left transition-all ${
+                active
+                  ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30"
+                  : "border-border/60 bg-card hover:border-primary/40"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="min-w-0 break-words text-sm font-semibold leading-snug text-foreground">{r.name}</span>
@@ -1089,13 +1093,14 @@ const RoomDeskMap = ({ room, plan }: { room: RoomWithAssignments; plan: SeatingP
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 border-b border-border/60 bg-muted/30 p-1.5">
+        <div className="grid grid-cols-2 gap-1.5 border-b border-border/60 bg-muted/40 p-1.5">
           {([["map", "Desk Map"], ["staff", "Invigilators & Notes"]] as const).map(([k, label]) => (
             <button
               key={k}
               type="button"
+              aria-pressed={view === k}
               onClick={() => setView(k)}
-              className={`${INK_BTN} inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${view === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"}`}
+              className={`${INK_TOGGLE} ${view === k ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}
             >
               {label}
             </button>
