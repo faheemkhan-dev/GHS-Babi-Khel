@@ -797,7 +797,7 @@ const Admission = () => {
         {view === "apply" && (
           <div className="container mx-auto px-4 pt-4 max-w-lg">
             <button onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="mb-2 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
+              className="mb-2 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
               <ChevronLeft className="w-3.5 h-3.5" /> Back
             </button>
 
@@ -814,7 +814,7 @@ const Admission = () => {
                 <Save className="w-4 h-4 text-blue-500 shrink-0" />
                 <span className="text-blue-700 dark:text-blue-300 flex-1">You have a saved draft from a previous session.</span>
                 <button onClick={() => { clearDraft(); setForm(defaultForm); setHasDraft(false); }}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025] shadow-[0_2px_0_hsl(var(--foreground))]">
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025]">
                   <Trash2 className="w-3 h-3" /> Discard
                 </button>
               </div>
@@ -1204,7 +1204,7 @@ const Admission = () => {
                                 className={`h-9 w-16 text-center text-base font-bold rounded-lg ${captchaError ? "border-red-400" : ""}`}
                               />
                               <button type="button" onClick={newCaptcha}
-                                className="inline-flex h-8 shrink-0 items-center rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))]">
+                                className="inline-flex h-8 shrink-0 items-center rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323]">
                                 New
                               </button>
                             </div>
@@ -1250,7 +1250,7 @@ const Admission = () => {
                   <div className="mt-2 text-center">
                     <button
                       onClick={() => { saveDraft(form); setHasDraft(true); toast.success("Draft saved! You can continue later."); }}
-                      className="mx-auto inline-flex h-8 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-4 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
+                      className="mx-auto inline-flex h-8 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-4 text-xs font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
                     >
                       <Save className="w-3.5 h-3.5" /> Save as Draft
                     </button>
@@ -1379,7 +1379,7 @@ const Admission = () => {
         {view === "track" && (
           <div className="container mx-auto px-4 pt-6 max-w-lg pb-8">
             <button onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="mb-6 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
+              className="mb-6 inline-flex h-8 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-3 text-xs font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none">
               <ChevronLeft className="w-4 h-4" /> Back
             </button>
             <div className="text-center mb-6">
@@ -1406,7 +1406,7 @@ const Admission = () => {
                 type="button"
                 onClick={() => setDoTrack(true)}
                 disabled={trackQuery.length < 5 || trackLoading}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
               >
                 {trackLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                 Track

@@ -99,7 +99,7 @@ const FAQ = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a question — e.g. admission, roll number, BISE result…"
               aria-label="Search frequently asked questions"
-              className="w-full rounded-2xl border border-border bg-card pl-11 pr-4 py-3 text-sm md:text-base text-foreground placeholder:text-muted-foreground shadow-card outline-none focus:ring-2 focus:ring-primary/40"
+              className="w-full rounded-2xl border border-border bg-card pl-11 pr-4 py-3 text-sm md:text-base text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
           {live && !normalized && (
@@ -134,7 +134,7 @@ const FAQ = () => {
                 <a
                   key={category}
                   href={`#faq-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs md:text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 hover:shadow-card transition-all"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs md:text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 hover:transition-all"
                 >
                   <Icon className="w-4 h-4 text-primary" />
                   {category}
@@ -209,7 +209,7 @@ const FAQ = () => {
                 <Accordion
                   type="single"
                   collapsible
-                  className="w-full bg-card border border-border rounded-2xl px-4 md:px-5 shadow-card"
+                  className="w-full bg-card border border-border rounded-2xl px-4 md:px-5"
                 >
                   {items.map((item: FaqItem) => (
                     <AccordionItem key={item.id} value={item.id} className="last:border-b-0">

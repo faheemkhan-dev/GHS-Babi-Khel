@@ -1,13 +1,13 @@
 // src/components/admissions/AdmButton.tsx — the one button used across the
 // whole Admission flow. Wraps the shared <Button> so every admission button is
-// a sharp-cornered rectangle with a thin black border and a small black
-// shadow: orange for the main action, white for everything else.
+// a sharp-cornered rectangle with a thin black border (flat, no shadow):
+// orange for the main action, white for everything else.
 // Drop-in replacement: `import { AdmButton as Button } from ...`.
 import * as React from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const INK = "shadow-[0_2px_0_hsl(var(--foreground))] hover:shadow-[0_2px_0_hsl(var(--foreground))] hover:translate-y-0 active:translate-y-[1px] active:shadow-none";
+const INK = "active:translate-y-[1px]";
 
 const AdmButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "default", className, ...props }, ref) => {

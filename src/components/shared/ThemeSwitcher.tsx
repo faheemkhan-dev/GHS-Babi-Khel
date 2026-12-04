@@ -50,7 +50,7 @@ const ThemeSegmented = ({ size = "md" }: { size?: "sm" | "md" }) => {
               cursor: "pointer",
               backgroundColor: active ? "hsl(var(--background))" : "transparent",
               color: active ? "hsl(var(--foreground))" : "hsl(var(--muted-foreground))",
-              boxShadow: active ? "2px 2px 0 hsl(var(--foreground))" : "none",
+              boxShadow: "none",
               transition: "background 0.15s, color 0.15s",
             }}
           >

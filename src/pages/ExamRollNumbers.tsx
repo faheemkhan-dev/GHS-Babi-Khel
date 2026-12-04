@@ -282,7 +282,7 @@ function CountdownPanel({ session }: { session: ExamSession }) {
   const mins = Math.floor((diff % 3600000) / 60000);
   const secs = Math.floor((diff % 60000) / 1000);
   return (
-      <div className="rs-fade-up relative overflow-hidden rounded-3xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-8 text-center shadow-elevated max-w-2xl mx-auto">
+      <div className="rs-fade-up relative overflow-hidden rounded-3xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-8 text-center max-w-2xl mx-auto">
         <div className="orb orb-gold w-56 h-56 -top-20 left-1/2 -translate-x-1/2 opacity-60" />
         <div className="relative">
           {/* Clock hands show the REAL current time-of-day,
@@ -604,7 +604,7 @@ function SeatCard({ info, className }: { info: MySeatInfo; className: string }) 
   const title = isRange ? "All Papers" : (info.subject || plan.paper_subject || plan.title);
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-card ${done ? "opacity-70" : ""} ${className}`}>
+    <div className={`overflow-hidden rounded-2xl border border-gold/30 bg-card ${done ? "opacity-70" : ""} ${className}`}>
       {/* paper header */}
       <div className="relative bg-azure-strong px-3.5 py-2.5 text-white">
         <div className="absolute inset-x-4 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
@@ -868,7 +868,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
     return (
       <div className="rs-fade-up max-w-xl mx-auto">
         {/* Premium gold frame around the true-to-print slip */}
-        <div className="relative overflow-hidden rounded-3xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 shadow-elevated">
+        <div className="relative overflow-hidden rounded-3xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5">
           <div className="orb orb-gold w-44 h-44 -top-16 -right-12 opacity-40 pointer-events-none" />
 
           {/* ══ THE SLIP — mirrors the admin PDF artwork 1:1 ══ */}
@@ -976,7 +976,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
           <button
             onClick={() => handleDownload(r)}
             disabled={downloading}
-            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-primary to-primary-glow px-2 text-[12.5px] font-bold text-primary-foreground shadow-card transition-all hover:shadow-elevated active:scale-[0.98] disabled:opacity-60"
+            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-primary to-primary-glow px-2 text-[12.5px] font-bold text-primary-foreground transition-all hover:active:scale-[0.98] disabled:opacity-60"
           >
             {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Download className="h-4 w-4 shrink-0" />}
             Download Slip
@@ -988,7 +988,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
               className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[12.5px] font-bold transition-all active:scale-[0.98] ${
                 showSeat
                   ? "border-gold/60 bg-gold-soft/50 text-gold-strong dark:text-gold"
-                  : "border-gold/50 bg-gradient-to-r from-[#B8860B] via-[#C99A1F] to-[#B8860B] text-white shadow-card hover:brightness-110"
+                  : "border-gold/50 bg-gradient-to-r from-[#B8860B] via-[#C99A1F] to-[#B8860B] text-white hover:brightness-110"
               }`}
             >
               <Armchair className="h-4 w-4 shrink-0" />
@@ -1149,7 +1149,7 @@ function SlipFinder({ session, rolls, loading, schedule }: {
           <p className="mt-1 text-xs text-muted-foreground">Please check back a little later</p>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" aria-hidden />
 
           {/* header */}

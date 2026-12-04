@@ -170,8 +170,8 @@ function RollSlipCountdown({ variant }: { variant: "chip" | "strip" | "menu-badg
         aria-label="Roll No. Slip countdown — tap to open"
         className={`hidden xl:inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all no-underline ${
           live
-            ? "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))]"
-            : "bg-secondary text-foreground border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))]"
+            ? "bg-gold text-gold-ink border-[1.5px] border-foreground"
+            : "bg-secondary text-foreground border-[1.5px] border-foreground"
         }`}
       >
         <Timer className={`w-4 h-4 ${live ? "" : "text-azure"}`} />
@@ -639,7 +639,7 @@ const NavSearchBox = memo(function NavSearchBox({
             animate={{ width: 250, opacity: 1 }}
             exit={{ width: 36, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center overflow-hidden rounded-[10px] border-[1.5px] border-foreground bg-card shadow-[2px_2px_0_hsl(var(--foreground))]"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center overflow-hidden rounded-[10px] border-[1.5px] border-foreground bg-card"
             style={{ height: 38 }}
           >
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-2.5" />
@@ -1237,7 +1237,7 @@ const Navbar = () => {
                                 <Link
                                   to={rollSlipItem.to}
                                   onClick={() => setOpenSection(null)}
-                                  className="group relative flex items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-gold-soft px-3.5 py-2.5 text-foreground no-underline transition-all duration-150 shadow-[2px_2px_0_hsl(var(--foreground))] hover:shadow-[3px_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5"
+                                  className="group relative flex items-center gap-3 rounded-xl border-[1.5px] border-foreground bg-gold-soft px-3.5 py-2.5 text-foreground no-underline transition-all duration-150 hover:-translate-y-0.5"
                                 >
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-[14px] font-semibold leading-tight text-foreground">{rollSlipItem.label}</span>
@@ -1291,7 +1291,7 @@ const Navbar = () => {
                     to="/admin"
                     aria-label="Admin panel"
                     title="Admin panel"
-                    className="inline-flex items-center justify-center gap-1.5 h-10 w-10 2xl:w-auto 2xl:px-4 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 w-10 2xl:w-auto 2xl:px-4 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground hover:-translate-y-0.5 active:translate-y-[2px] transition-all no-underline whitespace-nowrap"
                   >
                     <Shield className="w-4 h-4" /> <span className="hidden 2xl:inline">Admin</span>
                   </Link>
@@ -1310,7 +1310,7 @@ const Navbar = () => {
                 <ThemeSwitcher />
                 <Link
                   to="/auth/signin"
-                  className="inline-flex items-center gap-2 h-10 px-4 2xl:px-5 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all no-underline whitespace-nowrap"
+                  className="inline-flex items-center gap-2 h-10 px-4 2xl:px-5 rounded-[10px] text-sm font-semibold bg-gold text-gold-ink border-[1.5px] border-foreground hover:-translate-y-0.5 active:translate-y-[2px] transition-all no-underline whitespace-nowrap"
                 >
                   <LogIn className="w-4 h-4" /> Sign In
                 </Link>

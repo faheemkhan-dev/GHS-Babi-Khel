@@ -56,7 +56,7 @@ function TrackPanel({ query, onQueryChange, onSubmit, loading, searched, results
               type="button"
               onClick={onSubmit}
               disabled={!canSearch}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12.5px] font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12.5px] font-bold text-gold-ink transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50 disabled:shadow-none"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
               Track

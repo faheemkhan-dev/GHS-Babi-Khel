@@ -635,7 +635,7 @@ function WordOfDaySection() {
                     <span className="text-muted-foreground text-sm font-medium">Could not load today's word. Please check your connection.</span>
                     <button
                       onClick={fetchEntry}
-                      className="inline-flex items-center gap-2 border-[1.5px] border-foreground bg-card text-foreground px-4 py-2 rounded-xl text-sm font-bold shadow-[2px_2px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_5px_0_hsl(var(--foreground))]"
+                      className="inline-flex items-center gap-2 border-[1.5px] border-foreground bg-card text-foreground px-4 py-2 rounded-xl text-sm font-bold transition-all hover:-translate-y-0.5"
                     >
                       <RefreshCw className="w-4 h-4" /> Retry
                     </button>
@@ -708,7 +708,7 @@ function WordOfDaySection() {
                       onClick={speakWord}
                       aria-label="Hear pronunciation"
                       title="Tap to hear pronunciation"
-                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-azure text-white shadow-[2px_2px_0_hsl(var(--foreground))] transition-transform active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] ${speaking ? "ring-4 ring-azure/40" : ""}`}
+                      className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-azure text-white transition-transform active:translate-y-[2px] ${speaking ? "ring-4 ring-azure/40" : ""}`}
                     >
                       {speaking && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-azure/40" />}
                       <Volume2 className={`relative h-6 w-6 ${speaking ? "animate-pulse" : ""}`} />
@@ -1164,7 +1164,7 @@ const Home = () => {
 
               {/* Est. badge — thin premium pill: gold left hairline + soft gold wash */}
               <m.div variants={stagger.child}>
-                <span className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-foreground bg-card pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-bold tracking-[0.1em] uppercase text-foreground shadow-[2px_2px_0_hsl(var(--foreground))]">
+                <span className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-foreground bg-card pl-2.5 pr-4 py-1.5 text-[11px] sm:text-xs font-bold tracking-[0.1em] uppercase text-foreground">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-azure text-white shrink-0"><Award className="w-3 h-3" /></span>
                   <span className="whitespace-nowrap">Est. {settings?.established_year || 2018} · EMIS {settings?.emis_code || "60673"}</span>
                 </span>
@@ -1181,13 +1181,13 @@ const Home = () => {
               <m.div variants={stagger.child} className="mt-6 sm:mt-7 flex flex-row flex-nowrap items-center justify-start gap-2.5">
                 <Link to="/results">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-semibold px-6 shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-semibold px-6 hover:-translate-y-0.5 active:translate-y-[2px] transition-all duration-200">
                     View Results <ArrowRight className="w-4 h-4" />
                   </m.button>
                 </Link>
                 <Link to="/about" aria-label="About our school">
                   <m.button whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-card text-foreground text-sm font-bold px-6 shadow-[0_3px_0_hsl(var(--foreground))] hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:bg-secondary active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all duration-200">
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-10 rounded-[10px] border-[1.5px] border-foreground bg-card text-foreground text-sm font-bold px-6 hover:-translate-y-0.5 hover:bg-secondary active:translate-y-[2px] transition-all duration-200">
                     About School
                   </m.button>
                 </Link>
@@ -1562,7 +1562,7 @@ const Home = () => {
                   ))}
                 </div>
                 <Link to="/about" className="inline-block">
-                  <m.span whileTap={{ scale: 0.97 }} className="group inline-flex items-center gap-2 h-11 px-7 rounded-xl border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-bold shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))]">
+                  <m.span whileTap={{ scale: 0.97 }} className="group inline-flex items-center gap-2 h-11 px-7 rounded-xl border-[1.5px] border-foreground bg-gold text-gold-ink text-sm font-bold transition-all hover:-translate-y-0.5 active:translate-y-[2px]">
                     Learn More About Us <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                   </m.span>
                 </Link>

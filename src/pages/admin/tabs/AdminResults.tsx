@@ -74,7 +74,7 @@ function parseCSVRows(text: string): string[][] {
 }
 
 // Radix tab triggers: inactive white, active gold (same ink look as every other button).
-const INK_TAB = "bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_2px_0_hsl(var(--foreground))]";
+const INK_TAB = "bg-white text-black hover:bg-[#f5f5f5] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground";
 const classes = ["6", "7", "8", "9", "10"];
 const getExamTypes = (cls: string) =>
   ["9", "10"].includes(cls)
@@ -2644,7 +2644,7 @@ const AdminResults = () => {
                 <button type="button" className={`${INK_BTN} h-7`} onClick={() => setGsClasses(["6","7","8","9","10"])}>Select All</button>
                 <button type="button" className={`${INK_BTN} h-7`} onClick={() => setGsClasses([])}>Clear</button>
               </div>
-              <label className={`mt-3 flex cursor-pointer items-center gap-2 rounded-none border border-foreground px-3 py-1.5 shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${gsHideTop3 ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}>
+              <label className={`mt-3 flex cursor-pointer items-center gap-2 rounded-none border border-foreground px-3 py-1.5 transition-all active:translate-y-[1px] active:shadow-none ${gsHideTop3 ? INK_TOGGLE_ON : INK_TOGGLE_OFF}`}>
                 <input
                   type="checkbox"
                   checked={gsHideTop3}

@@ -448,12 +448,12 @@ export default function ReportCardModal({ open, onClose }: Props) {
   const labelCls = "block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground mb-1";
   const primaryBtn =
     "inline-flex h-9 min-w-[10rem] px-6 items-center justify-center gap-2 rounded-none text-[13px] font-bold " +
-    "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_2px_0_hsl(var(--foreground))] transition-all " +
-    "hover:-translate-y-px active:translate-y-[1px] active:shadow-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none";
+    "bg-gold text-gold-ink border-[1.5px] border-foreground transition-all " +
+    "hover:-translate-y-px active:translate-y-[1px] active:shadow-none disabled:opacity-45 disabled:cursor-not-allowed";
   // White rectangle, black border — secondary actions (Back, Edit, PDF, Excel)
   const whiteBtn =
     "inline-flex items-center justify-center gap-1.5 rounded-none bg-white text-[#232323] border-[1.5px] border-foreground " +
-    "shadow-[0_2px_0_hsl(var(--foreground))] font-bold transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50";
+    "font-bold transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50";
 
   // Progress % for the fetching card (single or combined)
   const fetchPct = (() => {
@@ -641,7 +641,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                     <button
                       onClick={clearAllRolls}
                       disabled={busy}
-                      className="inline-flex h-7 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025] shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+                      className="inline-flex h-7 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-2.5 text-[11px] font-bold text-[#D93025] transition active:translate-y-[1px] active:shadow-none disabled:opacity-50"
                     >
                       <Trash2 className="h-3 w-3" />
                       Clear
@@ -665,7 +665,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                   <button
                     onClick={addRolls}
                     disabled={busy || !rollInput.trim()}
-                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-45 disabled:shadow-none"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink transition active:translate-y-[1px] active:shadow-none disabled:opacity-45"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add
@@ -916,7 +916,7 @@ export default function ReportCardModal({ open, onClose }: Props) {
                       <button
                         onClick={retryMissing}
                         disabled={retrying}
-                        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition active:translate-y-[1px] active:shadow-none disabled:opacity-60"
+                        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-gold px-5 text-xs font-bold text-gold-ink transition active:translate-y-[1px] active:shadow-none disabled:opacity-60"
                       >
                         {retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                         {retrying ? `Retrying ${retryProgress.done}/${retryProgress.total}…` : `Retry ${missingCount} missing`}

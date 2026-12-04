@@ -323,7 +323,7 @@ const FlyingKite = () => {
               </p>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-xl gradient-accent px-4 py-1.5 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:shadow-elevated"
+                className="inline-flex items-center gap-2 rounded-xl gradient-accent px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-all"
               >
                 <Home className="h-3.5 w-3.5" />
                 Fly home

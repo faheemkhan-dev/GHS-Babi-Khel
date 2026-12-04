@@ -161,7 +161,7 @@ export default function AdminWalkinDialog({ open, onClose }: { open: boolean; on
         <div className="flex gap-2">
           {(["one", "import"] as const).map((m) => (
             <button key={m} onClick={() => setMode(m)}
-              className={`h-8 flex-1 rounded-none border border-foreground px-3 text-[11.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${mode === m ? "bg-gold text-gold-ink" : "bg-white text-black hover:bg-[#f5f5f5]"}`}>
+              className={`h-8 flex-1 rounded-none border border-foreground px-3 text-[11.5px] font-bold transition-all active:translate-y-[1px] active:shadow-none ${mode === m ? "bg-gold text-gold-ink" : "bg-white text-black hover:bg-[#f5f5f5]"}`}>
               {m === "one" ? "Add One" : "Import Excel"}
             </button>
           ))}

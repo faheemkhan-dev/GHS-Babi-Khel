@@ -279,7 +279,7 @@ function CountdownPanel({ list }: { list: PublishedMeritList }) {
   const secs = Math.floor((diff % 60000) / 1000);
   const units: [number, string][] = [...(days > 0 ? [[days, "Days"] as [number, string]] : []), [hours, "Hrs"], [mins, "Min"], [secs, "Sec"]];
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-4 sm:p-6 text-center shadow-card">
+    <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-4 sm:p-6 text-center">
       <MiniClock className="w-11 h-11 mx-auto mb-2" hours={now.getHours()} minutes={now.getMinutes()} seconds={now.getSeconds()} />
       <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold-strong dark:text-gold">Goes live in</p>
       <div className="mt-2 flex justify-center gap-2">
@@ -311,7 +311,7 @@ const PodiumTile = memo(function PodiumTile({ entry, slot, showClass }: { entry:
   const p = PODIUM[slot];
   const first = slot === 1;
   return (
-    <div className={`${p.offset} min-w-0 flex flex-col items-center text-center rounded-xl border bg-card px-1.5 py-2.5 sm:py-3 shadow-sm ${first ? "border-gold/60 shadow-card" : "border-border"}`}>
+    <div className={`${p.offset} min-w-0 flex flex-col items-center text-center rounded-xl border bg-card px-1.5 py-2.5 sm:py-3 shadow-sm ${first ? "border-gold/60" : "border-border"}`}>
       <div className="relative mb-1.5">
         {first && <Crown className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-4 h-4 text-gold" fill="currentColor" />}
         <div className={`rounded-full p-[2px] bg-gradient-to-br ${p.ring} ${first ? "w-14 h-14 sm:w-16 sm:h-16" : "w-11 h-11 sm:w-14 sm:h-14"}`}>
@@ -348,7 +348,7 @@ function Top3Podium({ entries, showClass, onShare, sharing, hiddenState }: {
   // never crown the best VISIBLE students.
   const slots: (MeritStudentEntry | null)[] = hiddenState ? [null, null, null] : [top[1] ?? null, top[0] ?? null, top[2] ?? null];
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-2.5 sm:p-4 shadow-card">
+    <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/10 via-card to-gold/5 p-2.5 sm:p-4">
       <div className="flex items-center gap-2 mb-2.5 px-0.5">
         <span className="w-6 h-6 rounded-lg bg-gold/20 text-gold-strong dark:text-gold flex items-center justify-center"><Crown className="w-3.5 h-3.5" /></span>
         <div className="min-w-0 flex-1">
@@ -590,13 +590,13 @@ const MeritListPage = () => {
                 <Skeleton className="h-40 rounded-2xl" />
               </div>
             ) : publishedLists.length === 0 ? (
-              <div className="bg-card rounded-2xl border border-border p-8 text-center shadow-card">
+              <div className="bg-card rounded-2xl border border-border p-8 text-center">
                 <span className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-strong dark:text-gold flex items-center justify-center mx-auto mb-3"><Trophy className="w-6 h-6" /></span>
                 <h2 className="text-base md:text-lg font-heading font-bold text-foreground">No merit list published yet</h2>
                 <p className="text-xs text-muted-foreground mt-1.5 max-w-sm mx-auto leading-relaxed">
                   When the school office publishes the next merit list, it will appear here instantly.
                 </p>
-                <Link to="/results" className="mt-4 inline-flex items-center gap-1.5 h-9 rounded-full bg-primary text-primary-foreground text-xs font-semibold px-5 shadow-card">
+                <Link to="/results" className="mt-4 inline-flex items-center gap-1.5 h-9 rounded-full bg-primary text-primary-foreground text-xs font-semibold px-5">
                   Check Exam Results <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -628,7 +628,7 @@ const MeritListPage = () => {
                 {selectedList && (isSelectedLive ? (
                   <div className="space-y-3">
                     {/* Header strip in the list's theme */}
-                    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${theme.from} ${theme.to} px-3.5 py-3 text-white shadow-card`}>
+                    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${theme.from} ${theme.to} px-3.5 py-3 text-white`}>
                       <div className="absolute -top-10 -right-8 w-28 h-28 rounded-full bg-white/10" />
                       <div className="relative flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0"><Trophy className="w-4 h-4" /></span>
@@ -644,7 +644,7 @@ const MeritListPage = () => {
 
                     {/* Stats — one compact strip */}
                     {entries.length > 0 && (
-                      <div className="grid grid-cols-4 divide-x divide-border rounded-2xl border border-border bg-card shadow-card">
+                      <div className="grid grid-cols-4 divide-x divide-border rounded-2xl border border-border bg-card">
                         {statItems.map(({ icon: Icon, label, value, tint }) => (
                           <div key={label} className="px-1.5 py-2.5 text-center min-w-0">
                             <Icon className={`w-3.5 h-3.5 mx-auto mb-1 ${tint}`} />
@@ -708,7 +708,7 @@ const MeritListPage = () => {
                         )}
 
                         {/* Ranked list */}
-                        <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-card">
+                        <div className="bg-card rounded-2xl border border-border overflow-hidden">
                           <div className="flex items-center justify-between px-3.5 py-2 bg-muted/50 border-b border-border">
                             <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">Official ranking</p>
                             <p className="text-[10px] font-semibold text-muted-foreground tabular-nums">{filtered.length} of {stats.total}</p>

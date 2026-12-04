@@ -435,7 +435,7 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
         >
           {downloading ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <Download className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate">Download</span>
@@ -445,14 +445,14 @@ function BisepSlipView({ row }: { row: BisepSlipRow }) {
           disabled={sharing}
           aria-label="Share BISE Peshawar slip card"
           title="Share your slip"
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-60"
         >
           {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
           <span>Share</span>
         </button>
         <button
           onClick={() => setShowCal(true)}
-          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
+          className="inline-flex h-9 min-w-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-foreground bg-white px-1.5 text-[11px] font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
         >
           <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Calendar</span>
@@ -538,7 +538,7 @@ function BisepSlipFinder() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => { setMode(m); resetFinder(); }}
-                className={`h-9 min-w-0 truncate rounded-none border-[1.5px] border-foreground px-1.5 text-[12.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${
+                className={`h-9 min-w-0 truncate rounded-none border-[1.5px] border-foreground px-1.5 text-[12.5px] font-bold transition-all active:translate-y-[1px] active:shadow-none ${
                   mode === m ? "bg-gold text-gold-ink" : "bg-white text-[#232323] hover:bg-[#f5f5f5]"}`}
               >
                 {label}
@@ -616,7 +616,7 @@ function BisepSlipFinder() {
               type="button"
               onClick={handleSearch}
               disabled={!canSearch || search.isPending}
-              className="h-9 min-w-0 rounded-none bg-gold text-gold-ink text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))] transition-all disabled:opacity-70"
+              className="h-9 min-w-0 rounded-none bg-gold text-gold-ink text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 border-[1.5px] border-foreground active:translate-y-[2px] transition-all disabled:opacity-70"
             >
               {search.isPending
                 ? <><Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /><span className="truncate">Searching…</span></>
@@ -705,7 +705,7 @@ export default function BisepSlipSection({ variant = "primary" }: { variant?: "p
             </div>
             <button
               onClick={() => setExpanded(true)}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-foreground bg-gold px-4 text-[13px] font-bold text-gold-ink shadow-[0_3px_0_hsl(var(--foreground))] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_0_hsl(var(--foreground))] active:translate-y-[2px] active:shadow-[0_1px_0_hsl(var(--foreground))]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-foreground bg-gold px-4 text-[13px] font-bold text-gold-ink transition-all hover:-translate-y-0.5 active:translate-y-[2px]"
             >
               <Search className="h-3.5 w-3.5" /> Find Slip
             </button>

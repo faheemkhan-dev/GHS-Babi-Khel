@@ -137,7 +137,7 @@ class RouteErrorBoundary extends Component<Props, State> {
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <button
               onClick={() => this.handleSelfHealThenNavigate("__reload__")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl gradient-accent text-primary-foreground font-semibold shadow-card hover:shadow-elevated transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl gradient-accent text-primary-foreground font-semibold transition-all"
             >
               <RefreshCw className="w-4 h-4" />
               Try Again

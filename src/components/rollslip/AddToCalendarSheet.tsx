@@ -192,7 +192,7 @@ export default function AddToCalendarSheet({ entries, student, examLabel, locati
         {papers.length > 0 && (
           <div className="flex justify-center border-t border-border px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-3">
             <button type="button" onClick={addAll} disabled={chosen.length === 0}
-              className="inline-flex h-8 max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-white px-4 text-[12px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] touch-manipulation transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50">
+              className="inline-flex h-8 max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-white px-4 text-[12px] font-bold text-[#232323] touch-manipulation transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-50">
               {done ? <Check className="h-3.5 w-3.5 shrink-0" /> : <CalendarPlus className="h-3.5 w-3.5 shrink-0" />}
               <span>{done ? "Added — tap to download again" : `Add ${chosen.length} paper${chosen.length === 1 ? "" : "s"} to Calendar`}</span>
             </button>

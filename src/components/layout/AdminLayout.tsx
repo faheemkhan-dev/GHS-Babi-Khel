@@ -164,7 +164,7 @@ const SidebarFooter = ({ onItemClick }: { onItemClick?: () => void }) => (
       <Link
         to="/"
         onClick={onItemClick}
-        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground bg-white px-4 text-[11.5px] font-bold text-black shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
+        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground bg-white px-4 text-[11.5px] font-bold text-black transition-all hover:bg-[#f5f5f5] active:translate-y-[1px]"
       >
         <ExternalLink className="h-3 w-3 shrink-0" />
         <span className="truncate">Main Website</span>

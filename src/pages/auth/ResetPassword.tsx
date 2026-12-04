@@ -106,7 +106,7 @@ const ResetPassword = () => {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md relative z-10"
         >
-          <div className="bg-card rounded-2xl shadow-elevated p-8 text-center">
+          <div className="bg-card rounded-2xl p-8 text-center">
             <div className="w-14 h-14 rounded-2xl gradient-hero mx-auto mb-4 flex items-center justify-center">
               <GraduationCap className="w-8 h-8 text-on-hero" />
             </div>
@@ -133,7 +133,7 @@ const ResetPassword = () => {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="bg-card rounded-2xl shadow-elevated p-8">
+        <div className="bg-card rounded-2xl p-8">
           <div className="text-center mb-6">
             <div className="w-14 h-14 rounded-2xl gradient-hero mx-auto mb-4 flex items-center justify-center">
               <GraduationCap className="w-8 h-8 text-on-hero" />
@@ -175,7 +175,7 @@ const ResetPassword = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full gradient-accent text-primary-foreground font-semibold py-3 rounded-xl shadow-card hover:shadow-elevated transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full gradient-accent text-primary-foreground font-semibold py-3 rounded-xl hover:transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Update Password"}
             </button>

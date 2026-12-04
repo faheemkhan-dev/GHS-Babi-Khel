@@ -287,7 +287,7 @@ const SignIn = () => {
               <button
                 type="submit"
                 disabled={loading || (turnstileEnabled && !captchaToken)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-foreground bg-[linear-gradient(135deg,hsl(43_89%_52%),hsl(40_92%_60%))] text-[13px] font-bold uppercase tracking-[0.14em] text-[#1e1e1e] shadow-[3px_3px_0_hsl(var(--foreground))] transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_hsl(var(--foreground))] disabled:opacity-60 disabled:shadow-[3px_3px_0_hsl(var(--foreground))]"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-foreground bg-[linear-gradient(135deg,hsl(43_89%_52%),hsl(40_92%_60%))] text-[13px] font-bold uppercase tracking-[0.14em] text-[#1e1e1e] transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60 disabled:"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                 {loading ? "Signing in..." : "Sign In"}

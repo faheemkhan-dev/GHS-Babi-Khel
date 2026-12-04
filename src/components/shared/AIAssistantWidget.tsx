@@ -723,7 +723,7 @@ const AIAssistantWidget = () => {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.8, type: "spring", stiffness: 300, damping: 24 }}
         whileTap={{ scale: 0.94 }}
-        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[46px] min-w-[46px] lg:px-4 flex items-center justify-center gap-1.5 rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--gold-ink))] border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] transition-shadow active:shadow-[0_1px_0_hsl(var(--foreground))] bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        className="ai-launcher fixed right-4 sm:right-6 z-[60] h-[46px] min-w-[46px] lg:px-4 flex items-center justify-center gap-1.5 rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--gold-ink))] border-[1.5px] border-foreground transition-shadow bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         {open ? (
           <X className="w-[18px] h-[18px] text-[hsl(var(--gold-ink))]" />
@@ -1006,7 +1006,7 @@ const AIAssistantWidget = () => {
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Send message"
-                  className="shrink-0 w-10 h-10 rounded-xl bg-[hsl(var(--gold))] border-[1.5px] border-foreground text-[hsl(var(--gold-ink))] flex items-center justify-center shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-[0_1px_0_hsl(var(--foreground))] disabled:opacity-40 transition-all"
+                  className="shrink-0 w-10 h-10 rounded-xl bg-[hsl(var(--gold))] border-[1.5px] border-foreground text-[hsl(var(--gold-ink))] flex items-center justify-center active:translate-y-[1px] disabled:opacity-40 transition-all"
                 >
                   <Send className="w-4 h-4" />
                 </button>

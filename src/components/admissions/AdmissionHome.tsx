@@ -99,7 +99,7 @@ function StatTile({ icon: Icon, label, value }: {
 }
 
 const helpRowCls =
-  "group flex h-12 touch-manipulation items-center gap-3 rounded-none border-[1.5px] border-foreground bg-white pl-1.5 pr-4 shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none";
+  "group flex h-12 touch-manipulation items-center gap-3 rounded-none border-[1.5px] border-foreground bg-white pl-1.5 pr-4 transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none";
 
 function HelpRowInner({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
   return (
@@ -127,7 +127,7 @@ function LockedPanel({ id, kicker, title, text, onLocked }: {
         type="button"
         onClick={onLocked}
         aria-disabled="true"
-        className="mx-auto flex w-full max-w-lg touch-manipulation flex-col items-center gap-2 rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-8 text-center opacity-80 shadow-[2px_3px_0_hsl(var(--foreground))]"
+        className="mx-auto flex w-full max-w-lg touch-manipulation flex-col items-center gap-2 rounded-2xl border-[1.5px] border-foreground bg-card px-5 py-8 text-center opacity-80"
       >
         <span className="flex h-12 w-12 items-center justify-center rounded-none border border-foreground/30 bg-secondary text-foreground">
           <Lock className="h-5 w-5" />
@@ -242,7 +242,7 @@ function AdmissionHome({
               <button
                 type="button"
                 onClick={() => navigate("/admission/portal")}
-                className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12px] font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none"
+                className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12px] font-bold text-gold-ink transition-all active:translate-y-[1px] active:shadow-none"
               >
                 <LayoutDashboard className="h-4 w-4 shrink-0" />
                 <span>My Application</span>
@@ -254,7 +254,7 @@ function AdmissionHome({
                 aria-disabled={!isOpen}
                 className={`inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] px-5 text-[12px] font-bold transition-all ${
                   isOpen
-                    ? "border-foreground bg-gold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] active:translate-y-[1px] active:shadow-none"
+                    ? "border-foreground bg-gold text-gold-ink active:translate-y-[1px] active:shadow-none"
                     : "cursor-not-allowed border-foreground/30 bg-muted text-muted-foreground"
                 }`}
               >
@@ -266,7 +266,7 @@ function AdmissionHome({
             <button
               type="button"
               onClick={onTrack}
-              className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-white px-5 text-[12px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
+              className="inline-flex h-10 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-none border-[1.5px] border-foreground bg-white px-5 text-[12px] font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span>Track Application</span>
@@ -363,7 +363,7 @@ function AdmissionHome({
                 </span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">Quick class &amp; age check · under a minute</span>
               </span>
-              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white pl-3 pr-2 text-[11px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))]">
+              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-none border-[1.5px] border-foreground bg-white pl-3 pr-2 text-[11px] font-bold text-[#232323]">
                 {showElig ? "Close" : "Start"}
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${showElig ? "rotate-180" : ""}`} />
               </span>
@@ -472,7 +472,7 @@ function AdmissionHome({
                   type="button"
                   disabled={!!downloading}
                   onClick={onDownloadAll}
-                  className="inline-flex h-8 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-6 text-[12px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+                  className="inline-flex h-8 min-w-[10rem] touch-manipulation items-center justify-center gap-1.5 rounded-none border-[1.5px] border-foreground bg-white px-6 text-[12px] font-bold text-[#232323] transition-all hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
                 >
                   <FileDown className="h-3.5 w-3.5" /> Download all
                 </button>

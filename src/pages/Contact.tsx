@@ -369,7 +369,7 @@ const Contact = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
-                className="group bg-card rounded-2xl p-5 shadow-card border border-border/70 card-lift flex flex-col gap-3 relative overflow-hidden"
+                className="group bg-card rounded-2xl p-5 border border-border/70 card-lift flex flex-col gap-3 relative overflow-hidden"
               >
                 {/* gold corner accent */}
                 <div className="absolute top-0 right-0 w-14 h-14 bg-gradient-to-bl from-gold/15 to-transparent rounded-bl-[2rem]" />
@@ -405,7 +405,7 @@ const Contact = () => {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.1 }}
-              className="lg:col-span-3 border-gradient-gold rounded-3xl shadow-card p-7 md:p-8 relative overflow-hidden"
+              className="lg:col-span-3 border-gradient-gold rounded-3xl p-7 md:p-8 relative overflow-hidden"
             >
               {/* top gold hairline */}
               <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
@@ -580,7 +580,7 @@ const Contact = () => {
                   <Button
                     onClick={handleSubmit}
                     disabled={sending}
-                    className="sheen w-full sm:w-auto h-12 px-8 rounded-xl font-semibold text-primary-foreground border-none bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--primary-glow)))] shadow-elevated hover:opacity-95 transition-opacity"
+                    className="sheen w-full sm:w-auto h-12 px-8 rounded-xl font-semibold text-primary-foreground border-none bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--primary-glow)))] hover:opacity-95 transition-opacity"
                     type="button"
                   >
                     {sending ? (
@@ -602,7 +602,7 @@ const Contact = () => {
               viewport={{ once: true, amount: 0.1 }}
               className="lg:col-span-2 space-y-5"
             >
-              <div className="bg-card rounded-3xl shadow-card border border-border/70 p-6">
+              <div className="bg-card rounded-3xl border border-border/70 p-6">
                 <h2 className="text-base font-heading font-bold text-foreground mb-1">
                   Connect With Us
                 </h2>

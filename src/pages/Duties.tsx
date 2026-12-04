@@ -216,7 +216,7 @@ const Duties = () => {
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
                 <div className="relative h-10 min-w-0 flex-1 sm:max-w-[190px]">
-                  <span className="pointer-events-none absolute inset-0 flex items-center gap-2 rounded-none border-[1.5px] border-foreground bg-white pl-3.5 pr-9 text-[13px] font-bold text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))]">
+                  <span className="pointer-events-none absolute inset-0 flex items-center gap-2 rounded-none border-[1.5px] border-foreground bg-white pl-3.5 pr-9 text-[13px] font-bold text-[#232323]">
                     {by === "cnic" ? <IdCard className="h-4 w-4 shrink-0 text-gold" /> : <Smartphone className="h-4 w-4 shrink-0 text-gold" />}
                     <span className="truncate">{by === "cnic" ? "CNIC" : "Mobile No"}</span>
                   </span>
@@ -234,7 +234,7 @@ const Duties = () => {
                 <button
                   type="submit"
                   disabled={!ready || lookup.isPending}
-                  className="group relative flex h-10 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12.5px] font-bold text-gold-ink shadow-[0_2px_0_hsl(var(--foreground))] transition-all hover:-translate-y-px active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+                  className="group relative flex h-10 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-none border-[1.5px] border-foreground bg-gold px-5 text-[12.5px] font-bold text-gold-ink transition-all hover:-translate-y-px active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
                 >
                   {lookup.isPending ? (<><Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking…</>) : (<><Search className="h-3.5 w-3.5" /> Check My Duty <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></>)}
                 </button>
@@ -256,11 +256,11 @@ const Duties = () => {
                   <div className="overflow-hidden rounded-[28px] border-[1.5px] border-foreground bg-card shadow-[3px_4px_0_hsl(var(--foreground))]">
                     {/* Header */}
                     <div className="relative bg-secondary/60 border-b-[1.5px] border-foreground/15 px-5 pb-5 pt-6 text-center">
-                      <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-gold text-gold-ink shadow-[2px_2px_0_hsl(var(--foreground))]"><CheckCircle2 className="h-6 w-6" /></span>
+                      <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-[10px] border-[1.5px] border-foreground bg-gold text-gold-ink"><CheckCircle2 className="h-6 w-6" /></span>
                       <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-strong">You are selected for duty</p>
                       <h3 className="mt-2 break-words font-luxe text-[1.9rem] font-bold leading-tight text-foreground">{result.details?.name}</h3>
                       {result.details?.appointedAs && (
-                        <span className="mt-3 inline-flex max-w-full items-center rounded-[10px] border-[1.5px] border-foreground bg-gold px-4 py-1.5 text-[13px] font-bold uppercase tracking-[0.14em] text-gold-ink shadow-[2px_2px_0_hsl(var(--foreground))]">
+                        <span className="mt-3 inline-flex max-w-full items-center rounded-[10px] border-[1.5px] border-foreground bg-gold px-4 py-1.5 text-[13px] font-bold uppercase tracking-[0.14em] text-gold-ink">
                           <span className="truncate">{result.details.appointedAs}</span>
                         </span>
                       )}
@@ -305,11 +305,11 @@ const Duties = () => {
                     </div>
 
                     <div className="flex justify-center gap-3 px-4 pb-6 pt-4">
-                      <button type="button" onClick={downloadOrder} disabled={pdfBusy} className={`${slimBtn} min-w-[8.5rem] border-[1.5px] border-foreground bg-white text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none`}>
+                      <button type="button" onClick={downloadOrder} disabled={pdfBusy} className={`${slimBtn} min-w-[8.5rem] border-[1.5px] border-foreground bg-white text-[#232323] hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none`}>
                         {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                         {pdfBusy ? "Preparing…" : "Download"}
                       </button>
-                      <button type="button" onClick={shareOrder} disabled={shareBusy} className={`${slimBtn} min-w-[8.5rem] border-[1.5px] border-foreground bg-white text-[#232323] shadow-[0_2px_0_hsl(var(--foreground))] hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none`}>
+                      <button type="button" onClick={shareOrder} disabled={shareBusy} className={`${slimBtn} min-w-[8.5rem] border-[1.5px] border-foreground bg-white text-[#232323] hover:bg-[#f5f5f5] active:translate-y-[1px] active:shadow-none`}>
                         {shareBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
                         {shareBusy ? "Preparing…" : "Share"}
                       </button>

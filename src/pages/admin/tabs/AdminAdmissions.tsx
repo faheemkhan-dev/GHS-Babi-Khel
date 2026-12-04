@@ -623,7 +623,7 @@ function SubTabs({ subTab, onTab }: { subTab: SubTab; onTab: (t: SubTab) => void
       key={id}
       type="button"
       onClick={() => onTab(id)}
-      className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground px-3 text-[11.5px] font-bold shadow-[0_2px_0_hsl(var(--foreground))] transition-all active:translate-y-[1px] active:shadow-none ${cls} ${
+      className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border border-foreground px-3 text-[11.5px] font-bold transition-all active:translate-y-[1px] active:shadow-none ${cls} ${
         subTab === id
           ? "bg-gold text-gold-ink"
           : "bg-white text-black hover:bg-[#f5f5f5]"

@@ -9,13 +9,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:bg-primary/95 hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 active:shadow-[0_1px_0_hsl(var(--foreground))] active:translate-y-[2px]",
+        default: "bg-primary text-primary-foreground border-[1.5px] border-foreground hover:bg-primary/95 hover:-translate-y-0.5 active:translate-y-[2px]",
         // Coral honour CTA — the hero "Apply / primary action" tone of the
-        // Paper & Ink system (coral fill, ink text, hard offset shadow).
-        gold: "bg-gold text-gold-ink border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:bg-gold-strong hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 active:shadow-[0_1px_0_hsl(var(--foreground))] active:translate-y-[2px]",
+        // Paper & Ink system (coral fill, ink text).
+        gold: "bg-gold text-gold-ink border-[1.5px] border-foreground hover:bg-gold-strong hover:-translate-y-0.5 active:translate-y-[2px]",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-[1.5px] border-foreground bg-card text-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:bg-secondary hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 active:shadow-[0_1px_0_hsl(var(--foreground))] active:translate-y-[2px]",
-        secondary: "bg-secondary text-secondary-foreground border-[1.5px] border-foreground shadow-[0_3px_0_hsl(var(--foreground))] hover:bg-secondary/80 hover:shadow-[0_4px_0_hsl(var(--foreground))] hover:-translate-y-0.5 active:shadow-[0_1px_0_hsl(var(--foreground))] active:translate-y-[2px]",
+        outline: "border-[1.5px] border-foreground bg-card text-foreground hover:bg-secondary hover:-translate-y-0.5 active:translate-y-[2px]",
+        secondary: "bg-secondary text-secondary-foreground border-[1.5px] border-foreground hover:bg-secondary/80 hover:-translate-y-0.5 active:translate-y-[2px]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
