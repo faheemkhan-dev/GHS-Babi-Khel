@@ -471,7 +471,7 @@ function TimetableImportDialog({
           <Button variant="outline" onClick={downloadSample} disabled={busy !== null} className={`${INK_BTN} w-full`}>
             {busy === "sample" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download Sample
           </Button>
-          <label className={`${INK_BTN} w-full max-w-[240px] cursor-pointer ${busy !== null ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`${INK_BTN} w-full cursor-pointer ${busy !== null ? "pointer-events-none opacity-60" : ""}`}>
             {busy === "parse" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Import Timetable
             <input
               type="file"
@@ -1734,8 +1734,8 @@ const AdminTimetables = () => {
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Save className="w-3.5 h-3.5 shrink-0" />} Save
             </Button>
-            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${INK_BTN} px-2 sm:min-w-[100px] sm:px-3`}>
-              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sample
+            <Button variant="outline" onClick={() => setShowImportDialog(true)} className={`${INK_BTN} sm:min-w-[100px]`}>
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" /> Import/Sam
             </Button>
             <Button variant="outline" onClick={() => { setClearTargets([cls]); setShowClearDialog(true); }} className={`${INK_BTN_DANGER} sm:min-w-[100px]`}>
               <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear
