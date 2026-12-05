@@ -18,6 +18,20 @@ function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
   ]);
 }
 
+// True when the request never reached Supabase (offline, blocked, DNS, CORS…).
+// supabase-js reports this as AuthRetryableFetchError / "Failed to fetch".
+function isNetworkError(err: unknown): boolean {
+  const e = err as { name?: string; message?: string; status?: number } | null | undefined;
+  if (!e) return false;
+  return (
+    e.name === "AuthRetryableFetchError" ||
+    e.status === 0 ||
+    /failed to fetch|networkerror|network request failed|load failed/i.test(e.message || "")
+  );
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 const SignIn = () => {
   const [email, setEmail]             = useState("");
   const [password, setPassword]       = useState("");
@@ -41,32 +55,55 @@ const SignIn = () => {
     setPendingStatus(null);
 
     try {
-      // ── 1. Authenticate with hard 10s timeout ─────────────────────────────
-      const { data: authData, error: authError } = await withTimeout(
-        supabase.auth.signInWithPassword({
-          email,
-          password,
-          // Verified by Supabase (Authentication → Attack Protection → CAPTCHA).
-          options: turnstileEnabled && captchaToken ? { captchaToken } : undefined,
-        }),
-        10000
-      );
+      // ── 1. Authenticate (10s timeout, one silent retry on network failure) ─
+      const attempt = () =>
+        withTimeout(
+          supabase.auth.signInWithPassword({
+            email,
+            password,
+            // Verified by Supabase (Authentication → Attack Protection → CAPTCHA).
+            options: turnstileEnabled && captchaToken ? { captchaToken } : undefined,
+          }),
+          10000
+        );
+
+      let result = await attempt().catch((err) => ({
+        data: { user: null, session: null },
+        error: err as { name?: string; message?: string; status?: number },
+      }));
+
+      // The request never reached the server → the Turnstile token is NOT
+      // used up. Retry once quietly with the same token.
+      if (result.error && isNetworkError(result.error)) {
+        await sleep(1200);
+        result = await attempt().catch((err) => ({
+          data: { user: null, session: null },
+          error: err as { name?: string; message?: string; status?: number },
+        }));
+      }
+
+      const { data: authData, error: authError } = result;
 
       if (authError || !authData.user) {
+        // Still can't reach the server: do NOT reset the captcha (that was
+        // the endless "Verifying…" loop) — just tell the user what is wrong.
+        if (authError && (isNetworkError(authError) || authError.message === "Request timed out")) {
+          toast.error("Cannot reach the server. Check your internet connection and try again.");
+          setLoading(false);
+          return;
+        }
+
         // Supabase intentionally returns the same generic error for both
-        // "no account with this email" and "wrong password" (this is a
-        // security best practice — it stops attackers from using the
-        // login form to discover which emails are registered). We surface
-        // a slightly friendlier version of that same generic message
-        // rather than guessing which case it is.
+        // "no account" and "wrong password" (stops email enumeration).
+        const isCaptchaErr = /captcha/i.test(authError?.message || "");
         toast.error(
-          /captcha/i.test(authError?.message || "")
+          isCaptchaErr
             ? "Security check failed. Please try again."
             : authError?.message?.includes("Invalid login credentials")
               ? "No account found with this email/password, or you haven't signed up yet."
               : (authError?.message || "Login failed.")
         );
-        captchaRef.current?.reset(); // tokens are single-use
+        captchaRef.current?.reset(); // token was consumed by the server
         setLoading(false);
         return;
       }
@@ -168,9 +205,9 @@ const SignIn = () => {
     "block w-full h-11 rounded-xl border border-border/80 bg-background/60 pl-10 pr-3 py-0 leading-none text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-[border-color,box-shadow] focus:border-[hsl(var(--gold))] focus:ring-2 focus:ring-[hsl(var(--gold)/0.2)]";
 
   return (
-    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[linear-gradient(160deg,hsl(160_55%_8%)_0%,hsl(158_45%_14%)_55%,hsl(156_40%_20%)_100%)] px-4 py-8">
+    <div className="fixed inset-0 z-40 overflow-y-auto overscroll-none bg-[linear-gradient(160deg,hsl(160_55%_8%)_0%,hsl(158_45%_14%)_55%,hsl(156_40%_20%)_100%)]">
       {/* decoration */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full" style={{ background: "radial-gradient(circle, hsla(43,80%,62%,0.20), transparent 65%)" }} />
         <div className="absolute -bottom-32 -left-24 h-80 w-80 rounded-full" style={{ background: "radial-gradient(circle, hsla(160,70%,42%,0.25), transparent 65%)" }} />
         <svg className="absolute -right-16 top-10 h-72 w-72 opacity-[0.10]" viewBox="0 0 200 200" fill="none" stroke="hsl(43,80%,70%)" strokeWidth="0.8">
@@ -179,11 +216,12 @@ const SignIn = () => {
         <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: "radial-gradient(#fff 0.6px, transparent 0.6px)", backgroundSize: "18px 18px" }} />
       </div>
 
+      <div className="relative z-10 flex min-h-full items-center justify-center px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-[380px]"
+        className="w-full max-w-[380px]"
       >
         {/* gold hairline frame */}
         <div className="rounded-[22px] bg-[linear-gradient(135deg,hsla(43,80%,68%,0.75),hsla(160,40%,30%,0.25)_45%,hsla(43,75%,62%,0.45))] p-px shadow-[0_28px_60px_-28px_rgba(0,0,0,0.7)]">
@@ -287,7 +325,7 @@ const SignIn = () => {
               <button
                 type="submit"
                 disabled={loading || (turnstileEnabled && !captchaToken)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-foreground bg-[linear-gradient(135deg,hsl(43_89%_52%),hsl(40_92%_60%))] text-[13px] font-bold uppercase tracking-[0.14em] text-[#1e1e1e] transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60 disabled:"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-foreground bg-[linear-gradient(135deg,hsl(43_89%_52%),hsl(40_92%_60%))] text-[13px] font-bold uppercase tracking-[0.14em] text-[#1e1e1e] transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                 {loading ? "Signing in..." : "Sign In"}
@@ -296,6 +334,7 @@ const SignIn = () => {
           </div>
         </div>
       </motion.div>
+      </div>
     </div>
   );
 };
