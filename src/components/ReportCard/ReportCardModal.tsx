@@ -801,11 +801,6 @@ export default function ReportCardModal({ open, onClose }: Props) {
                       Download Combined ({countA + countB} rolls)
                     </button>
                     </div>
-                    {!canCombine && (
-                      <p className="mt-2 text-center text-[11px] leading-snug text-muted-foreground">
-                        Save rolls for both {classDisplayName(pairA)} and {classDisplayName(pairB)} (same exam &amp; year) to enable this.
-                      </p>
-                    )}
                   </div>
                 </div>
               )}
@@ -1011,10 +1006,6 @@ export default function ReportCardModal({ open, onClose }: Props) {
                 <Download className="h-3 w-3" />
               </button>
             </div>
-            <p className="mt-1.5 flex items-center justify-center gap-1 text-[10.5px] leading-snug text-muted-foreground">
-              <Download className="h-3 w-3 shrink-0" />
-              PDF: totals &amp; summary · Excel: every paper's marks
-            </p>
           </div>
         )}
       </div>
